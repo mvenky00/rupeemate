@@ -668,6 +668,22 @@ button,a{-webkit-tap-highlight-color:transparent}
 .bar{position:relative}
 .bar .pace-mk{position:absolute;top:-1px;bottom:-1px;width:2px;background:var(--ink);opacity:.65;z-index:2;pointer-events:none}
 .seg3{grid-template-columns:repeat(3,1fr)}
+.seg4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:460px){.seg4{grid-template-columns:1fr 1fr}}
+.txn-row.is-excl,tr.is-excl td{opacity:.68}
+.pill.mute{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.cls-card-link{display:block;text-decoration:none;color:inherit;border:1px solid color-mix(in srgb,var(--line) 75%,transparent);background:var(--surface-2);border-radius:12px;padding:10px 12px;margin-bottom:9px;transition:background-color .14s ease,border-color .14s ease}
+.cls-card-link:last-child{margin-bottom:0}
+.cls-card-link:hover{background:var(--surface);border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.tile-link{display:block;text-decoration:none;color:inherit;cursor:pointer;border-radius:10px;transition:background-color .14s ease,border-color .14s ease,transform .14s ease}
+.tile-link:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));transform:translateY(-1px)}
+.hbar.cat-link{text-decoration:none;color:inherit}
+.cls-grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:740px){.cls-grid4{grid-template-columns:1fr 1fr}}
+.epf-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:8px;margin:10px 0}
+.epf-sum>div{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.epf-sum span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.epf-sum b{font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .sim-box{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px}
 .range{width:100%;accent-color:var(--accent);cursor:pointer;height:6px}
 .cf-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
@@ -694,6 +710,21 @@ button,a{-webkit-tap-highlight-color:transparent}
 @media (max-width:640px){.drift-row{grid-template-columns:minmax(78px,112px) 1fr auto;gap:8px;font-size:12px}.rec-row{grid-template-columns:minmax(0,1fr) 114px;gap:8px}.nw-stats{gap:6px 12px}}
 .an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .an-kpi{display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.anx-line{background:linear-gradient(135deg,color-mix(in srgb,var(--accent-soft) 72%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:14px;padding:12px 16px}
+.anx-line span{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:3px}
+.anx-line p{font-size:13.5px;color:var(--ink);font-weight:500}
+.anx-note{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.anx-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.anx-flt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.anx-sel{font:inherit;font-size:12.5px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;max-width:190px}
+.anx-flow-grp{border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:12px;padding:11px 13px;background:var(--surface-2);margin-bottom:10px}
+.anx-flow-grp:last-child{margin-bottom:0}
+.anx-flow-sub{margin-top:8px;padding-left:14px;border-left:2px solid var(--line);display:grid;gap:6px}
+.anx-hc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:11px;background:var(--surface-2);border:1px solid color-mix(in srgb,var(--line) 65%,transparent);text-decoration:none;color:inherit;margin-bottom:8px;transition:border-color .14s ease}
+.anx-hc-row:last-child{margin-bottom:0}
+.anx-hc-row:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.anx-split{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:3px;background:var(--surface-2);margin:10px 0 12px}
+.anx-split span{display:block;height:100%;border-radius:99px;min-width:4px}
 .wk-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:146px;padding-top:16px}
 .wk-col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
 .wk-bar{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:var(--accent);min-height:4px;transition:height .2s ease}
@@ -848,6 +879,9 @@ var LTYPES=[
 ];
 var EXPCATS=[['Food','food'],['Groceries','basket'],['Travel','car'],['Shopping','bag'],['Bills','bolt'],['Rent','home'],['EMI','cal'],['Health','heart'],['Insurance','shield'],['Fun','tv'],['Learn','book'],['Personal','spark'],['Other','box']];
 var INCCATS=[['Salary','wallet'],['Business','briefcase'],['Freelance','laptop'],['Interest','percent'],['Dividends','trend'],['Rent received','home'],['Refund','undo'],['Gift','gift'],['Other','box']];
+var INVCATS=[['Mutual funds','bars'],['Stocks / Equity','trend'],['EPF / PPF / NPS','lock'],['Gold / Silver','gem'],['FD / RD','bank'],['Chit fund','coin'],['International','globe'],['Other asset','box']];
+function clsToInvCat(cls){return {eq:'Stocks / Equity',mf:'Mutual funds',ret:'EPF / PPF / NPS',gold:'Gold / Silver',debt:'FD / RD',gl:'International'}[cls]||'Other asset'}
+function invCatToCls(cat){return {'Stocks / Equity':'eq','Mutual funds':'mf','EPF / PPF / NPS':'ret','Gold / Silver':'gold','FD / RD':'debt','International':'gl'}[cat]||'oth'}
 var ATYPES=[
   {k:'savings',n:'Savings account',i:'bank',p:'bank'},{k:'salary',n:'Salary account',i:'wallet',p:'bank'},
   {k:'current',n:'Current account',i:'briefcase',p:'bank'},{k:'nre',n:'NRE / NRO',i:'globe',p:'bank'},
@@ -872,7 +906,7 @@ var MAINNAV=['overview','analytics','cashflow','budgets','assets','liabilities',
 var VIEWNAMES={overview:'Overview',analytics:'Analytics',accounts:'Accounts',assets:'Assets',liabilities:'Liabilities',budgets:'Budgets',settings:'Settings',news:"What's new",cashflow:'Cashflow',lent:'Money lent',goals:'Goals',health:'Financial health',allocation:'Allocation'};
 
 var app=document.getElementById('app'), host=document.getElementById('sheet'), ctip=document.getElementById('ctip');
-var S, ui={view:'overview',month:'',sheet:null,collapsed:false,note:'',cfTab:'all',txnF:'all',txnCat:'',txnQ:'',txnLim:10,assetCls:'all',assetQ:'',lentF:'open',liabF:'active',schAll:{},nwMode:'nw',nwRange:'all',anRange:'6m',prepay:0,priv:false},
+var S, ui={view:'overview',month:'',sheet:null,collapsed:false,note:'',cfTab:'all',txnF:'all',txnCat:'',txnQ:'',txnLim:10,assetCls:'all',assetQ:'',clsView:'',clsRange:'1y',lentF:'open',liabF:'active',schAll:{},nwMode:'nw',nwRange:'all',anRange:'6m',anTab:'spending',anAcc:'',anCat:'',prepay:0,priv:false},
   isAppMode=function(){return window.innerWidth<=1023||(window.innerWidth<=1200&&window.innerHeight>window.innerWidth)}, remoteDoc=null, saveT=null, flushing=false, statusTxt='Connecting…', loadedLocal=false, installPrompt=null;
 
 /* ---------- helpers ---------- */
@@ -901,7 +935,7 @@ var dayLabel=function(d){var p=d.split('-').map(Number);return new Date(p[0],p[1
 var clsOf=function(k){return CLS.filter(function(c){return c.k===k})[0]||CLS[CLS.length-1]};
 var atypeOf=function(k){return ATYPES.filter(function(c){return c.k===k})[0]||ATYPES[0]};
 var ltypeOf=function(k){return LTYPES.filter(function(c){return c.k===k})[0]||LTYPES[LTYPES.length-1]};
-function catIcon(type,cat){var l=type==='inc'?INCCATS:EXPCATS;for(var i=0;i<l.length;i++)if(l[i][0]===cat)return l[i][1];return 'box'}
+function catIcon(type,cat){var l=type==='inc'?INCCATS:type==='inv'?INVCATS:EXPCATS;for(var i=0;i<l.length;i++)if(l[i][0]===cat)return l[i][1];return 'box'}
 var fmtDate=function(d){var p=d.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'})};
 function iconBtns(kind,id){
   return '<button type="button" class="iconbtn" data-act="edit" data-k="'+kind+'" data-id="'+esc(id)+'" aria-label="Edit" title="Edit">'+ic('pencil')+'</button><button type="button" class="iconbtn del" data-act="ask-del" data-k="'+kind+'" data-id="'+esc(id)+'" aria-label="Delete" title="Delete">'+ic('trash')+'</button>';
@@ -933,6 +967,7 @@ function normalize(o){
   s.prefs=Object.assign({},d.prefs,s.prefs);
   ['accounts','lent','budgets','assets','liabs','snaps','flows','goals','recur'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[]});
   s.goals.forEach(function(g){if(!Array.isArray(g.links))g.links=[]});
+  s.assets.forEach(function(a){if(a.lots&&!Array.isArray(a.lots))a.lots=[];if(a.hist&&!Array.isArray(a.hist))a.hist=[]});
   return s;
 }
 function loadLocal(){
@@ -1020,7 +1055,7 @@ function accBal(a){
       return;
     }
     if(f.acc!==a.id)return;
-    if(a.type==='card')b+=(f.type==='exp'?f.amt:-f.amt);
+    if(a.type==='card')b+=((f.type==='exp'||f.type==='inv')?f.amt:-f.amt);
     else b+=(f.type==='inc'?f.amt:-f.amt);
   });
   return b;
@@ -1166,6 +1201,20 @@ function syncAutoSnapshots(){
   }
   return changed;
 }
+function creditAssetLot(assetId,amtInr,dt,accId,note){
+  var as=S.assets.filter(function(x){return x.id===assetId})[0];
+  if(!as||!(amtInr>0))return;
+  if(!Array.isArray(as.lots))as.lots=[];
+  if(!as.lots.length&&as.inv>0){
+    as.lots.push({id:uid(),d:as.bd||shiftMonth(today(),-12),kind:'buy',amt:Math.round(inr(as.inv,as.cur)),acc:'',note:'Prior invested cost'});
+  }
+  var delta=amtInr/(as.cur==='INR'?1:(S.fx[as.cur]||1));
+  as.inv=Math.max(0,Math.round(((as.inv||0)+delta)*100)/100);
+  as.val=Math.max(0,Math.round(((as.val||0)+delta)*100)/100);
+  as.lots.push({id:uid(),d:dt||today(),kind:'buy',amt:Math.round(amtInr),acc:accId||'',note:note||'Contribution'});
+  if(!Array.isArray(as.hist))as.hist=[];
+  as.hist.push({d:dt||today(),val:as.val});
+}
 function processRecurring(){
   if(S.examples||!S.recur||!S.recur.length)return 0;
   var cur=monthKey(today()), dToday=today(), floor=shiftMonth(cur,-5), added=0;
@@ -1181,7 +1230,8 @@ function processRecurring(){
       if(dt>dToday)break;
       var dup=S.flows.some(function(f){return f.recId===r.id&&monthKey(f.d)===m});
       if(!dup){
-        S.flows.push({id:uid(),d:dt,type:r.type||'exp',cat:r.cat||(r.type==='trf'?'Transfer':'Other'),note:r.note||'',amt:r.amt,acc:r.acc||'',toAcc:r.toAcc||'',recId:r.id});
+        S.flows.push({id:uid(),d:dt,type:r.type||'exp',cat:r.cat||(r.type==='trf'?'Transfer':'Other'),note:r.note||'',amt:r.amt,acc:r.acc||'',toAcc:r.toAcc||'',assetId:r.assetId||'',recId:r.id});
+        if(r.type==='inv'&&r.assetId)creditAssetLot(r.assetId,r.amt,dt,r.acc,r.note||r.cat);
         added++;
       }
       r.lastRun=m;
@@ -1197,10 +1247,11 @@ function dlFile(name,content,mime){
 }
 function csvCell(v){var s=String(v==null?'':v);return /[,"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
 function exportFlowsCSV(){
-  var rows=[['Date','Type','Category','Account','To Account','Amount (INR)','Note'].map(csvCell).join(',')];
+  var rows=[['Date','Type','Category','Account','To Account','Amount (INR)','Status','Note'].map(csvCell).join(',')];
   S.flows.slice().sort(function(a,b){return a.d<b.d?1:-1}).forEach(function(f){
     var a1=accOf(f.acc), a2=accOf(f.toAcc);
-    rows.push([f.d,f.type==='inc'?'Income':f.type==='trf'?'Transfer':'Expense',f.cat,a1?accName(a1):'',a2?accName(a2):'',Math.round(f.amt),f.note||''].map(csvCell).join(','));
+    var tp=f.type==='inc'?'Income':f.type==='inv'?'Investment':f.type==='trf'?'Transfer':'Expense';
+    rows.push([f.d,tp,f.cat,a1?accName(a1):'',a2?accName(a2):'',Math.round(f.amt),f.excl?'Excluded':'Active',f.note||''].map(csvCell).join(','));
   });
   dlFile('rupeemate-transactions-'+today()+'.csv','\ufeff'+rows.join('\r\n'),'text/csv;charset=utf-8');
 }
@@ -1288,17 +1339,146 @@ function lentSummary(){
   S.lent.forEach(function(l){var c=lentCalc(l);r.P+=l.princ;r.I+=c.interest;r.R+=(l.recv||0);r.due+=c.due;if(c.due>0)r.perMonth+=c.perMonth;r.wr+=l.princ*l.rate});
   r.avg=r.P>0?r.wr/r.P:0;return r;
 }
-function portfolio(){
-  var inv=0,cur=0,n=0;
-  var cn=0,cd=0;
-  S.assets.forEach(function(a){if(a.inv>0){inv+=inr(a.inv,a.cur);cur+=inr(a.val,a.cur);n++;var r=retOf(a);if(r&&r.cagr!=null){cn+=inr(a.inv,a.cur)*r.cagr;cd+=inr(a.inv,a.cur)}}});
-  return {inv:inv,cur:cur,ret:cur-inv,pct:inv>0?(cur-inv)/inv:null,n:n,cagr:cd>0?cn/cd:null};
+function assetLots(a){
+  if(Array.isArray(a.lots)&&a.lots.length)return a.lots.slice().sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0});
+  if(a.inv>0)return [{id:'init',d:a.bd||shiftMonth(today(),-12),kind:'buy',amt:Math.round(inr(a.inv,a.cur)),acc:'',note:'Initial investment'}];
+  return [];
+}
+function calcXIRR(flows){
+  if(!flows||flows.length<2)return null;
+  var hasPos=false, hasNeg=false, minD=flows[0].d, maxD=flows[0].d;
+  flows.forEach(function(f){if(f.v>0)hasPos=true;if(f.v<0)hasNeg=true;if(f.d<minD)minD=f.d;if(f.d>maxD)maxD=f.d});
+  if(!hasPos||!hasNeg)return null;
+  var p0=minD.split('-').map(Number), p1=maxD.split('-').map(Number);
+  var t0=new Date(p0[0],p0[1]-1,p0[2]).getTime(), span=(new Date(p1[0],p1[1]-1,p1[2]).getTime()-t0)/(365.25*864e5);
+  if(!(span>=0.08))return null;
+  var yrs=flows.map(function(f){var p=f.d.split('-').map(Number);return (new Date(p[0],p[1]-1,p[2]).getTime()-t0)/(365.25*864e5)});
+  function npv(r){var s=0;for(var i=0;i<flows.length;i++)s+=flows[i].v/Math.pow(1+r,yrs[i]);return s}
+  function dnpv(r){var s=0;for(var i=0;i<flows.length;i++)s+=-yrs[i]*flows[i].v/Math.pow(1+r,yrs[i]+1);return s}
+  var r=0.1;
+  for(var k=0;k<32;k++){
+    var fx=npv(r), dfx=dnpv(r);
+    if(Math.abs(fx)<1e-3)break;
+    if(!dfx||!isFinite(dfx))break;
+    var nr=Math.max(-0.95,Math.min(8,r-fx/dfx));
+    if(Math.abs(nr-r)<1e-6){r=nr;break}
+    r=nr;
+  }
+  if(!isFinite(r)||Math.abs(npv(r))>Math.max(100,flows[flows.length-1].v*0.02)){
+    var lo=-0.95, hi=5.0, fLo=npv(lo), fHi=npv(hi);
+    if(fLo*fHi>0)return null;
+    for(var b=0;b<48;b++){var mid=(lo+hi)/2, fm=npv(mid);if(fLo*fm<=0){hi=mid;fHi=fm}else{lo=mid;fLo=fm}}
+    r=(lo+hi)/2;
+  }
+  return isFinite(r)?r:null;
+}
+function portfolio(list){
+  var src=list||S.assets, inv=0,cur=0,n=0,cn=0,cd=0,xFlows=[];
+  src.forEach(function(a){
+    var iv=inr(a.inv,a.cur), cv=inr(a.val,a.cur);
+    if(a.inv>0){inv+=iv;cur+=cv;n++;var r=retOf(a);if(r&&r.cagr!=null){cn+=iv*r.cagr;cd+=iv}}
+    assetLots(a).forEach(function(l){
+      if(l.kind==='buy'||l.kind==='epf')xFlows.push({d:l.d,v:-Math.abs(l.amt)});
+      else if(l.kind==='sell'||l.kind==='div')xFlows.push({d:l.d,v:Math.abs(l.amt)});
+    });
+  });
+  if(cur>0)xFlows.push({d:today(),v:cur});
+  var xirr=calcXIRR(xFlows);
+  return {inv:inv,cur:cur,ret:cur-inv,pct:inv>0?(cur-inv)/inv:null,n:n,cagr:xirr!=null?xirr:(cd>0?cn/cd:null)};
 }
 function retOf(a){
   if(!(a.inv>0))return null;
   var i=inr(a.inv,a.cur), c=inr(a.val,a.cur), r={amt:c-i,pct:(c-i)/i,cagr:null};
-  if(a.bd){var p=a.bd.split('-').map(Number), yrs=(Date.now()-new Date(p[0],p[1]-1,p[2]).getTime())/(365.25*864e5);if(yrs>=0.25&&c>0)r.cagr=Math.pow(c/i,1/yrs)-1}
+  if(Array.isArray(a.lots)&&a.lots.length>1&&c>0){
+    var xf=a.lots.filter(function(l){return l.kind==='buy'||l.kind==='epf'||l.kind==='sell'||l.kind==='div'}).map(function(l){return {d:l.d,v:(l.kind==='sell'||l.kind==='div'?1:-1)*Math.abs(l.amt)}});
+    var lotInv=xf.reduce(function(s,x){return s+(x.v<0?-x.v:0)},0);
+    if(lotInv>=i*0.5){xf.push({d:today(),v:c});r.cagr=calcXIRR(xf)}
+  }
+  if(r.cagr==null&&a.bd){var p=a.bd.split('-').map(Number), yrs=(Date.now()-new Date(p[0],p[1]-1,p[2]).getTime())/(365.25*864e5);if(yrs>=0.25&&c>0)r.cagr=Math.pow(c/i,1/yrs)-1}
   return r;
+}
+function portfolioPeriod(list,monthsBack){
+  var src=list||S.assets;
+  if(monthsBack==null){var pf=portfolio(src);return {gain:pf.ret,pct:pf.pct,est:false,has:pf.n>0}}
+  var cut=addMonthsISO(today(),-monthsBack), gain=0, denom=0, any=false, anyEst=false;
+  var cutMs=(function(){var p=cut.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]).getTime()})();
+  src.forEach(function(a){
+    var cv=inr(a.val,a.cur), iv=inr(a.inv,a.cur);
+    var added=0, hasRecentLot=false;
+    assetLots(a).forEach(function(l){
+      if(l.d>cut){
+        if(l.kind==='buy'||l.kind==='epf'){added+=l.amt;hasRecentLot=true}
+        else if(l.kind==='sell'){added-=l.amt;hasRecentLot=true}
+      }
+    });
+    var baseVal=null;
+    var hs=(Array.isArray(a.hist)?a.hist:[]).slice().sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0});
+    for(var hi=hs.length-1;hi>=0;hi--){if(hs[hi].d<=cut){baseVal=inr(hs[hi].val,a.cur);break}}
+    if(baseVal==null&&a.bd&&a.bd<=cut&&iv>0){
+      var legIv=Math.max(0,iv-added), legCv=Math.max(0,cv-added);
+      if(legIv>0){
+        var p=a.bd.split('-').map(Number), bMs=new Date(p[0],p[1]-1,p[2]).getTime(), totMs=Math.max(864e5,Date.now()-bMs), cutFrac=Math.max(0,Math.min(1,(cutMs-bMs)/totMs));
+        baseVal=legIv*Math.pow(Math.max(0.05,legCv/legIv),cutFrac);
+        anyEst=true;
+      }
+    }
+    if(baseVal!=null||(hasRecentLot&&iv>0)){
+      var startB=baseVal!=null?baseVal:0;
+      if(baseVal==null&&a.bd&&a.bd<=cut)startB=Math.max(0,iv-added);
+      var d=startB+Math.max(0,added);
+      if(d>0){gain+=(cv-startB-added);denom+=d;any=true}
+    }
+  });
+  return {gain:gain,pct:denom>0?gain/denom:null,est:anyEst,has:any};
+}
+function assetGrowthChart(list,rng){
+  var months=rng==='3m'?3:rng==='6m'?6:rng==='1y'?12:24;
+  var src=list||S.assets; if(!src.length)return '<p class="muted">Add holdings in this category to see growth over time.</p>';
+  var curM=monthKey(today()), pts=[];
+  for(var i=months-1;i>=0;i--){
+    var mk=shiftMonth(curM,-i), p=mk.split('-').map(Number), dt=mk+'-'+pad(new Date(p[0],p[1],0).getDate());
+    if(i===0)dt=today();
+    var cumInv=0, estVal=0, dtMs=new Date(p[0],p[1]-1,new Date(p[0],p[1],0).getDate()).getTime();
+    if(i===0)dtMs=Date.now();
+    src.forEach(function(a){
+      var iv=inr(a.inv,a.cur), cv=inr(a.val,a.cur), lots=assetLots(a);
+      var invAt=0;
+      if(lots.length){
+        lots.forEach(function(l){if(l.d<=dt&&(l.kind==='buy'||l.kind==='epf'))invAt+=l.amt});
+      }else if(a.bd&&a.bd<=dt&&iv>0){invAt=iv}
+      cumInv+=invAt;
+      var vAt=null, hs=(Array.isArray(a.hist)?a.hist:[]).slice().sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0});
+      for(var hi=hs.length-1;hi>=0;hi--){if(hs[hi].d<=dt){vAt=inr(hs[hi].val,a.cur);break}}
+      if(i===0)vAt=cv;
+      if(vAt==null&&invAt>0){
+        if(a.bd&&iv>0){
+          var bp=a.bd.split('-').map(Number), bMs=new Date(bp[0],bp[1]-1,bp[2]).getTime();
+          var span=Math.max(864e5,Date.now()-bMs), frac=Math.max(0,Math.min(1,(dtMs-bMs)/span));
+          vAt=invAt*Math.pow(Math.max(0.1,cv/iv),frac);
+        }else vAt=invAt;
+      }
+      estVal+=(vAt||0);
+    });
+    pts.push({k:mk,label:monthLabel(mk,true),fullLabel:monthLabel(mk,false),inv:Math.round(cumInv),val:Math.round(estVal)});
+  }
+  while(pts.length>2&&pts[0].inv===0&&pts[0].val===0)pts.shift();
+  if(pts.length<2||(pts[pts.length-1].val<=0&&pts[pts.length-1].inv<=0))return '<p class="muted sm">Add invested amounts &amp; dates to plot invested principal vs value growth.</p>';
+  var mx=niceMax(Math.max.apply(null,[1].concat(pts.map(function(p){return Math.max(p.val,p.inv)}))));
+  var mob=window.innerWidth<=640, W=chartWidth(false), H=mob?204:238, L=mob?52:64, R=mob?18:24, T=18, B=28;
+  var X=function(i){return pts.length>1?L+(W-L-R)*i/(pts.length-1):(L+W-R)/2};
+  var Y=function(v){return T+(H-T-B)*(1-v/mx)};
+  var g='';
+  [0,.5,1].forEach(function(f){var y=Y(mx*f);g+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/><text class="ax" x="'+(L-8)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end">'+esc(fmtC(mx*f))+'</text>'});
+  var step=pts.length<=6?1:pts.length<=12?2:4;
+  pts.forEach(function(p,i){if(i%step===0||i===pts.length-1)g+='<text class="ax" x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(p.label)+'</text>'});
+  var vc=pts.map(function(p,i){return [X(i),Y(p.val)]}), icC=pts.map(function(p,i){return [X(i),Y(p.inv)]});
+  var vp=smoothPath(vc), ip=smoothPath(icC), ap=vp+' L'+vc[vc.length-1][0].toFixed(1)+' '+(H-B)+' L'+vc[0][0].toFixed(1)+' '+(H-B)+' Z';
+  var dots=pts.map(function(p,i){
+    var gain=p.val-p.inv, tip=tipAttr(p.fullLabel,[['Value',fmtINR(p.val)],['Invested',fmtINR(p.inv)],['Gain',(gain>=0?'+':'−')+fmtINR(Math.abs(gain))]]);
+    return '<circle class="pt" cx="'+vc[i][0].toFixed(1)+'" cy="'+vc[i][1].toFixed(1)+'" r="4" style="cursor:pointer"'+tip+'/>';
+  }).join('');
+  return '<div class="chart-wrap"><svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Invested vs Current Value over time">'+g+'<path class="area" d="'+ap+'"/><path d="'+ip+'" fill="none" stroke="var(--c4)" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/><path class="line" d="'+vp+'"/>'+dots+'</svg></div>'+
+    '<div class="legend"><span><i class="dot" style="background:var(--accent)"></i>Market value</span><span><i class="dot" style="background:var(--c4)"></i>Invested principal</span></div>';
 }
 function totals(){
   var a=S.assets.reduce(function(s,x){return s+inr(x.val,x.cur)},0);
@@ -1315,13 +1495,15 @@ function byClass(){
   return m;
 }
 function monthStats(k){
-  var inc=0,exp=0,trf=0,cats={};
+  var inc=0,exp=0,trf=0,inv=0,excl=0,cats={},invCats={};
   S.flows.forEach(function(f){
     if(monthKey(f.d)!==k)return;
+    if(f.excl){excl+=f.amt;return}
     if(f.type==='trf'){trf+=f.amt;return}
+    if(f.type==='inv'){inv+=f.amt;invCats[f.cat]=(invCats[f.cat]||0)+f.amt;return}
     if(f.type==='inc')inc+=f.amt;else{exp+=f.amt;cats[f.cat]=(cats[f.cat]||0)+f.amt}
   });
-  return {inc:inc,exp:exp,trf:trf,cats:cats,rate:inc>0?(inc-exp)/inc:null};
+  return {inc:inc,exp:exp,trf:trf,inv:inv,excl:excl,cats:cats,invCats:invCats,rate:inc>0?(inc-exp)/inc:null,invRate:inc>0?inv/inc:null};
 }
 function liveSnaps(t){
   var snaps=sortedSnaps().map(function(s){return {d:s.d,a:s.a,l:s.l,auto:s.auto}});
@@ -1501,7 +1683,7 @@ function lineChart(pts,mode){
   return '<div class="chart-wrap"><svg class="chart nw-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Net worth over time, now '+esc(lbl)+'"><defs><linearGradient id="nwGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".32"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>'+g+'<path class="area" style="fill:url(#nwGrad)" d="'+area+'"/><path class="line" stroke-linecap="round" d="'+path+'"/>'+dots+'<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="11" style="fill:var(--accent);fill-opacity:.18"/><circle class="end" cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="5"/><rect x="'+px.toFixed(1)+'" y="'+py.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="22" rx="11" style="fill:var(--accent-soft)"/><text class="endlab" style="fill:var(--accent);font-size:12px" x="'+(px+pw/2).toFixed(1)+'" y="'+(py+15).toFixed(1)+'" text-anchor="middle">'+esc(lbl)+'</text>'+xl+cross+hits+'</svg></div>';
 }
 function barChart(months,opts){
-  var o=opts||{}, data=months.map(function(k){var s=monthStats(k);return {k:k,inc:s.inc,exp:s.exp,rate:s.rate,net:s.inc-s.exp}});
+  var o=opts||{}, data=o.data||months.map(function(k){var s=monthStats(k);return {k:k,inc:s.inc,exp:s.exp,rate:s.rate,net:s.inc-s.exp}});
   var raw=Math.max.apply(null,[0].concat(data.map(function(d){return Math.max(d.inc,d.exp)})));
   if(raw<=0)return '<p class="muted">Log income and spending to see trends across months here.</p>';
   var mob=window.innerWidth<=640, mx=niceMax(raw), W=chartWidth(o.wide?false:true), H=mob?204:248, L=mob?56:68, R=mob?10:16, T=16, B=30, gw=(W-L-R)/data.length, bw=Math.min(34,Math.max(5,gw*0.36));
@@ -1544,7 +1726,7 @@ function dailyCumSpend(k){
   var dim=daysInMonth(k), arr=[];
   for(var d=0;d<dim;d++)arr.push(0);
   S.flows.forEach(function(f){
-    if(f.type!=='exp'||monthKey(f.d)!==k)return;
+    if(f.type!=='exp'||f.excl||monthKey(f.d)!==k)return;
     var day=Math.max(1,Math.min(dim,parseInt(f.d.slice(8,10),10)||1));
     arr[day-1]+=f.amt;
   });
@@ -1689,7 +1871,7 @@ function mobCard(o){
   return '<div class="mob-item">'+
     '<div class="mob-item-top"><div class="mob-item-l">'+
       (o.ico?'<span class="ico" style="'+(o.col?'background:color-mix(in srgb,var('+o.col+') 14%,transparent);color:var('+o.col+')':'')+'">'+ic(o.ico)+'</span>':'')+
-      '<div class="mob-item-t"><b>'+esc(o.title)+'</b>'+(o.sub?'<small>'+o.sub+'</small>':'')+'</div></div>'+
+      '<div class="mob-item-t"><b>'+(o.href?'<a href="'+esc(o.href)+'" style="color:inherit;text-decoration:none">'+esc(o.title)+'</a>':esc(o.title))+'</b>'+(o.sub?'<small>'+o.sub+'</small>':'')+'</div></div>'+
       (o.val!=null?'<div class="mob-item-r"><div class="val'+(o.tone?' '+o.tone:'')+'">'+o.val+'</div>'+(o.rsub?'<div class="'+rCls+'">'+o.rsub+'</div>':'')+'</div>':'')+
     '</div>'+
     (o.bar!=null?'<div class="mob-share"><i style="width:'+Math.min(100,Math.max(0,o.bar)).toFixed(1)+'%;background:var('+(o.col||'--accent')+')"></i></div>':'')+
@@ -1737,12 +1919,12 @@ function vOverview(){
     '<div class="qa"><button class="btn" data-act="open-txn">'+ic('plus')+'Transaction</button><button class="btn ghost" data-act="open-reconcile">'+ic('editAll')+'Update values</button><button class="btn ghost" data-act="open-asset">'+ic('plus')+'Asset</button><button class="btn ghost" data-act="open-acct">'+ic('plus')+'Account</button><button class="btn ghost" data-act="open-lent">'+ic('plus')+'Lend</button></div></div>';
   out+='<div class="ov-hero-grid"><div class="card ov-nw"><h2>Net worth</h2><div class="big">'+fmtINR(t.nw)+'</div>'+
     (delta!=null?'<p class="ov-delta '+(delta>=0?'good':'bad')+' mono sm" style="margin-top:6px">'+(delta>=0?'▲ ':'▼ ')+fmtINR(Math.abs(delta))+(prevNW?' ('+(delta>=0?'+':'−')+pc(Math.abs(delta/Math.abs(prevNW)))+')':'')+' vs '+esc(dayLabel(prevS.d))+'</p>':'<p class="muted sm" style="margin-top:6px">Monthly snapshots build automatically as you track.</p>')+
-    '<div class="ov-nw-split" style="min-width:0;width:100%;margin-top:18px"><div class="row sm"><span class="muted">Assets '+fmtC(t.a)+'</span><span class="muted">Liabilities '+fmtC(t.l)+'</span></div><div class="stack" style="margin-top:6px"><span style="width:'+ap.toFixed(1)+'%;background:var(--c7)"></span>'+(t.l>0?'<span style="width:'+(100-ap).toFixed(1)+'%;background:var(--bad)"></span>':'')+'</div><p class="muted sm" style="margin-top:6px">You own '+(t.l>0?(t.a/t.l).toFixed(1)+' times what you owe.':'everything outright, with no debt.')+'</p></div></div>'+
+    '<div class="ov-nw-split" style="min-width:0;width:100%;margin-top:18px"><div class="row sm"><a href="#assets" style="color:inherit;text-decoration:none" class="muted">Assets '+fmtC(t.a)+' ›</a><a href="#liabilities" style="color:inherit;text-decoration:none" class="muted">Liabilities '+fmtC(t.l)+' ›</a></div><div class="stack" style="margin-top:6px"><span style="width:'+ap.toFixed(1)+'%;background:var(--c7)"></span>'+(t.l>0?'<span style="width:'+(100-ap).toFixed(1)+'%;background:var(--bad)"></span>':'')+'</div><p class="muted sm" style="margin-top:6px">You own '+(t.l>0?(t.a/t.l).toFixed(1)+' times what you owe.':'everything outright, with no debt.')+'</p></div></div>'+
     '<div class="card ov-health"><div class="row"><h2>Financial health</h2><div class="row" style="gap:8px">'+(h.score==null?'':'<span class="pill '+hb[0]+'">'+hb[1]+'</span>')+'<a class="sm" href="#health">Details</a></div></div>'+
     (h.score==null?'<p class="muted">Add accounts, income and spending to see your score.</p>':
       '<div class="row desk-only" style="margin-bottom:12px;align-items:baseline"><div class="big" style="font-size:38px">'+h.score+'<span class="muted" style="font-size:15px"> / 100</span></div></div>'+
       '<div class="mob-only mob-ring-row">'+ringSvg(h.score,h.score/100,hb[0])+'<div class="mob-ring-info"><b style="font-size:15px">'+hb[1]+' financial shape</b><span class="muted sm">Scored across savings, safety fund, debt, cover &amp; asset mix</span></div></div>')+
-    h.items.map(function(i){var b=band(i.r);return '<div class="hbar"><span>'+esc(i.n)+'</span><div class="bar '+b[0]+'"><i style="width:'+(i.r==null?0:i.r*100).toFixed(0)+'%"></i></div><span class="mono muted">'+esc(i.v)+'</span></div>'}).join('')+'</div></div>';
+    h.items.map(function(i){var b=band(i.r);return '<a class="hbar cat-link" href="'+i.href+'" title="Open '+esc(i.n)+'"><span>'+esc(i.n)+'</span><div class="bar '+b[0]+'"><i style="width:'+(i.r==null?0:i.r*100).toFixed(0)+'%"></i></div><span class="mono muted">'+esc(i.v)+'</span></a>'}).join('')+'</div></div>';
   out+='<div class="sec-div desk-only">Key metrics</div>';
   out+='<div class="kpi5 ov-kpi">'+
     '<a class="card kpi-card" href="#assets" style="text-decoration:none;color:inherit"><div class="kpi-body">'+khead('trend','--c7')+'<h2>Assets</h2><div class="mid" style="margin-top:6px">'+fmtC(t.a)+'</div><p class="muted sm">'+S.assets.length+' holdings, '+S.accounts.length+' accounts</p></div>'+sparkSvg(spA,'--c7','a')+'</a>'+
@@ -1760,7 +1942,7 @@ function vOverview(){
       rawSnaps.slice().reverse().map(function(s){return '<tr><td>'+esc(dayLabel(s.d))+(s.auto?' <span class="pill" style="background:var(--surface-2);color:var(--ink-3);font-size:10px">Auto</span>':'')+'</td><td class="r mono">'+fmtC(s.a)+'</td><td class="r mono">'+fmtC(s.l)+'</td><td class="r mono">'+fmtC(s.a-s.l)+'</td><td class="r"><button class="link" data-act="del-snap" data-id="'+esc(s.id)+'">Remove</button></td></tr>'}).join('')+'</tbody></table></div>'+
       '<div class="mob-block mob-list" style="margin-top:10px">'+rawSnaps.slice().reverse().map(function(s){return mobCard({title:dayLabel(s.d)+(s.auto?' (Auto)':''),sub:'Assets '+fmtC(s.a)+' · Debt '+fmtC(s.l),val:fmtC(s.a-s.l),acts:'<button class="link" data-act="del-snap" data-id="'+esc(s.id)+'">Remove</button>'})}).join('')+'</div></details>':'')+'</div>';
   out+='<div class="g2 ov-g2"><div class="card ov-month"><div class="row"><h2>This month, '+esc(monthLabel(fm))+'</h2><div class="row" style="gap:10px"><a class="sm" href="#analytics">Analytics</a><a class="sm" href="#cashflow">Cashflow</a></div></div>'+
-    '<div class="g3 stat3" style="grid-template-columns:repeat(auto-fit,minmax(96px,1fr))"><div><p class="muted sm">Income</p><div class="mid">'+fmtC(ms.inc)+'</div></div><div><p class="muted sm">Spending</p><div class="mid">'+fmtC(ms.exp)+'</div></div><div><p class="muted sm">Saved</p><div class="mid '+(ms.inc-ms.exp>=0?'good':'bad')+'">'+fmtC(ms.inc-ms.exp)+'</div></div></div>'+
+    '<div class="g3 stat3" style="grid-template-columns:repeat(auto-fit,minmax(96px,1fr))"><div class="tile-link" role="button" tabindex="0" data-act="go-type" data-v="inc" title="View income in Cashflow"><p class="muted sm">Income</p><div class="mid">'+fmtC(ms.inc)+'</div></div><div class="tile-link" role="button" tabindex="0" data-act="go-type" data-v="exp" title="View spending in Cashflow"><p class="muted sm">Spending</p><div class="mid">'+fmtC(ms.exp)+'</div></div><div class="tile-link" role="button" tabindex="0" data-act="go-type" data-v="all" title="Open Cashflow"><p class="muted sm">Saved</p><div class="mid '+(ms.inc-ms.exp>=0?'good':'bad')+'">'+fmtC(ms.inc-ms.exp)+'</div></div></div>'+
     (cats.length?'<p class="muted sm" style="margin:16px 0 8px">Top spending · tap to filter</p>'+topSpendRows(cats,ms,prevMs,cmax,false):'<p class="muted" style="margin-top:14px">No spending logged this month.</p>')+'</div>'+
     '<div class="card ov-tips"><h2>Next steps</h2>'+(tips.length?tips.map(function(x){return '<a class="tip '+x.tone+'" href="'+x.href+'"><span class="ico">'+ic(x.icon)+'</span><span><b>'+esc(x.title)+'</b><span class="t">'+esc(x.text)+'</span></span></a>'}).join(''):'<p class="muted">Nothing needs attention right now. Keep logging and this list updates itself.</p>')+'</div></div>';
   out+='<div class="sec-div desk-only">Protection &amp; goals</div>';
@@ -1768,7 +1950,7 @@ function vOverview(){
     (h.score==null?'<p class="muted">Log some spending and income to score your protection.</p>':'<div class="row"><div class="mid">'+h.score+'<span class="muted sm"> / 100</span></div><span class="pill '+hb[0]+'">'+hb[1]+'</span></div>'+
     '<dl class="kv" style="margin-top:12px"><dt>Emergency fund</dt><dd>'+(sc.efM==null?'–':sc.efM.toFixed(1)+' months')+'</dd><dt>Term cover</dt><dd>'+(sc.termNeed>0?pc(Math.min(1,S.safety.term/sc.termNeed),0)+' of suggested':'–')+'</dd><dt>Health cover</dt><dd>'+(S.safety.hbench>0?pc(Math.min(1,S.safety.health/S.safety.hbench),0)+' of benchmark':'–')+'</dd></dl>')+'</div>'+
     '<div class="card ov-goals"><div class="row"><h2>Goals</h2><a class="sm" href="#goals">Plan goals</a></div>'+
-    (S.goals.length?S.goals.map(function(g){var c=goalCalc(g);return '<div style="margin-bottom:12px"><div class="row"><b>'+esc(g.name)+'</b><span class="mono sm">'+(c.gap>0?fmtINR(c.sip)+' a month':'Fully funded')+'</span></div><div class="bar" style="margin-top:6px"><i style="width:'+(c.funded*100).toFixed(1)+'%"></i></div><p class="muted sm">'+pc(c.funded,0)+' covered by savings today, '+g.years+' years to go</p></div>'}).join(''):'<p class="muted">Add a goal to see the monthly SIP it needs.</p>')+'</div></div>'+
+    (S.goals.length?S.goals.map(function(g){var c=goalCalc(g);return '<a class="cat-link" href="#goals" style="display:block;color:inherit;text-decoration:none;margin-bottom:10px"><div class="row"><b>'+esc(g.name)+'</b><span class="mono sm">'+(c.gap>0?fmtINR(c.sip)+' a month':'Fully funded')+'</span></div><div class="bar" style="margin-top:6px"><i style="width:'+(c.funded*100).toFixed(1)+'%"></i></div><p class="muted sm">'+pc(c.funded,0)+' covered by savings today, '+g.years+' years to go</p></a>'}).join(''):'<p class="muted">Add a goal to see the monthly SIP it needs.</p>')+'</div></div>'+
     (g.state!=='in'?'<div class="card row ov-drive" aria-label="Google Drive sync"><div><b>Sync with Google Drive</b><p class="muted sm" role="status">'+esc(gDriveHint())+'</p></div>'+gButton()+'</div>':'');
   return out+'</div>';
 }
@@ -1780,7 +1962,7 @@ function vAccounts(){
     var b=accBal(a), card=a.type==='card', t=atypeOf(a.type);
     var payCard=card&&b>0?'<button type="button" class="btn ghost sm" data-act="open-trf" data-id="'+esc(a.id)+'">'+ic('swap')+'Pay bill</button>':'';
     return '<div class="card acc"><div class="head"><span class="ico">'+ic(t.i)+'</span><div><b>'+esc(accName(a))+'</b><span class="muted sm">'+esc(accSub(a))+'</span></div>'+payCard+plusBtn('open-txn','Add transaction to '+accName(a),a.id)+iconBtns('acct',a.id)+'</div>'+
-      '<div><p class="muted sm">'+(card?'Outstanding dues':'Balance')+'</p><div class="mid '+(card?(b>0?'bad':''):(b<0?'bad':''))+'">'+fmtINR(b)+'</div></div>'+
+      '<div class="row" style="align-items:flex-end"><div><p class="muted sm">'+(card?'Outstanding dues':'Balance')+'</p><div class="mid '+(card?(b>0?'bad':''):(b<0?'bad':''))+'">'+fmtINR(b)+'</div></div><button type="button" class="btn ghost sm" data-act="go-rail" data-v="'+esc(accName(a))+'">Transactions ›</button></div>'+
       '</div>';
   }).join('');
   return '<div class="stack-v"><div class="card mob-hero-accent"><div class="row"><h2>Accounts</h2><div class="row" style="gap:8px">'+(S.accounts.length?'<button class="btn ghost sm" data-act="open-reconcile">'+ic('editAll')+'Update balances</button>':'')+(S.accounts.length>1?'<button class="btn ghost sm" data-act="open-trf">'+ic('swap')+'Transfer</button>':'')+plusBtn('open-acct','Add account')+'</div></div>'+
@@ -1789,9 +1971,81 @@ function vAccounts(){
     (cards?'<div class="g2">'+cards+'</div>':'<div class="card"><p class="muted">No accounts yet. Tap the plus button to add a bank account, card, wallet or cash.</p></div>')+'</div>';
 }
 
+function assetRowActs(id){
+  return '<button type="button" class="iconbtn" data-act="open-topup" data-id="'+esc(id)+'" aria-label="Add contribution" title="Add contribution / Lumpsum">'+ic('plus')+'</button>'+iconBtns('asset',id);
+}
+function assetRowsHtml(list,showClass){
+  return list.map(function(a){
+    var c=clsOf(a.cls), r=retOf(a), tone=r?(r.amt>=0?'good':'bad'):'';
+    return '<tr><td><div class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><a href="#assets/'+esc(a.cls)+'" style="color:inherit;text-decoration:none;font-weight:500">'+esc(a.name)+'</a></div></td>'+(showClass?'<td><a href="#assets/'+esc(a.cls)+'" class="muted" style="text-decoration:none">'+esc(c.n)+'</a></td>':'')+'<td class="r mono">'+(a.inv>0?fmtVal(a.inv,a.cur):'–')+'</td><td class="r mono">'+fmtVal(a.val,a.cur)+'</td><td class="r mono '+tone+'">'+(r?(r.amt>=0?'+':'−')+fmtINR(Math.abs(r.amt)):'–')+'</td><td class="r mono '+tone+'">'+(r?sp(r.pct):'–')+'</td><td class="r mono">'+(a.bd?esc(fmtDate(a.bd)):'–')+'</td><td class="r mono">'+(r&&r.cagr!=null?sp(r.cagr):'–')+'</td><td class="r"><div class="acts">'+assetRowActs(a.id)+'</div></td></tr>';
+  }).join('');
+}
+function assetMobHtml(list,totalAmt){
+  return list.map(function(a){
+    var c=clsOf(a.cls), r=retOf(a), tone=r?(r.amt>=0?'good':'bad'):'';
+    var iv=inr(a.val,a.cur), share=totalAmt>0?iv/totalAmt*100:0;
+    var valTxt=fmtVal(a.val,a.cur);
+    var rsub=r?((r.amt>=0?'+':'−')+fmtC(Math.abs(r.amt))+' · '+sp(r.pct)):'';
+    var lotsN=Array.isArray(a.lots)?a.lots.length:0;
+    var meta=(a.inv>0?'<span>Invested '+fmtVal(a.inv,a.cur)+'</span>':'<span>No invested cost</span>')+
+      (r&&r.cagr!=null?'<span>'+sp(r.cagr)+' / yr</span>':'')+
+      (lotsN>1?'<span>'+lotsN+' entries</span>':'')+
+      (share>0?'<span>'+share.toFixed(0)+'% share</span>':'');
+    return mobCard({ico:c.i,col:c.c,href:'#assets/'+a.cls,title:a.name,sub:esc(c.n)+(a.bd?' · '+esc(fmtDate(a.bd)):''),val:valTxt,rsub:rsub,rtone:tone,rpill:true,bar:share,meta:meta,acts:assetRowActs(a.id)});
+  }).join('');
+}
+function periodTilesHtml(list){
+  var ps=[['1M growth',portfolioPeriod(list,1)],['3M growth',portfolioPeriod(list,3)],['1Y growth',portfolioPeriod(list,12)],['Overall gain',portfolioPeriod(list,null)]];
+  return '<div class="cls-grid4">'+ps.map(function(it){
+    var lbl=it[0], p=it[1], tn=!p.has||p.pct==null?'':p.gain>=0?'good':'bad';
+    return '<div class="loan-kpi"><span>'+lbl+(p.est?' (est.)':'')+'</span><b class="'+tn+'">'+(p.has&&p.pct!=null?(p.gain>=0?'+':'−')+fmtC(Math.abs(p.gain)):'–')+'</b><small class="'+tn+'">'+(p.has&&p.pct!=null?sp(p.pct):'Need older baseline')+'</small></div>';
+  }).join('')+'</div>';
+}
+function vAssetClass(clsK){
+  var c=clsOf(clsK), cAssets=S.assets.filter(function(a){return a.cls===clsK});
+  var pf=portfolio(cAssets), ta=cAssets.reduce(function(s,x){return s+inr(x.val,x.cur)},0);
+  var tone=pf.pct==null?'':pf.ret>=0?'good':'bad', rng=ui.clsRange||'1y';
+  var rngBtns='<div class="seg-sm" role="group" aria-label="Growth horizon">'+[['3m','3M'],['6m','6M'],['1y','1Y'],['all','All']].map(function(r){
+    return '<button type="button" data-act="cls-range" data-v="'+r[0]+'" aria-pressed="'+(rng===r[0])+'">'+r[1]+'</button>';
+  }).join('')+'</div>';
+  var ar=assetRowsHtml(cAssets,false), mar=assetMobHtml(cAssets,ta);
+  var allLots=[];
+  cAssets.forEach(function(a){
+    assetLots(a).forEach(function(l){allLots.push({aid:a.id,aname:a.name,acur:a.cur,lot:l})});
+  });
+  allLots.sort(function(x,y){return x.lot.d<y.lot.d?1:x.lot.d>y.lot.d?-1:0});
+  var kindLbl={buy:'Lumpsum / Buy',epf:'EPF Contribution',int:'Interest / Gain',div:'Dividend',sell:'Withdrawal / Sell',val:'Value check-in'};
+  var lotRows=allLots.map(function(it){
+    var l=it.lot, ac=l.acc?accOf(l.acc):null, isReal=(l.id&&l.id!=='init');
+    var lt=l.kind==='int'||l.kind==='div'?'good':l.kind==='sell'?'bad':'';
+    return '<tr><td>'+esc(fmtDate(l.d))+'</td><td><b>'+esc(it.aname)+'</b>'+(l.note?'<span class="muted sm" style="display:block">'+esc(l.note)+'</span>':'')+'</td><td>'+(kindLbl[l.kind]||'Contribution')+'</td><td class="muted">'+(ac?esc(accName(ac)):'Outside account')+'</td><td class="r mono '+lt+'">'+(l.kind==='sell'?'−':'+')+fmtINR(l.amt)+'</td><td class="r">'+(isReal?'<button type="button" class="iconbtn del" data-act="del-lot" data-id="'+esc(it.aid)+'|'+esc(l.id)+'" aria-label="Delete entry" title="Remove entry">'+ic('trash')+'</button>':'')+'</td></tr>';
+  }).join('');
+  var lotMob=allLots.map(function(it){
+    var l=it.lot, ac=l.acc?accOf(l.acc):null, isReal=(l.id&&l.id!=='init');
+    return mobCard({ico:c.i,col:c.c,title:it.aname,sub:esc(fmtDate(l.d))+' · '+(kindLbl[l.kind]||'Contribution'),val:(l.kind==='sell'?'−':'+')+fmtINR(l.amt),rsub:ac?esc(accName(ac)):'Outside account',rtone:l.kind==='int'?'good':'',meta:'<span>'+esc(l.note||'')+'</span>',acts:isReal?'<button type="button" class="iconbtn del" data-act="del-lot" data-id="'+esc(it.aid)+'|'+esc(l.id)+'" aria-label="Remove entry">'+ic('trash')+'</button>':''});
+  }).join('');
+  return '<div class="stack-v">'+
+  '<div class="card mob-hero-accent"><div class="row"><div class="cell"><a class="btn ghost sm" href="#assets">‹ All assets</a><span class="ico" style="color:var('+c.c+')">'+ic(c.i)+'</span><div><h2>Asset category</h2><h3 style="margin-top:2px">'+esc(c.n)+'</h3></div></div>'+
+  '<div class="row" style="gap:8px">'+(clsK==='ret'?'<button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'Import EPF passbook</button>':'')+(cAssets.length?'<button type="button" class="btn ghost sm" data-act="open-topup" data-id="'+esc(cAssets[0].id)+'">'+ic('plus')+'Add contribution</button>':'')+'<button type="button" class="btn sm" data-act="open-asset-cls" data-v="'+esc(clsK)+'">'+ic('plus')+'New '+esc(c.n.toLowerCase())+'</button></div></div>'+
+  '<div class="an-kpis" style="margin-top:12px">'+
+    '<div class="card an-kpi" style="padding:12px 14px"><h2>Invested</h2><div class="mid">'+(pf.n?fmtINR(pf.inv):'–')+'</div><p class="muted sm">'+cAssets.length+' holding'+(cAssets.length===1?'':'s')+'</p></div>'+
+    '<div class="card an-kpi" style="padding:12px 14px"><h2>Current value</h2><div class="mid">'+fmtINR(ta)+'</div><p class="muted sm">'+fmtC(ta)+'</p></div>'+
+    '<div class="card an-kpi" style="padding:12px 14px"><h2>Total profit</h2><div class="mid '+tone+'">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</div><p class="sm mono '+tone+'">'+(pf.pct==null?'–':sp(pf.pct))+'</p></div>'+
+    '<div class="card an-kpi" style="padding:12px 14px"><h2>Yearly rate (XIRR)</h2><div class="mid '+tone+'">'+(pf.cagr==null?'–':sp(pf.cagr))+'</div><p class="muted sm">Annualized return</p></div>'+
+  '</div><div style="margin-top:12px">'+periodTilesHtml(cAssets)+'</div></div>'+
+  '<div class="card"><div class="row"><h2>Invested vs value over time</h2>'+rngBtns+'</div>'+assetGrowthChart(cAssets,rng)+'</div>'+
+  '<div class="card"><div class="row"><h2>Holdings in '+esc(c.n)+' ('+cAssets.length+')</h2>'+(cAssets.length?'<button class="btn ghost sm" data-act="open-reconcile">'+ic('editAll')+'Update values</button>':'')+'</div>'+
+  '<div class="scroll desk-only"><table class="tbl" style="min-width:780px"><thead><tr><th>Name</th><th class="r">Invested</th><th class="r">Current</th><th class="r">Return (₹)</th><th class="r">Return %</th><th class="r">Started</th><th class="r">Per year</th><th></th></tr></thead><tbody>'+(ar||'<tr><td colspan="8" class="muted">No holdings in '+esc(c.n)+' yet.</td></tr>')+'</tbody></table></div>'+
+  '<div class="mob-block mob-list">'+(mar||'<p class="muted">No holdings in '+esc(c.n)+' yet.</p>')+'</div></div>'+
+  '<div class="card"><div class="row"><h2>Dated contributions &amp; entries ('+allLots.length+')</h2>'+(cAssets.length?'<button type="button" class="btn ghost sm" data-act="open-topup" data-id="'+esc(cAssets[0].id)+'">'+ic('plus')+'Log lumpsum / SIP</button>':'')+'</div>'+
+  '<div class="scroll desk-only"><table class="tbl" style="min-width:680px"><thead><tr><th>Date</th><th>Holding / Note</th><th>Kind</th><th>Account</th><th class="r">Amount</th><th></th></tr></thead><tbody>'+(lotRows||'<tr><td colspan="6" class="muted">No dated transactions yet. Use + Add contribution above.</td></tr>')+'</tbody></table></div>'+
+  '<div class="mob-block mob-list">'+(lotMob||'<p class="muted">No dated transactions yet. Use + Add contribution above.</p>')+'</div></div>'+
+  '</div>';
+}
 function vAssets(){
+  if(ui.clsView&&ADDABLE.indexOf(ui.clsView)>=0)return vAssetClass(ui.clsView);
   var pf=portfolio(), t=totals(), cl=byClass(), ta=S.assets.reduce(function(s,x){return s+inr(x.val,x.cur)},0);
-  var parts=CLS.map(function(c){return {n:c.n,v:cl[c.k],c:c.c}}).filter(function(p){return p.v>0}).sort(function(a,b){return b.v-a.v});
+  var parts=CLS.map(function(c){return {k:c.k,n:c.n,v:cl[c.k],c:c.c}}).filter(function(p){return p.v>0}).sort(function(a,b){return b.v-a.v});
   var aqu=(ui.assetQ||'').trim().toLowerCase(), acls=ui.assetCls||'all';
   var fAssets=S.assets.filter(function(a){
     if(acls!=='all'&&a.cls!==acls)return false;
@@ -1799,21 +2053,8 @@ function vAssets(){
     return (a.name+' '+clsOf(a.cls).n+' '+a.cur).toLowerCase().indexOf(aqu)>=0;
   });
   var usedCls=[]; ADDABLE.forEach(function(k){if(S.assets.some(function(a){return a.cls===k}))usedCls.push(k)});
-  var ar=fAssets.map(function(a){
-    var c=clsOf(a.cls), r=retOf(a), tone=r?(r.amt>=0?'good':'bad'):'';
-    return '<tr><td><div class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><span>'+esc(a.name)+'</span></div></td><td>'+esc(c.n)+'</td><td class="r mono">'+(a.inv>0?fmtVal(a.inv,a.cur):'–')+'</td><td class="r mono">'+fmtVal(a.val,a.cur)+'</td><td class="r mono '+tone+'">'+(r?(r.amt>=0?'+':'−')+fmtINR(Math.abs(r.amt)):'–')+'</td><td class="r mono '+tone+'">'+(r?sp(r.pct):'–')+'</td><td class="r mono">'+(a.bd?esc(fmtDate(a.bd)):'–')+'</td><td class="r mono">'+(r&&r.cagr!=null?sp(r.cagr):'–')+'</td>'+rowActs('asset',a.id)+'</tr>';
-  }).join('');
-  var mar=fAssets.map(function(a){
-    var c=clsOf(a.cls), r=retOf(a), tone=r?(r.amt>=0?'good':'bad'):'';
-    var iv=inr(a.val,a.cur), share=ta>0?iv/ta*100:0;
-    var valTxt=fmtVal(a.val,a.cur);
-    var rsub=r?((r.amt>=0?'+':'−')+fmtC(Math.abs(r.amt))+' · '+sp(r.pct)):'';
-    var meta=(a.inv>0?'<span>Invested '+fmtVal(a.inv,a.cur)+'</span>':'<span>No invested cost</span>')+
-      (r&&r.cagr!=null?'<span>'+sp(r.cagr)+' / yr</span>':'')+
-      (share>0?'<span>'+share.toFixed(0)+'% of holdings</span>':'');
-    return mobCard({ico:c.i,col:c.c,title:a.name,sub:esc(c.n)+(a.bd?' · '+esc(fmtDate(a.bd)):''),val:valTxt,rsub:rsub,rtone:tone,rpill:true,bar:share,meta:meta,acts:iconBtns('asset',a.id)});
-  }).join('');
-  var cls=ADDABLE.map(function(k){var inv=0,cur=0,n=0,all=0,cnt=0;S.assets.forEach(function(a){if(a.cls!==k)return;cnt++;all+=inr(a.val,a.cur);if(a.inv>0){inv+=inr(a.inv,a.cur);cur+=inr(a.val,a.cur);n++}});return {k:k,cnt:cnt,all:all,inv:inv,cur:cur,n:n,pct:inv>0?(cur-inv)/inv:null,amt:cur-inv}}).filter(function(x){return x.cnt>0});
+  var ar=assetRowsHtml(fAssets,true), mar=assetMobHtml(fAssets,ta);
+  var cls=ADDABLE.map(function(k){var list=S.assets.filter(function(a){return a.cls===k});var pfC=portfolio(list), all=list.reduce(function(s,x){return s+inr(x.val,x.cur)},0);return {k:k,cnt:list.length,all:all,inv:pfC.inv,cur:pfC.cur,n:pfC.n,pct:pfC.pct,amt:pfC.ret,cagr:pfC.cagr}}).filter(function(x){return x.cnt>0});
   var maxg=Math.max.apply(null,[1].concat(cls.filter(function(x){return x.pct!=null}).map(function(x){return Math.abs(x.amt)})));
   var ranked=S.assets.map(function(a){return {a:a,r:retOf(a)}}).filter(function(x){return x.r}).sort(function(x,y){return y.r.amt-x.r.amt});
   function lrow(x){var c=clsOf(x.a.cls);return '<li class="row" style="margin-bottom:6px"><span class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><span>'+esc(x.a.name)+' <span class="muted sm">'+(x.r.amt>=0?'+':'−')+fmtC(Math.abs(x.r.amt))+'</span></span></span><span class="mono '+(x.r.amt>=0?'good':'bad')+'">'+sp(x.r.pct)+'</span></li>'}
@@ -1821,16 +2062,17 @@ function vAssets(){
   var spParts=parts.map(function(p){return {n:p.n,c:p.c,pct:t.a>0?p.v/t.a*100:0}});
   var invShare=pf.cur>0&&pf.ret>0?Math.min(95,Math.max(5,pf.inv/pf.cur*100)):100;
   var filterBar=S.assets.length>1?'<div class="cf-toolbar"><div class="txn-search">'+ic('search')+'<input class="in" type="search" id="asset-q" data-act="asset-q" placeholder="Search holdings…" value="'+esc(ui.assetQ||'')+'" aria-label="Search holdings"></div><div class="chips"><button type="button" class="chip" data-act="asset-cls" data-v="all" aria-pressed="'+(acls==='all')+'">All</button>'+usedCls.map(function(k){return '<button type="button" class="chip" data-act="asset-cls" data-v="'+k+'" aria-pressed="'+(acls===k)+'">'+esc(clsOf(k).n)+'</button>'}).join('')+'</div></div>':'';
-  var hero='<div class="card mob-hero-good"><h2>Total assets</h2><div class="hero2 hero-3"><div><div class="big">'+fmtINR(t.a)+'</div><p class="muted sm" style="margin-top:6px">'+fmtC(t.a)+' across '+parts.length+' asset class'+(parts.length===1?'':'es')+'</p>'+(pf.pct==null?'':'<p class="mono sm '+(pf.ret>=0?'good':'bad')+'" style="margin-top:8px">'+sp(pf.pct)+' return ('+(pf.ret>=0?'+':'−')+fmtC(Math.abs(pf.ret))+')</p>')+(pf.n>0&&pf.ret>0?'<div class="stack" style="margin-top:10px;height:7px" title="Invested vs Profit"><span style="width:'+invShare.toFixed(1)+'%;background:var(--c4)"></span><span style="width:'+(100-invShare).toFixed(1)+'%;background:var(--good)"></span></div><p class="muted sm" style="margin-top:4px">Principal '+pc(invShare/100,0)+' · Gains '+pc((100-invShare)/100,0)+'</p>':'')+'</div><div>'+donut(parts,fmtC(t.a),'Total assets')+'</div><div class="phone-only" style="margin:2px 0 4px">'+(parts.length?stackBar(spParts):'')+'</div><ul class="dlist">'+(parts.length?parts.map(function(p,idx){return '<li data-idx="'+idx+'"><span class="cell"><i class="dot" style="background:var('+p.c+')"></i>'+esc(p.n)+'</span><span class="mono">'+fmtC(p.v)+'</span><span class="mono muted">'+pc(p.v/t.a,0)+'</span></li>'}).join(''):'<li><span class="muted">Nothing added yet. Add an account or holding.</span></li>')+'</ul></div></div>';
+  var hero='<div class="card mob-hero-good"><h2>Total assets</h2><div class="hero2 hero-3"><div><div class="big">'+fmtINR(t.a)+'</div><p class="muted sm" style="margin-top:6px">'+fmtC(t.a)+' across '+parts.length+' asset class'+(parts.length===1?'':'es')+'</p>'+(pf.pct==null?'':'<p class="mono sm '+(pf.ret>=0?'good':'bad')+'" style="margin-top:8px">'+sp(pf.pct)+' return ('+(pf.ret>=0?'+':'−')+fmtC(Math.abs(pf.ret))+')</p>')+(pf.n>0&&pf.ret>0?'<div class="stack" style="margin-top:10px;height:7px" title="Invested vs Profit"><span style="width:'+invShare.toFixed(1)+'%;background:var(--c4)"></span><span style="width:'+(100-invShare).toFixed(1)+'%;background:var(--good)"></span></div><p class="muted sm" style="margin-top:4px">Principal '+pc(invShare/100,0)+' · Gains '+pc((100-invShare)/100,0)+'</p>':'')+'</div><div>'+donut(parts,fmtC(t.a),'Total assets')+'</div><div class="phone-only" style="margin:2px 0 4px">'+(parts.length?stackBar(spParts):'')+'</div><ul class="dlist">'+(parts.length?parts.map(function(p,idx){var hr=p.k==='cash'?'#accounts':p.k==='lent'?'#lent':'#assets/'+p.k;return '<li data-idx="'+idx+'" data-href="'+hr+'"><span class="cell"><i class="dot" style="background:var('+p.c+')"></i><a href="'+hr+'" style="color:inherit;text-decoration:none">'+esc(p.n)+'</a></span><span class="mono">'+fmtC(p.v)+'</span><span class="mono muted">'+pc(p.v/t.a,0)+'</span></li>'}).join(''):'<li><span class="muted">Nothing added yet. Add an account or holding.</span></li>')+'</ul></div></div>';
   return '<div class="stack-v">'+hero+
   '<div class="g3 mob-2col"><div class="card"><h2>Invested</h2><div class="mid" style="margin-top:12px">'+(pf.n?fmtINR(pf.inv):'–')+'</div><p class="muted sm">'+fmtC(pf.inv)+'</p></div>'+
   '<div class="card"><h2>Current value</h2><div class="mid" style="margin-top:12px">'+fmtINR(ta)+'</div><p class="muted sm">'+S.assets.length+' holdings, '+fmtC(ta)+'</p></div>'+
-  '<div class="card mob-span-hl '+tone+'"><h2>Returns</h2><div class="mid '+tone+'" style="margin-top:12px">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</div><p class="sm mono '+tone+'">'+(pf.pct==null?'Add invested amounts':sp(pf.pct)+(pf.cagr!=null?' · '+sp(pf.cagr)+'/yr':''))+'</p></div></div>'+
-  '<div class="card"><div class="row"><h2>Holdings</h2><div class="row" style="gap:8px">'+(S.assets.length?'<button class="btn ghost sm" data-act="open-reconcile">'+ic('editAll')+'Update values</button>':'')+plusBtn('open-asset','Add asset')+'</div></div>'+filterBar+
-  '<div class="scroll desk-only"><table class="tbl" style="min-width:880px"><thead><tr><th style="width:17%">Name</th><th style="width:13%">Class</th><th class="r" style="width:11%">Invested</th><th class="r" style="width:11%">Current</th><th class="r" style="width:12%">Return (₹)</th><th class="r" style="width:9%">Return %</th><th class="r" style="width:10%">Bought on</th><th class="r" style="width:8%">Per year</th><th style="width:9%"></th></tr></thead><tbody>'+(ar||'<tr><td colspan="9" class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</td></tr>')+'</tbody>'+(ar?'<tfoot><tr><td colspan="2">Total (tracked holdings)</td><td class="r mono">'+fmtINR(pf.inv)+'</td><td class="r mono">'+fmtINR(pf.cur)+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':sp(pf.pct))+'</td><td></td><td class="r mono">'+(pf.cagr==null?'–':sp(pf.cagr))+'</td><td></td></tr></tfoot>':'')+'</table></div>'+
+  '<div class="card mob-span-hl '+tone+'"><h2>Returns (XIRR)</h2><div class="mid '+tone+'" style="margin-top:12px">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</div><p class="sm mono '+tone+'">'+(pf.pct==null?'Add invested amounts':sp(pf.pct)+(pf.cagr!=null?' · '+sp(pf.cagr)+'/yr':''))+'</p></div></div>'+
+  (S.assets.length?'<div class="card"><h2>Portfolio performance over time</h2>'+periodTilesHtml(S.assets)+'</div>':'')+
+  '<div class="card"><div class="row"><h2>Holdings</h2><div class="row" style="gap:8px"><button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'EPF passbook</button>'+(S.assets.length?'<button class="btn ghost sm" data-act="open-reconcile">'+ic('editAll')+'Update values</button>':'')+plusBtn('open-asset','Add asset')+'</div></div>'+filterBar+
+  '<div class="scroll desk-only"><table class="tbl" style="min-width:900px"><thead><tr><th style="width:17%">Name</th><th style="width:13%">Class</th><th class="r" style="width:10%">Invested</th><th class="r" style="width:10%">Current</th><th class="r" style="width:11%">Return (₹)</th><th class="r" style="width:8%">Return %</th><th class="r" style="width:10%">Bought on</th><th class="r" style="width:8%">Per year</th><th style="width:13%"></th></tr></thead><tbody>'+(ar||'<tr><td colspan="9" class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</td></tr>')+'</tbody>'+(ar?'<tfoot><tr><td colspan="2">Total (tracked holdings)</td><td class="r mono">'+fmtINR(pf.inv)+'</td><td class="r mono">'+fmtINR(pf.cur)+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':sp(pf.pct))+'</td><td></td><td class="r mono">'+(pf.cagr==null?'–':sp(pf.cagr))+'</td><td></td></tr></tfoot>':'')+'</table></div>'+
   '<div class="mob-block mob-list">'+(mar||'<p class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</p>')+'</div>'+
-  '<p class="muted sm" style="margin-top:10px">Hover or tap any slice in the chart above to inspect that class. Foreign holdings convert at your <a href="#settings">exchange rates</a>. Bank cash lives in <a href="#accounts">Accounts</a>.</p></div>'+
-  (cls.length?'<div class="g2"><div class="card"><h2>Wealth gained by class</h2>'+cls.map(function(x){var c=clsOf(x.k),t2=x.pct==null?'':x.amt>=0?'good':'bad';return '<div style="margin-bottom:12px"><div class="row"><span class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span>'+esc(c.n)+'</span><span class="mono sm '+t2+'">'+(x.pct==null?'No invested amount':(x.amt>=0?'+':'−')+fmtC(Math.abs(x.amt))+' · '+sp(x.pct))+'</span></div><div class="bar '+(x.pct==null?'':x.amt>=0?'good':'bad')+'" style="margin-top:4px"><i style="width:'+(x.pct==null?0:Math.abs(x.amt)/maxg*100).toFixed(1)+'%"></i></div><p class="muted sm">'+x.cnt+' holding'+(x.cnt>1?'s':'')+', value '+fmtC(x.all)+'</p></div>'}).join('')+'</div>'+
+  '<p class="muted sm" style="margin-top:10px">Tap any holding name or category tile below to view monthly growth &amp; dated contributions. Foreign holdings convert at your <a href="#settings">exchange rates</a>. Bank cash lives in <a href="#accounts">Accounts</a>.</p></div>'+
+  (cls.length?'<div class="g2"><div class="card"><h2>Wealth gained by class · tap a tile for details</h2>'+cls.map(function(x){var c=clsOf(x.k),t2=x.pct==null?'':x.amt>=0?'good':'bad';return '<a class="cls-card-link" href="#assets/'+x.k+'"><div class="row"><span class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><b>'+esc(c.n)+'</b></span><span class="mono sm '+t2+'">'+(x.pct==null?'No invested amount':(x.amt>=0?'+':'−')+fmtC(Math.abs(x.amt))+' · '+sp(x.pct))+(x.cagr!=null?' ('+sp(x.cagr)+'/yr)':'')+'</span></div><div class="bar '+(x.pct==null?'':x.amt>=0?'good':'bad')+'" style="margin-top:6px"><i style="width:'+(x.pct==null?0:Math.abs(x.amt)/maxg*100).toFixed(1)+'%"></i></div><p class="muted sm" style="margin-top:5px;display:flex;justify-content:space-between"><span>'+x.cnt+' holding'+(x.cnt>1?'s':'')+', value '+fmtC(x.all)+'</span><span>View growth &amp; entries ›</span></p></a>'}).join('')+'</div>'+
   '<div class="card"><h2>Top wealth contributors</h2>'+(ranked.length?'<p class="muted sm" style="margin-bottom:8px">Highest profit (₹)</p><ul style="list-style:none;margin:0;padding:0">'+ranked.slice(0,4).map(lrow).join('')+'</ul>'+(ranked.length>4?'<p class="muted sm" style="margin:14px 0 8px">Trailing</p><ul style="list-style:none;margin:0;padding:0">'+ranked.slice(-Math.min(3,ranked.length-4)).reverse().map(lrow).join('')+'</ul>':''):'<p class="muted">Add invested amounts to rank your holdings.</p>')+'</div></div>':'')+
   '</div>';
 }
@@ -1911,12 +2153,12 @@ function vBudgets(){
     var f=r.spent/r.b.limit, tn=f<=.8?'good':f<=1?'warn':'bad', left=r.b.limit-r.spent;
     var paceTag='';
     if(isCur&&left>0){paceTag=' · '+fmtINR(left/daysLeft)+'/day left'+(dayFrac!=null&&f>dayFrac+0.12?' (fast pace)':'')}
-    return '<div class="brow"><span class="ico">'+ic(catIcon('exp',r.b.cat))+'</span><div class="bmain"><div class="row"><a class="sm" href="#cashflow" data-act="go-cat" data-v="'+esc(r.b.cat)+'" style="text-decoration:none;color:inherit"><b>'+esc(r.b.cat)+'</b></a><span class="mono sm">'+fmtINR(r.spent)+' of '+fmtINR(r.b.limit)+'</span></div><div class="bar '+tn+'" style="margin:6px 0 4px"><i style="width:'+Math.min(100,f*100).toFixed(1)+'%"></i>'+(dayFrac!=null?'<span class="pace-mk" style="left:'+(dayFrac*100).toFixed(1)+'%" title="Day '+dayNow+' of '+dim+' pace"></span>':'')+'</div><p class="sm '+(left<0?'bad':'muted')+'"><span class="mob-bstatus '+tn+'">'+(left<0?fmtINR(-left)+' over the limit':fmtINR(left)+' left')+' · '+pc(f,0)+' used'+esc(paceTag)+'</span></p></div><div class="acts">'+iconBtns('budget',r.b.id)+'</div></div>';
+    return '<div class="brow"><span class="ico">'+ic(catIcon('exp',r.b.cat))+'</span><div class="bmain cat-link" role="button" tabindex="0" data-act="go-cat" data-v="'+esc(r.b.cat)+'" title="View '+esc(r.b.cat)+' transactions"><div class="row"><b>'+esc(r.b.cat)+'</b><span class="mono sm">'+fmtINR(r.spent)+' of '+fmtINR(r.b.limit)+'</span></div><div class="bar '+tn+'" style="margin:6px 0 4px"><i style="width:'+Math.min(100,f*100).toFixed(1)+'%"></i>'+(dayFrac!=null?'<span class="pace-mk" style="left:'+(dayFrac*100).toFixed(1)+'%" title="Day '+dayNow+' of '+dim+' pace"></span>':'')+'</div><p class="sm '+(left<0?'bad':'muted')+'"><span class="mob-bstatus '+tn+'">'+(left<0?fmtINR(-left)+' over the limit':fmtINR(left)+' left')+' · '+pc(f,0)+' used'+esc(paceTag)+'</span></p></div><div class="acts">'+iconBtns('budget',r.b.id)+'</div></div>';
   }).join('');
   return '<div class="stack-v"><div class="card mob-hero-accent"><div class="row"><h2>Monthly budget</h2><div class="row"><div class="monthnav"><button class="btn ghost sm" data-act="m-prev" aria-label="Previous month">‹</button><b>'+esc(monthLabel(k))+'</b><button class="btn ghost sm" data-act="m-next" aria-label="Next month">›</button></div>'+(k!==curM?'<button class="btn ghost sm" data-act="m-now">Today</button>':'')+plusBtn('open-budget','Set budget')+'</div></div>'+
   '<div class="hero2 hero-gauge"><div><p class="muted sm">Spent of budget</p><div class="big">'+fmtINR(sp0)+'</div><p class="muted sm" style="margin-top:6px">of '+fmtINR(tb)+' budgeted · '+(tb>0?(tb-sp0>=0?fmtINR(tb-sp0)+' left':fmtINR(sp0-tb)+' over'):'Set your first budget')+(isCur&&tb>sp0?' · '+fmtINR((tb-sp0)/daysLeft)+'/day pace':'')+'</p></div>'+gauge(frac==null?null:Math.min(1,frac),frac==null?'–':pc(frac,0),'used',tone)+'</div></div>'+
-  '<div class="card"><div class="row"><h2>By category</h2>'+(isCur&&rows.length?'<span class="muted sm">Vertical mark shows day '+dayNow+' pace</span>':'')+'</div>'+(list||'<p class="muted">No budgets yet. Tap the plus button and pick a category to set a monthly limit.</p>')+'</div>'+
-  (unb.length?'<div class="card"><h2>Spending without a budget</h2>'+unb.map(function(c){return '<div class="brow"><span class="ico">'+ic(catIcon('exp',c))+'</span><div class="bmain"><div class="row"><b>'+esc(c)+'</b><span class="mono sm">'+fmtINR(ms.cats[c])+'</span></div></div><button class="btn ghost sm" data-act="open-budget" data-id="'+esc(c)+'">Set budget</button></div>'}).join('')+'</div>':'')+'</div>';
+  '<div class="card"><div class="row"><h2>By category'+(rows.length?' · tap a bar for transactions':'')+'</h2>'+(isCur&&rows.length?'<span class="muted sm">Vertical mark shows day '+dayNow+' pace</span>':'')+'</div>'+(list||'<p class="muted">No budgets yet. Tap the plus button and pick a category to set a monthly limit.</p>')+'</div>'+
+  (unb.length?'<div class="card"><h2>Spending without a budget</h2>'+unb.map(function(c){return '<div class="brow"><span class="ico">'+ic(catIcon('exp',c))+'</span><div class="bmain cat-link" role="button" tabindex="0" data-act="go-cat" data-v="'+esc(c)+'" title="View '+esc(c)+' transactions"><div class="row"><b>'+esc(c)+'</b><span class="mono sm">'+fmtINR(ms.cats[c])+'</span></div></div><button class="btn ghost sm" data-act="open-budget" data-id="'+esc(c)+'">Set budget</button></div>'}).join('')+'</div>':'')+'</div>';
 }
 
 function vSettings(){
@@ -1989,11 +2231,12 @@ function monthFlows(k){
 function filteredFlows(list){
   var q=(ui.txnQ||'').trim().toLowerCase(), fType=ui.txnF||'all', fCat=ui.txnCat||'';
   return list.filter(function(f){
-    if(fType!=='all'&&f.type!==fType)return false;
+    if(fType==='excl'){if(!f.excl)return false}
+    else if(fType!=='all'){if(f.type!==fType)return false}
     if(fCat&&f.cat!==fCat)return false;
     if(!q)return true;
     var a=accOf(f.acc), a2=accOf(f.toAcc);
-    var hay=(f.cat+' '+(f.note||'')+' '+(a?accName(a):'')+' '+(a2?accName(a2):'')+' '+dayLabel(f.d)+' '+f.amt).toLowerCase();
+    var hay=(f.cat+' '+(f.note||'')+' '+(a?accName(a):'')+' '+(a2?accName(a2):'')+' '+dayLabel(f.d)+' '+f.amt+(f.excl?' excluded pass-through':'')).toLowerCase();
     return hay.indexOf(q)>=0;
   });
 }
@@ -2010,22 +2253,25 @@ function flowAccText(f){
 function deskTxnRowsHtml(filtered){
   if(!filtered.length)return '<tr><td colspan="6" class="muted">No matching transactions this month.</td></tr>';
   return filtered.map(function(f){
-    var trf=f.type==='trf', inc=f.type==='inc';
+    var trf=f.type==='trf', inc=f.type==='inc', inv=f.type==='inv';
     var icName=trf?'swap':catIcon(f.type,f.cat);
-    var amtCls=inc?'good':trf?'muted':'';
-    var sign=inc?'+':trf?'⇄ ':'−';
-    return '<tr><td>'+esc(dayLabel(f.d))+'</td><td><span class="cell"><span class="ico sm">'+ic(icName)+'</span>'+esc(f.cat)+'</span></td><td class="muted">'+flowAccText(f)+'</td><td class="muted">'+esc(f.note)+'</td><td class="r mono '+amtCls+'">'+sign+fmtINR(f.amt)+'</td>'+rowActs('txn',f.id)+'</tr>';
+    var amtCls=f.excl?'muted':inc?'good':trf?'muted':'';
+    var sign=inc?'+':trf?'⇄ ':inv?'→ ':'−';
+    var badge=f.excl?' <span class="pill mute">Excluded</span>':inv?' <span class="pill" style="background:color-mix(in srgb,var(--c2) 14%,transparent);color:var(--c2)">Invested</span>':'';
+    return '<tr'+(f.excl?' class="is-excl"':'')+'><td>'+esc(dayLabel(f.d))+'</td><td><span class="cell"><span class="ico sm" style="'+(inv&&!f.excl?'color:var(--c2)':'')+'">'+ic(icName)+'</span><span>'+esc(f.cat)+badge+'</span></span></td><td class="muted">'+flowAccText(f)+'</td><td class="muted">'+esc(f.note)+'</td><td class="r mono '+amtCls+'">'+sign+fmtINR(f.amt)+'</td>'+rowActs('txn',f.id)+'</tr>';
   }).join('');
 }
 function mobTxnInner(list){
-  var fType=ui.txnF||'all', expN=0, incN=0, trfN=0;
-  list.forEach(function(f){if(f.type==='inc')incN++;else if(f.type==='trf')trfN++;else expN++});
+  var fType=ui.txnF||'all', expN=0, incN=0, invN=0, trfN=0, exclN=0;
+  list.forEach(function(f){if(f.excl)exclN++;else if(f.type==='inc')incN++;else if(f.type==='inv')invN++;else if(f.type==='trf')trfN++;else expN++});
   var filtered=filteredFlows(list);
   var chips='<div class="txn-segs">'+
     '<button type="button" class="chip" data-act="txn-f" data-v="all" aria-pressed="'+(fType==='all'&&!ui.txnCat)+'">All ('+list.length+')</button>'+
     '<button type="button" class="chip" data-act="txn-f" data-v="exp" aria-pressed="'+(fType==='exp')+'">Spending ('+expN+')</button>'+
     '<button type="button" class="chip" data-act="txn-f" data-v="inc" aria-pressed="'+(fType==='inc')+'">Income ('+incN+')</button>'+
+    (invN?'<button type="button" class="chip" data-act="txn-f" data-v="inv" aria-pressed="'+(fType==='inv')+'">Invested ('+invN+')</button>':'')+
     (trfN?'<button type="button" class="chip" data-act="txn-f" data-v="trf" aria-pressed="'+(fType==='trf')+'">Transfers ('+trfN+')</button>':'')+
+    (exclN?'<button type="button" class="chip" data-act="txn-f" data-v="excl" aria-pressed="'+(fType==='excl')+'">Excluded ('+exclN+')</button>':'')+
     (ui.txnCat?'<button type="button" class="chip" data-act="txn-cat-clr" aria-pressed="true">'+esc(ui.txnCat)+' ×</button>':'')+'</div>';
   var lim=ui.txnLim||10, shown=filtered.slice(0,lim), rest=filtered.length-shown.length;
   var days=[], byDay={};
@@ -2033,18 +2279,18 @@ function mobTxnInner(list){
     var dl=dayLabel(f.d);
     if(!byDay[dl]){byDay[dl]={dl:dl,net:0,rows:[]};days.push(byDay[dl])}
     byDay[dl].rows.push(f);
-    if(f.type!=='trf')byDay[dl].net+=(f.type==='inc'?f.amt:-f.amt);
+    if(!f.excl&&f.type!=='trf'&&f.type!=='inv')byDay[dl].net+=(f.type==='inc'?f.amt:-f.amt);
   });
   var groupsHtml=days.length?'<div class="txn-days">'+days.map(function(d){
     var nt=d.net===0?'':(d.net>0?'+'+fmtINR(d.net):'−'+fmtINR(-d.net));
     var rowsHtml=d.rows.map(function(f){
-      var trf=f.type==='trf', inc=f.type==='inc';
-      var col=inc?'--good':trf?'--ink-3':'--c1';
-      var sub=[trf?flowAccText(f):(accOf(f.acc)?esc(accName(accOf(f.acc))):''),esc(f.note)].filter(Boolean).join(' · ');
-      return '<button type="button" class="txn-row" data-act="edit" data-k="txn" data-id="'+esc(f.id)+'">'+
+      var trf=f.type==='trf', inc=f.type==='inc', inv=f.type==='inv';
+      var col=f.excl?'--ink-3':inc?'--good':inv?'--c2':trf?'--ink-3':'--c1';
+      var sub=[f.excl?'Excluded from cashflow':'',accOf(f.acc)&&!trf?esc(accName(accOf(f.acc))):trf?flowAccText(f):'',esc(f.note)].filter(Boolean).join(' · ');
+      return '<button type="button" class="txn-row'+(f.excl?' is-excl':'')+'" data-act="edit" data-k="txn" data-id="'+esc(f.id)+'">'+
         '<span class="ico" style="background:color-mix(in srgb,var('+col+') 14%,transparent);color:var('+col+')">'+ic(trf?'swap':catIcon(f.type,f.cat))+'</span>'+
         '<span class="txn-m"><b>'+esc(f.cat)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+
-        '<span class="txn-r"><span class="txn-amt'+(inc?' good':trf?' muted':'')+'">'+(inc?'+':trf?'':'−')+fmtINR(f.amt)+'</span><span class="txn-ch" aria-hidden="true">›</span></span></button>';
+        '<span class="txn-r"><span class="txn-amt'+(f.excl?' muted':inc?' good':trf?' muted':'')+'">'+(inc?'+':trf?'':inv?'→ ':'−')+fmtINR(f.amt)+'</span><span class="txn-ch" aria-hidden="true">›</span></span></button>';
     }).join('');
     return '<div class="txn-day"><div class="txn-day-hd"><span>'+esc(d.dl)+'</span><span class="'+(d.net>0?'good':'')+'">'+nt+'</span></div>'+rowsHtml+'</div>';
   }).join('')+'</div>':'<p class="muted sm" style="margin-top:6px">'+(list.length?'No matching transactions found.':'No transactions this month. Tap the + button to add one.')+'</p>';
@@ -2087,27 +2333,31 @@ function vCashflow(){
     (cats.length?'<div class="hero2 hero-split">'+
       '<div>'+donut(catParts,fmtC(ms.exp),'Spent')+'</div>'+
       '<div>'+topSpendRows(cats,ms,prevMs,cmax,true)+'</div></div>':'<p class="muted">No spending logged for this month.</p>')+'</div>':'';
-  var expN=0, incN=0, trfN=0; list.forEach(function(f){if(f.type==='inc')incN++;else if(f.type==='trf')trfN++;else expN++});
+  var expN=0, incN=0, invN=0, trfN=0, exclN=0; list.forEach(function(f){if(f.excl)exclN++;else if(f.type==='inc')incN++;else if(f.type==='inv')invN++;else if(f.type==='trf')trfN++;else expN++});
   var deskTool='<div class="cf-toolbar desk-only"><div class="txn-search">'+ic('search')+'<input class="in" type="search" id="desk-txn-q" data-act="txn-q" placeholder="Search category, note, account, amount…" value="'+esc(ui.txnQ||'')+'" aria-label="Search transactions"><button type="button" class="txn-clr" id="desk-txn-clr" data-act="txn-clr" aria-label="Clear search"'+(ui.txnQ?'':' hidden')+'>'+ic('x')+'</button></div>'+
     '<div class="chips"><button type="button" class="chip" data-act="txn-f" data-v="all" aria-pressed="'+(ui.txnF==='all'&&!ui.txnCat)+'">All ('+list.length+')</button>'+
     '<button type="button" class="chip" data-act="txn-f" data-v="exp" aria-pressed="'+(ui.txnF==='exp')+'">Spending ('+expN+')</button>'+
     '<button type="button" class="chip" data-act="txn-f" data-v="inc" aria-pressed="'+(ui.txnF==='inc')+'">Income ('+incN+')</button>'+
+    (invN?'<button type="button" class="chip" data-act="txn-f" data-v="inv" aria-pressed="'+(ui.txnF==='inv')+'">Invested ('+invN+')</button>':'')+
     (trfN?'<button type="button" class="chip" data-act="txn-f" data-v="trf" aria-pressed="'+(ui.txnF==='trf')+'">Transfers ('+trfN+')</button>':'')+
+    (exclN?'<button type="button" class="chip" data-act="txn-f" data-v="excl" aria-pressed="'+(ui.txnF==='excl')+'">Excluded ('+exclN+')</button>':'')+
     (ui.txnCat?'<button type="button" class="chip" data-act="txn-cat-clr" aria-pressed="true">'+esc(ui.txnCat)+' ×</button>':'')+'</div></div>';
   var mobTxns='<div class="mob-block">'+(list.length?'<div class="txn-bar"><div class="txn-search">'+ic('search')+'<input class="in" type="search" id="mob-txn-q" data-act="txn-q" placeholder="Search category, note, account…" value="'+esc(ui.txnQ||'')+'" aria-label="Search transactions"><button type="button" class="txn-clr" id="mob-txn-clr" data-act="txn-clr" aria-label="Clear search"'+(ui.txnQ?'':' hidden')+'>'+ic('x')+'</button></div></div>':'')+'<div id="mob-txn-body">'+mobTxnInner(list)+'</div></div>';
   var txnsHtml=showTxns?'<div class="card"><div class="row"><h2>Transactions</h2><div class="row" style="gap:8px"><span class="muted sm desk-only" id="desk-txn-cnt">'+filtered.length+' of '+list.length+'</span>'+(S.flows.length?'<button class="btn ghost sm" data-act="exp-csv-flows">'+ic('download')+'CSV</button>':'')+'<span class="pill mob-only" style="background:var(--surface-2);color:var(--ink-2)">'+list.length+'</span></div></div>'+deskTool+
   '<div class="scroll desk-only"><table class="tbl" style="min-width:700px"><thead><tr><th style="width:11%">Date</th><th style="width:17%">Category</th><th style="width:22%">Account</th><th style="width:20%">Note</th><th class="r" style="width:16%">Amount</th><th style="width:14%"></th></tr></thead><tbody id="desk-txn-body">'+deskTxnRowsHtml(filtered)+'</tbody></table></div>'+mobTxns+'</div>':'';
+  var invKeys=Object.keys(ms.invCats||{}).sort(function(a,b){return ms.invCats[b]-ms.invCats[a]});
+  var invHtml=ms.inv>0?'<div class="card"><div class="row"><h2>Investments this month'+(ms.invRate!=null?' · '+pc(ms.invRate,0)+' of income':'')+' · tap to filter</h2><span class="mono" style="color:var(--c2)">'+fmtINR(ms.inv)+'</span></div>'+invKeys.map(function(icN){return '<div class="cat-link" role="button" tabindex="0" data-act="go-inv-cat" data-v="'+esc(icN)+'" style="margin-bottom:9px"><div class="row"><span class="cell"><span class="ico sm" style="color:var(--c2)">'+ic(catIcon('inv',icN))+'</span>'+esc(icN)+'</span><span class="mono sm">'+fmtINR(ms.invCats[icN])+' · '+pc(ms.invCats[icN]/ms.inv,0)+'</span></div><div class="bar" style="margin-top:4px"><i style="width:'+(ms.invCats[icN]/ms.inv*100).toFixed(1)+'%;background:var(--c2)"></i></div></div>'}).join('')+'</div>':'';
   var recList=S.recur||[];
   var recHtml='<div class="card"><div class="row"><h2>Recurring monthly rules ('+recList.length+')</h2><button class="btn ghost sm" data-act="open-recur">'+ic('repeat')+'Add rule</button></div>'+
     (recList.length?'<div style="margin-top:6px">'+recList.map(function(r){
-      var a=accOf(r.acc), col=r.type==='inc'?'--good':r.type==='trf'?'--ink-3':'--c1';
-      return '<div class="rule-row"><span class="cell"><span class="ico sm" style="color:var('+col+')">'+ic(r.type==='trf'?'swap':catIcon(r.type,r.cat))+'</span><span><b>'+esc(r.note||r.cat)+'</b><span class="muted sm" style="display:block">'+(r.type==='inc'?'Income':r.type==='trf'?'Transfer':'Expense')+' · Day '+r.day+(a?' · '+esc(accName(a)):'')+(r.active===false?' · Paused':'')+'</span></span></span>'+
+      var a=accOf(r.acc), col=r.type==='inc'?'--good':r.type==='inv'?'--c2':r.type==='trf'?'--ink-3':'--c1';
+      return '<div class="rule-row"><span class="cell"><span class="ico sm" style="color:var('+col+')">'+ic(r.type==='trf'?'swap':catIcon(r.type,r.cat))+'</span><span><b>'+esc(r.note||r.cat)+'</b><span class="muted sm" style="display:block">'+(r.type==='inc'?'Income':r.type==='inv'?'Investment':r.type==='trf'?'Transfer':'Expense')+' · Day '+r.day+(a?' · '+esc(accName(a)):'')+(r.active===false?' · Paused':'')+'</span></span></span>'+
         '<div class="acts"><span class="mono sm" style="margin-right:6px">'+fmtINR(r.amt)+'</span><button type="button" class="btn ghost sm" data-act="tog-rec" data-id="'+esc(r.id)+'">'+(r.active===false?'Resume':'Pause')+'</button><button type="button" class="iconbtn del" data-act="del-rec" data-id="'+esc(r.id)+'" aria-label="Remove rule">'+ic('trash')+'</button></div></div>';
     }).join('')+'</div>':'<p class="muted sm">Save salary, rent, SIPs, or EMIs once and RupeeMate posts them automatically on their monthly date.</p>')+'</div>';
   return '<div class="stack-v">'+
   '<div class="card mob-hero-accent"><div class="row"><h2>Month</h2><div class="row"><div class="monthnav"><button class="btn ghost sm" data-act="m-prev" aria-label="Previous month">‹</button><b>'+esc(monthLabel(k))+'</b><button class="btn ghost sm" data-act="m-next" aria-label="Next month">›</button></div>'+(k!==curM?'<button class="btn ghost sm" data-act="m-now">Today</button>':'')+'<button type="button" class="btn ghost sm" data-act="open-stmt" title="Import CSV, XLSX, PDF statement or paste SMS">'+ic('upload')+'Import statement</button>'+plusBtn('open-txn','Add transaction')+'</div></div>'+
-  '<div class="g3 stat3"><div><p class="muted sm">Income</p><div class="mid">'+fmtINR(ms.inc)+'</div></div><div><p class="muted sm">Spending</p><div class="mid">'+fmtINR(ms.exp)+'</div></div><div><p class="muted sm">Saved</p><div class="mid '+(ms.inc-ms.exp>=0?'good':'bad')+'">'+fmtINR(ms.inc-ms.exp)+'</div><p class="sm muted">Savings rate '+(ms.rate==null?'–':pc(ms.rate,0))+(ms.trf>0?' · Transfers '+fmtC(ms.trf):'')+'</p></div></div>'+cfRatio+'</div>'+
-  tabs+chartsHtml+txnsHtml+recHtml+'</div>';
+  '<div class="g3 stat3"><div class="tile-link" role="button" tabindex="0" data-act="txn-f" data-v="inc" title="Show income transactions"><p class="muted sm">Income</p><div class="mid">'+fmtINR(ms.inc)+'</div></div><div class="tile-link" role="button" tabindex="0" data-act="txn-f" data-v="exp" title="Show spending transactions"><p class="muted sm">Spending</p><div class="mid">'+fmtINR(ms.exp)+'</div></div><div class="tile-link" role="button" tabindex="0" data-act="txn-f" data-v="all" title="Show all transactions"><p class="muted sm">Saved</p><div class="mid '+(ms.inc-ms.exp>=0?'good':'bad')+'">'+fmtINR(ms.inc-ms.exp)+'</div><p class="sm muted">Savings rate '+(ms.rate==null?'–':pc(ms.rate,0))+(ms.inv>0?' · Invested '+fmtC(ms.inv):'')+(ms.trf>0?' · Transfers '+fmtC(ms.trf):'')+(ms.excl>0?' · Excluded '+fmtC(ms.excl):'')+'</p></div></div>'+cfRatio+'</div>'+
+  tabs+chartsHtml+invHtml+txnsHtml+recHtml+'</div>';
 }
 
 function vGoals(){
@@ -2127,18 +2377,20 @@ function vGoals(){
   (cards||'<div class="card"><p class="muted">No goals yet. Tap the plus button to add one.</p></div>')+freeCard+'</div>';
 }
 
-function vAnalytics(){
-  var rng=ui.anRange||'6m', fm=focusMonth(), allM=monthsWithData();
-  var count=rng==='3m'?3:rng==='6m'?6:rng==='1y'?12:(allM.length?Math.max(6,allM.length):6);
-  var months=[];
-  for(var i=count-1;i>=0;i--)months.push(shiftMonth(fm,-i));
-  var mSet={}; months.forEach(function(k){mSet[k]=1});
-  var totInc=0, totExp=0, planned=0, impulse=0, cats={}, accOut={}, wk=[0,0,0,0,0,0,0];
+function anFilteredStats(months,accF,catF){
+  var mSet={}, byM={}, totInc=0, totExp=0, totInv=0, totExcl=0, planned=0, impulse=0, emiOut=0, cats={}, invCats={}, accOut={}, wk=[0,0,0,0,0,0,0];
   var fixedCats=['Rent','EMI','Bills','Insurance'];
+  months.forEach(function(k){mSet[k]=1;byM[k]={k:k,inc:0,exp:0,inv:0}});
   S.flows.forEach(function(f){
-    if(!mSet[monthKey(f.d)]||f.type==='trf')return;
-    if(f.type==='inc'){totInc+=f.amt;return}
-    totExp+=f.amt;
+    var mk=monthKey(f.d); if(!mSet[mk])return;
+    if(accF&&f.acc!==accF&&f.toAcc!==accF)return;
+    if(f.excl){totExcl+=f.amt;return}
+    if(f.type==='trf')return;
+    if(catF&&f.cat!==catF&&f.type==='exp')return;
+    if(f.type==='inv'){totInv+=f.amt;byM[mk].inv+=f.amt;invCats[f.cat]=(invCats[f.cat]||0)+f.amt;return}
+    if(f.type==='inc'){if(!catF){totInc+=f.amt;byM[mk].inc+=f.amt}return}
+    totExp+=f.amt; byM[mk].exp+=f.amt;
+    if(f.cat==='EMI')emiOut+=f.amt;
     cats[f.cat]=(cats[f.cat]||0)+f.amt;
     if(f.recId||fixedCats.indexOf(f.cat)>=0)planned+=f.amt;else impulse+=f.amt;
     var a=accOf(f.acc), ak=a?accName(a):'Unassigned';
@@ -2146,48 +2398,223 @@ function vAnalytics(){
     var p=f.d.split('-').map(Number), dow=new Date(p[0],p[1]-1,p[2]).getDay();
     wk[(dow+6)%7]+=f.amt;
   });
-  var activeM=months.filter(function(k){var s=monthStats(k);return s.inc>0||s.exp>0}).length||1;
+  var mData=months.map(function(k){var m=byM[k];return {k:k,inc:m.inc,exp:m.exp,inv:m.inv,net:m.inc-m.exp,rate:m.inc>0?(m.inc-m.exp)/m.inc:null}});
+  var activeM=mData.filter(function(m){return m.inc>0||m.exp>0||m.inv>0}).length||1;
+  var surplusM=mData.filter(function(m){return m.inc>0&&m.inc>=m.exp}).length;
   var net=totInc-totExp, sr=totInc>0?net/totInc:null;
-  var pFrac=totExp>0?planned/totExp:0, iFrac=totExp>0?impulse/totExp:0;
-  var rngBtns='<div class="seg-sm" role="group" aria-label="Time horizon">'+[['3m','3M'],['6m','6M'],['1y','1Y'],['all','All']].map(function(r){
+  return {inc:totInc,exp:totExp,inv:totInv,excl:totExcl,emi:emiOut,living:Math.max(0,totExp-emiOut),net:net,sr:sr,planned:planned,impulse:impulse,cats:cats,invCats:invCats,accOut:accOut,wk:wk,mData:mData,activeM:activeM,surplusM:surplusM};
+}
+function anCreeping(fm,accF){
+  var ms=[shiftMonth(fm,-3),shiftMonth(fm,-2),shiftMonth(fm,-1),fm], byCat={};
+  ms.forEach(function(k,idx){
+    S.flows.forEach(function(f){
+      if(f.excl||f.type!=='exp'||monthKey(f.d)!==k)return;
+      if(accF&&f.acc!==accF)return;
+      if(!byCat[f.cat])byCat[f.cat]=[0,0,0,0];
+      byCat[f.cat][idx]+=f.amt;
+    });
+  });
+  var out=[];
+  Object.keys(byCat).forEach(function(c){
+    var v=byCat[c];
+    if(v[3]>=500&&v[2]>0&&v[1]>0&&v[3]>v[2]&&v[2]>v[1]){
+      var r1=(v[2]-v[1])/v[1], r2=(v[3]-v[2])/v[2];
+      out.push({cat:c,cur:v[3],prev:v[1],rate:(r1+r2)/2});
+    }
+  });
+  return out.sort(function(a,b){return b.rate-a.rate}).slice(0,4);
+}
+function anMoneyFlowSvg(inc,living,emi,inv,kept){
+  var tot=Math.max(inc,living+emi+inv+Math.max(0,kept),1);
+  var lanes=[
+    {n:'Living costs',v:living,c:'--c5'},
+    {n:'Loan EMIs',v:emi,c:'--c6'},
+    {n:'Invested',v:inv,c:'--c2'},
+    {n:'Kept as cash',v:Math.max(0,kept),c:'--good'}
+  ].filter(function(x){return x.v>0});
+  if(!lanes.length)return '';
+  var W=640, H=196, x0=18, x1=156, x2=456, Hpad=16, usable=H-Hpad*2;
+  var paths='', yLeft=Hpad, yRight=Hpad, gap=8, rhsH=usable-gap*Math.max(0,lanes.length-1);
+  lanes.forEach(function(ln){
+    var sh=ln.v/tot*usable, rh=Math.max(8,ln.v/tot*rhsH);
+    var yl0=yLeft, yl1=yLeft+sh, yr0=yRight, yr1=yRight+rh, cx=(x1+x2)/2;
+    paths+='<path d="M'+x1+' '+yl0.toFixed(1)+' C'+cx+' '+yl0.toFixed(1)+' '+cx+' '+yr0.toFixed(1)+' '+x2+' '+yr0.toFixed(1)+' L'+x2+' '+yr1.toFixed(1)+' C'+cx+' '+yr1.toFixed(1)+' '+cx+' '+yl1.toFixed(1)+' '+x1+' '+yl1.toFixed(1)+' Z" style="fill:var('+ln.c+');fill-opacity:.26"/>'+
+      '<rect x="'+x2+'" y="'+yr0.toFixed(1)+'" width="12" height="'+rh.toFixed(1)+'" rx="3" style="fill:var('+ln.c+')"/>'+
+      '<text x="'+(x2+20)+'" y="'+((yr0+yr1)/2+4).toFixed(1)+'" class="ax" style="fill:var(--ink);font-weight:600">'+esc(ln.n)+' · '+esc(fmtC(ln.v))+' ('+pc(ln.v/tot,0)+')</text>';
+    yLeft=yl1; yRight=yr1+gap;
+  });
+  return '<div class="chart-wrap" style="margin:6px 0 12px"><svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Cashflow allocation stream">'+
+    '<rect x="'+(x1-12)+'" y="'+Hpad+'" width="12" height="'+usable+'" rx="3" style="fill:var(--c1)"/>'+
+    '<text x="'+x0+'" y="'+(H/2-4)+'" class="ax" style="fill:var(--ink);font-weight:700">Inflow</text>'+
+    '<text x="'+x0+'" y="'+(H/2+14)+'" class="ax" style="fill:var(--good);font-weight:700">'+esc(fmtC(tot))+'</text>'+
+    paths+'</svg></div>';
+}
+function anCompareSvg(curData,prevData){
+  var mob=window.innerWidth<=640, W=chartWidth(true), H=mob?186:216, L=mob?50:60, R=18, T=16, B=28;
+  var curV=curData.map(function(d){return d.exp}), prevV=prevData.map(function(d){return d.exp});
+  var mx=niceMax(Math.max.apply(null,[1].concat(curV,prevV)));
+  var n=curV.length; if(n<2)return '<p class="muted sm">Switch to 3M, 6M or 1Y to compare monthly trajectories against the prior period.</p>';
+  var X=function(i){return L+(W-L-R)*i/(n-1)}, Y=function(v){return T+(H-T-B)*(1-v/mx)};
+  var g='';
+  [0,.5,1].forEach(function(f){var y=Y(mx*f);g+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/><text class="ax" x="'+(L-8)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end">'+esc(fmtC(mx*f))+'</text>'});
+  var step=n>8?2:1;
+  curData.forEach(function(d,i){if(i%step===0||i===n-1)g+='<text class="ax" x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(monthLabel(d.k,true))+'</text>'});
+  var cPts=curV.map(function(v,i){return [X(i),Y(v)]}), pPts=prevV.map(function(v,i){return [X(i),Y(v)]});
+  var pPath=smoothPath(pPts), cPath=smoothPath(cPts);
+  var dots=curData.map(function(d,i){
+    var tip=tipAttr(monthLabel(d.k,false),[['This period',fmtINR(curV[i])],['Prior period',fmtINR(prevV[i]||0)]]);
+    return '<circle class="pt" cx="'+cPts[i][0].toFixed(1)+'" cy="'+cPts[i][1].toFixed(1)+'" r="4" style="cursor:pointer"'+tip+'/>';
+  }).join('');
+  return '<div class="chart-wrap"><svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Current vs prior period spending">'+g+
+    '<path d="'+pPath+'" fill="none" stroke="var(--c4)" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>'+
+    '<path class="line" d="'+cPath+'"/>'+dots+'</svg></div>'+
+    '<div class="legend"><span><i class="dot" style="background:var(--accent)"></i>This period ('+esc(fmtC(curV.reduce(function(a,b){return a+b},0)))+')</span><span><i class="dot" style="background:var(--c4)"></i>Prior period ('+esc(fmtC(prevV.reduce(function(a,b){return a+b},0)))+')</span></div>';
+}
+function anKpisHtml(cur,prev){
+  function deltaTag(cv,pv,invSign){
+    if(!(pv>0))return '–';
+    var d=(cv-pv)/pv, up=d>=0;
+    var cls=invSign?(up?'bad':'good'):(up?'good':'bad');
+    return '<span class="'+cls+'">'+(up?'▲ ':'▼ ')+pc(Math.abs(d),0)+' vs prior</span>';
+  }
+  var srDelta=(cur.sr!=null&&prev.sr!=null)?Math.round((cur.sr-prev.sr)*100):null;
+  var srSub=srDelta!=null?'<span class="'+(srDelta>=0?'good':'bad')+'">'+(srDelta>=0?'▲ +':'▼ ')+srDelta+' pts</span>':(cur.activeM+' mo window');
+  var invPct=cur.inc>0?pc(cur.inv/cur.inc,0)+' of income':(cur.inv>0?'Tracked separately':'Log SIPs as Investment');
+  return '<div class="an-kpis">'+
+    '<div class="card an-kpi tile-link" role="button" tabindex="0" data-act="go-type" data-v="inc" title="View income in Cashflow"><h2>Income</h2><div class="mid good">'+fmtC(cur.inc)+'</div><p class="muted sm">'+deltaTag(cur.inc,prev.inc,false)+' · '+fmtC(cur.inc/cur.activeM)+'/mo</p></div>'+
+    '<div class="card an-kpi tile-link" role="button" tabindex="0" data-act="go-type" data-v="exp" title="View spending in Cashflow"><h2>Spending</h2><div class="mid">'+fmtC(cur.exp)+'</div><p class="muted sm">'+deltaTag(cur.exp,prev.exp,true)+' · '+fmtC(cur.exp/cur.activeM)+'/mo</p></div>'+
+    '<div class="card an-kpi tile-link" role="button" tabindex="0" data-act="go-type" data-v="inv" title="View investments in Cashflow"><h2>Invested</h2><div class="mid" style="color:var(--c2)">'+fmtC(cur.inv)+'</div><p class="muted sm">'+invPct+'</p></div>'+
+    '<div class="card an-kpi tile-link" role="button" tabindex="0" data-act="go-type" data-v="all" title="Open Cashflow"><h2>Savings rate</h2><div class="mid '+(cur.sr==null?'':cur.sr>=.2?'good':'warn')+'">'+(cur.sr==null?'–':pc(cur.sr,0))+'</div><p class="muted sm">'+srSub+'</p></div>'+
+  '</div>';
+}
+function vAnalyticsSpending(ctx){
+  var cur=ctx.cur, prev=ctx.prev, months=ctx.months, fm=ctx.fm, rng=ctx.rng;
+  var catList=Object.keys(cur.cats).sort(function(a,b){return cur.cats[b]-cur.cats[a]}), cmax=catList.length?cur.cats[catList[0]]:1;
+  var catCols=['--c5','--c2','--c1','--c3','--c6','--c8','--c9','--c10','--c4'];
+  var catParts=catList.map(function(c,i){return {n:c,v:cur.cats[c],c:catCols[i%catCols.length]}});
+  var topC=catList[0], creep=anCreeping(fm,ctx.accF);
+  var cmpTxt=prev.exp>0?(cur.exp>prev.exp?pc((cur.exp-prev.exp)/prev.exp,0)+' more than':pc((prev.exp-cur.exp)/prev.exp,0)+' less than')+' the prior '+months.length+' month'+(months.length>1?'s':'')+', ':'over '+months.length+' month'+(months.length>1?'s':'')+', ';
+  var oneLine=cur.exp>0?('You spent <b>'+fmtINR(cur.exp)+'</b> '+cmpTxt+(topC?('with <b>'+esc(topC)+'</b> leading at '+fmtINR(cur.cats[topC])+' ('+pc(cur.cats[topC]/cur.exp,0)+').'):'across logged categories.')):'Log expenses in Cashflow to unlock spending insights.';
+  var pFrac=cur.exp>0?cur.planned/cur.exp:0, iFrac=cur.exp>0?cur.impulse/cur.exp:0;
+  var catRows=catList.slice(0,8).map(function(c){
+    return '<div class="cat-link" role="button" tabindex="0" data-act="go-cat" data-v="'+esc(c)+'" style="margin-bottom:10px"><div class="row"><span class="cell"><span class="ico sm">'+ic(catIcon('exp',c))+'</span>'+esc(c)+'</span><span class="mono sm">'+fmtINR(cur.cats[c])+' · '+fmtC(cur.cats[c]/cur.activeM)+'/mo · '+pc(cur.exp>0?cur.cats[c]/cur.exp:0,0)+'</span></div><div class="bar" style="margin-top:4px"><i style="width:'+(cur.cats[c]/cmax*100).toFixed(1)+'%"></i></div></div>';
+  }).join('');
+  var wkNames=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], wkMax=Math.max.apply(null,[1].concat(cur.wk)), hiDay=0;
+  cur.wk.forEach(function(v,idx){if(v>cur.wk[hiDay])hiDay=idx});
+  var wknd=cur.wk[5]+cur.wk[6], wkndShare=cur.exp>0?wknd/cur.exp:0;
+  var wkHtml='<div class="wk-bars">'+cur.wk.map(function(v,idx){
+    var hPct=v>0?Math.max(10,Math.round(v/wkMax*100)):0, st=v>0?'height:'+hPct+'%':'height:4px;opacity:.25';
+    var tip=v>0?tipAttr(wkNames[idx]+' spending',[['Total',fmtINR(v)],['Share',pc(cur.exp>0?v/cur.exp:0,0)]]):'';
+    return '<div class="wk-col"'+tip+'><span class="wk-val mono">'+(v>0?fmtC(v):'–')+'</span><div class="wk-bar'+(idx>=5&&v>0?' hi':'')+'" style="'+st+'"></div><span class="wk-lbl">'+wkNames[idx]+'</span></div>';
+  }).join('')+'</div><p class="muted sm" style="margin-top:10px">'+(cur.exp>0?'Peak day: <b>'+wkNames[hiDay]+'</b> ('+fmtC(cur.wk[hiDay])+'). Weekends account for '+pc(wkndShare,0)+'.':'Log expenses to reveal weekday vs weekend patterns.')+'</p>';
+  var railList=Object.keys(cur.accOut).sort(function(a,b){return cur.accOut[b]-cur.accOut[a]}), rMax=railList.length?cur.accOut[railList[0]]:1;
+  var railHtml=railList.length?railList.map(function(nm){
+    return '<div class="cat-link" role="button" tabindex="0" data-act="go-rail" data-v="'+esc(nm==='Unassigned'?'':nm)+'" data-tp="exp" title="View '+esc(nm)+' transactions" style="margin-bottom:10px"><div class="row"><span class="sm"><b>'+esc(nm)+'</b></span><span class="mono sm">'+fmtINR(cur.accOut[nm])+' · '+pc(cur.exp>0?cur.accOut[nm]/cur.exp:0,0)+'</span></div><div class="bar" style="margin-top:4px"><i style="width:'+(cur.accOut[nm]/rMax*100).toFixed(1)+'%"></i></div></div>';
+  }).join(''):'<p class="muted">No payment accounts linked in this window.</p>';
+  var creepHtml=creep.length?creep.map(function(x){
+    return '<div class="cat-link" role="button" tabindex="0" data-act="go-cat" data-v="'+esc(x.cat)+'" style="margin-bottom:8px"><div class="row"><span class="cell"><span class="ico sm" style="color:var(--bad)">'+ic(catIcon('exp',x.cat))+'</span><b>'+esc(x.cat)+'</b></span><span class="pill bad">+'+pc(x.rate,0)+'/mo</span></div><p class="muted sm" style="margin-top:2px">Rose 3 months straight · now '+fmtINR(x.cur)+'/mo</p></div>';
+  }).join(''):'<p class="muted sm">No spending category has increased for 3 consecutive months.</p>';
+  return '<div class="anx-line"><span>In one line</span><p>'+oneLine+'</p></div>'+
+    anKpisHtml(cur,prev)+
+    '<div class="card"><div class="row"><h2>Income vs spending · by month (tap bar for month)</h2><span class="sm muted">Planned '+pc(pFrac,0)+' / Variable '+pc(iFrac,0)+'</span></div>'+barChart(months,{wide:true,withNet:true,data:cur.mData})+'</div>'+
+    '<div class="g2"><div class="card"><h2>Cumulative pace, '+esc(monthLabel(fm))+' vs last month</h2>'+paceChart(fm)+'</div><div class="card"><h2>Spend by day of week</h2>'+wkHtml+'</div></div>'+
+    '<div class="card"><h2>Where it went ('+rng.toUpperCase()+') · tap category to inspect</h2>'+(catList.length?'<div class="hero2 hero-split"><div>'+donut(catParts,fmtC(cur.exp),'Total spend')+'</div><div>'+catRows+'</div></div>':'<p class="muted">No spending logged in this period.</p>')+'</div>'+
+    '<div class="g2"><div class="card"><h2>Outflow by payment rail · tap to filter</h2>'+railHtml+'</div><div class="card"><h2>Categories creeping up</h2>'+creepHtml+'</div></div>';
+}
+function vAnalyticsCashflow(ctx){
+  var cur=ctx.cur, prev=ctx.prev, sc=safetyCalc(), t=totals();
+  var kept=cur.inc-cur.exp-cur.inv, expTrend=prev.exp>0?(cur.exp-prev.exp)/prev.exp:null;
+  var insightTxt=cur.inc>0?('You kept '+fmtINR(cur.net)+' of '+fmtINR(cur.inc)+' ('+pc(cur.sr||0,0)+' before investments). '+(cur.inv>0?pc(cur.inv/cur.inc,0)+' moved into investments and '+pc(Math.max(0,kept)/cur.inc,0)+' stayed liquid.':'')):'Log income and expenses to measure cashflow retention.';
+  var catKeys=Object.keys(cur.cats).filter(function(c){return c!=='EMI'}).sort(function(a,b){return cur.cats[b]-cur.cats[a]});
+  var invKeys=Object.keys(cur.invCats).sort(function(a,b){return cur.invCats[b]-cur.invCats[a]});
+  var flowTree='<div class="anx-flow-grp"><div class="row"><b>Living &amp; discretionary costs</b><span class="mono sm">'+fmtINR(cur.living)+(cur.inc>0?' · '+pc(cur.living/cur.inc,0):'')+'</span></div>'+(catKeys.length?'<div class="anx-flow-sub">'+catKeys.slice(0,5).map(function(c){return '<div class="row sm cat-link" role="button" tabindex="0" data-act="go-cat" data-v="'+esc(c)+'"><span>'+esc(c)+'</span><span class="mono">'+fmtINR(cur.cats[c])+(cur.inc>0?' · '+pc(cur.cats[c]/cur.inc,0):'')+' ›</span></div>'}).join('')+'</div>':'')+'</div>'+
+    (cur.emi>0?'<div class="anx-flow-grp"><div class="row cat-link" role="button" tabindex="0" data-act="go-cat" data-v="EMI"><b>Loan EMIs</b><span class="mono sm">'+fmtINR(cur.emi)+(cur.inc>0?' · '+pc(cur.emi/cur.inc,0):'')+' ›</span></div></div>':'')+
+    (cur.inv>0?'<div class="anx-flow-grp"><div class="row"><b>Invested</b><span class="mono sm" style="color:var(--c2)">'+fmtINR(cur.inv)+(cur.inc>0?' · '+pc(cur.inv/cur.inc,0):'')+'</span></div><div class="anx-flow-sub">'+invKeys.map(function(c){return '<div class="row sm cat-link" role="button" tabindex="0" data-act="go-inv-cat" data-v="'+esc(c)+'"><span>'+esc(c)+'</span><span class="mono" style="color:var(--c2)">'+fmtINR(cur.invCats[c])+' ›</span></div>'}).join('')+'</div></div>':'')+
+    '<div class="anx-flow-grp"><div class="row"><b>'+(kept>=0?'Kept as cash / surplus':'Cash drawdown')+'</b><span class="mono sm '+(kept>=0?'good':'bad')+'">'+(kept>=0?'+':'−')+fmtINR(Math.abs(kept))+(cur.inc>0&&kept>=0?' · '+pc(kept/cur.inc,0):'')+'</span></div></div>';
+  var healthRows=[
+    ['Savings rate','How much of income stayed unspent.',cur.sr==null?'–':pc(cur.sr,0),cur.sr==null?'':cur.sr>=.2?'good':'warn','#cashflow'],
+    ['Spending trend','Compared to the prior equal window.',expTrend==null?'–':(expTrend>=0?'+':'')+pc(expTrend,0),expTrend==null?'':expTrend<=0.05?'good':'bad','#cashflow'],
+    ['Emergency fund','Liquid cash in months of avg spend.',sc.efM==null?'–':sc.efM.toFixed(1)+' mo',sc.efM==null?'':sc.efM>=S.safety.months?'good':'warn','#accounts'],
+    ['Months in surplus','Active months where income ≥ spend.',cur.surplusM+' of '+ctx.months.length,cur.surplusM*2>=ctx.months.length?'good':'warn','#cashflow']
+  ].map(function(r){return '<a class="anx-hc-row" href="'+r[4]+'"><span><b>'+esc(r[0])+'</b><span class="muted sm" style="display:block">'+esc(r[1])+'</span></span><span class="mono '+r[3]+'">'+esc(r[2])+' ›</span></a>'}).join('');
+  return anKpisHtml(cur,prev)+
+    '<div class="anx-note">'+ic('bulb')+'<span>'+esc(insightTxt)+'</span></div>'+
+    '<div class="card"><div class="row"><h2>Where your money went</h2><span class="muted sm">Tap any row to inspect transactions</span></div>'+anMoneyFlowSvg(cur.inc,cur.living,cur.emi,cur.inv,kept)+flowTree+'</div>'+
+    '<div class="g2"><div class="card"><h2>Health check</h2><p class="muted sm" style="margin:-4px 0 10px">Four plain numbers from your ledger</p>'+healthRows+'</div>'+
+    '<div class="card"><h2>This period vs prior period</h2><p class="muted sm" style="margin:-4px 0 8px">Monthly spending curve comparison</p>'+anCompareSvg(cur.mData,prev.mData)+'</div></div>';
+}
+function vAnalyticsNetWorth(ctx){
+  var t=totals(), pf=portfolio(), rawSnaps=sortedSnaps(), snaps=liveSnaps(t), curM=monthKey(today()), rng=ctx.rng, cl=byClass();
+  var lim=rng==='1m'?2:rng==='3m'?3:rng==='6m'?6:rng==='1y'?12:snaps.length;
+  var pts=snaps.slice(-lim).map(function(s){var m=monthKey(s.d);return {label:s.isLive&&m===curM?'Now':monthLabel(m,true),fullLabel:s.isLive?monthLabel(m)+' (Live)':dayLabel(s.d),nw:s.a-s.l,a:s.a,l:s.l,d:s.d}});
+  var spanChg=pts.length>=2?pts[pts.length-1].nw-pts[0].nw:null;
+  var idle=cl.cash||0, growing=Math.max(0,t.a-idle), idlePct=t.a>0?idle/t.a*100:0, growPct=t.a>0?growing/t.a*100:0;
+  var comp=[
+    ['Cash & bank',cl.cash||0,'--c7','#accounts'],['Fixed income (FD/RD)',cl.debt||0,'--c4','#assets/debt'],
+    ['Market investments',(cl.eq||0)+(cl.mf||0)+(cl.gl||0)+(cl.gold||0)+(cl.crypto||0),'--c1','#assets'],
+    ['EPF / PPF / NPS',cl.ret||0,'--c9','#assets/ret'],['Real estate & other',(cl.re||0)+(cl.oth||0),'--c6','#assets'],
+    ['Money lent',cl.lent||0,'--c5','#lent']
+  ].filter(function(x){return x[1]>0});
+  var creep=anCreeping(ctx.fm,'');
+  return '<div class="an-kpis">'+
+    '<div class="card an-kpi"><a href="#assets" style="color:inherit;text-decoration:none"><h2>Net worth</h2><div class="mid">'+fmtINR(t.nw)+'</div><p class="muted sm '+(spanChg==null?'':spanChg>=0?'good':'bad')+'">'+(spanChg!=null?(spanChg>=0?'▲ +':'▼ −')+fmtC(Math.abs(spanChg))+' in period':'Snapshot baseline')+'</p></a></div>'+
+    '<div class="card an-kpi"><a href="#assets" style="color:inherit;text-decoration:none"><h2>Total assets</h2><div class="mid good">'+fmtC(t.a)+'</div><p class="muted sm">'+S.assets.length+' holdings + '+S.accounts.length+' accts</p></a></div>'+
+    '<div class="card an-kpi"><a href="#liabilities" style="color:inherit;text-decoration:none"><h2>Liabilities</h2><div class="mid '+(t.l>0?'bad':'')+'">'+fmtC(t.l)+'</div><p class="muted sm">'+(t.a>0?pc(t.l/t.a,0)+' debt-to-assets':'Debt free')+'</p></a></div>'+
+    '<div class="card an-kpi"><h2>Idle vs growing</h2><div class="mid">'+pc(growPct/100,0)+' <span class="muted sm">invested</span></div><p class="muted sm">'+pc(idlePct/100,0)+' liquid cash</p></div>'+
+  '</div>'+
+  '<div class="card"><div class="row"><h2>Net worth trajectory</h2><span class="mono sm '+(spanChg==null?'':spanChg>=0?'good':'bad')+'">'+(spanChg!=null?(spanChg>=0?'+':'−')+fmtINR(Math.abs(spanChg)):'')+'</span></div>'+lineChart(pts,'split')+'</div>'+
+  '<div class="g2"><div class="card"><h2>Idle vs growing</h2><div class="anx-split"><span style="width:'+idlePct.toFixed(1)+'%;background:var(--c5)"></span><span style="width:'+growPct.toFixed(1)+'%;background:var(--c1)"></span></div>'+
+    '<a class="anx-hc-row" href="#accounts"><span><b>Idle in bank accounts</b><span class="muted sm" style="display:block">'+pc(idlePct/100,0)+' · Savings, wallet &amp; cash</span></span><span class="mono">'+fmtINR(idle)+' ›</span></a>'+
+    '<a class="anx-hc-row" href="#assets"><span><b>Growing assets</b><span class="muted sm" style="display:block">'+pc(growPct/100,0)+' · Gain '+(pf.pct!=null?sp(pf.pct):'–')+'</span></span><span class="mono good">'+fmtINR(growing)+' ›</span></a>'+
+  '</div><div class="card"><h2>What it is made of</h2>'+(comp.length?comp.map(function(x){return '<a class="anx-hc-row" href="'+x[3]+'"><span class="cell"><i class="dot" style="background:var('+x[2]+')"></i><b>'+esc(x[0])+'</b></span><span class="mono">'+fmtC(x[1])+' · '+pc(t.a>0?x[1]/t.a:0,0)+' ›</span></a>'}).join(''):'<p class="muted">Add accounts or holdings to break down net worth.</p>')+'</div></div>'+
+  '<div class="card"><div class="row"><h2>Portfolio growth over time</h2><a class="sm" href="#assets">Open Assets ›</a></div>'+periodTilesHtml(S.assets)+(creep.length?'<p class="sm muted" style="margin-top:12px">Watch out: '+creep.map(function(c){return '<b>'+esc(c.cat)+'</b> (+'+pc(c.rate,0)+'/mo)'}).join(', ')+' rose 3 months in a row.</p>':'')+'</div>';
+}
+function vAnalyticsLent(){
+  var ls=lentSummary(), openN=0, settledN=0, groups={}, b0=0, b1=0, b2=0, b3=0;
+  S.lent.forEach(function(l){
+    var c=lentCalc(l), nm=l.name.trim()||'Borrower', k=nm.toLowerCase();
+    if(c.due>0)openN++;else settledN++;
+    if(c.due>0){if(c.days<90)b0+=c.due;else if(c.days<180)b1+=c.due;else if(c.days<365)b2+=c.due;else b3+=c.due}
+    var g=groups[k]||(groups[k]={name:nm,n:0,P:0,I:0,R:0,due:0,pm:0,maxDays:0});
+    g.n++;g.P+=l.princ;g.I+=c.interest;g.R+=(l.recv||0);g.due+=c.due;if(c.due>0)g.pm+=c.perMonth;g.maxDays=Math.max(g.maxDays,c.days);
+  });
+  var gl=Object.keys(groups).map(function(k){return groups[k]}).sort(function(a,b){return b.due-a.due});
+  var recRate=(ls.P+ls.I)>0?ls.R/(ls.P+ls.I):null;
+  var cols=['--c5','--c11','--c2','--c3','--c6','--c9'], dParts=gl.filter(function(g){return g.due>0}).map(function(g,i){return {n:g.name,v:g.due,c:cols[i%cols.length]}});
+  var agMax=Math.max(1,b0,b1,b2,b3), aging=[['Under 3 months',b0,'--good'],['3 – 6 months',b1,'--c3'],['6 – 12 months',b2,'--warn'],['Over 1 year',b3,'--bad']];
+  var maxD=Math.max(1,gl.length?gl[0].due:1);
+  return '<div class="an-kpis">'+
+    '<div class="card an-kpi"><a href="#lent" style="color:inherit;text-decoration:none"><h2>Still due</h2><div class="mid warn">'+fmtINR(ls.due)+'</div><p class="muted sm">'+openN+' active · '+settledN+' settled</p></a></div>'+
+    '<div class="card an-kpi"><a href="#lent" style="color:inherit;text-decoration:none"><h2>Principal lent</h2><div class="mid">'+fmtINR(ls.P)+'</div><p class="muted sm">'+ls.count+' total loan'+(ls.count===1?'':'s')+'</p></a></div>'+
+    '<div class="card an-kpi"><a href="#lent" style="color:inherit;text-decoration:none"><h2>Monthly interest</h2><div class="mid good">'+fmtINR(ls.perMonth)+'/mo</div><p class="muted sm">Accrued '+fmtC(ls.I)+'</p></a></div>'+
+    '<div class="card an-kpi"><a href="#lent" style="color:inherit;text-decoration:none"><h2>Yield &amp; recovery</h2><div class="mid">'+ls.avg.toFixed(1)+'% <span class="muted sm">/yr</span></div><p class="muted sm">'+(recRate!=null?pc(recRate,0)+' recovered':'No loans yet')+'</p></a></div>'+
+  '</div>'+
+  (!S.lent.length?'<div class="card"><div class="row"><h2>Money lent analytics</h2><a class="btn sm" href="#lent">Lend money</a></div><p class="muted">Record a loan in Money lent to track borrower exposure, monthly interest yield, and aging here.</p></div>':
+  '<div class="g2"><div class="card"><div class="row"><h2>Exposure by borrower</h2><a class="sm" href="#lent">Manage loans ›</a></div>'+(dParts.length?'<div class="hero2 hero-split"><div>'+donut(dParts,fmtC(ls.due),'Still due')+'</div><div>'+gl.slice(0,6).map(function(g){return '<a class="cat-link" href="#lent" style="display:block;color:inherit;text-decoration:none;margin-bottom:10px"><div class="row"><b>'+esc(g.name)+'</b><span class="mono sm">'+fmtINR(g.due)+(g.due>0?' · +'+fmtINR(g.pm)+'/mo':' · Settled')+'</span></div><div class="bar" style="margin-top:4px"><i style="width:'+(g.due/maxD*100).toFixed(1)+'%;background:var(--c11)"></i></div></a>'}).join('')+'</div></div>':'<p class="muted">All recorded loans are settled.</p>')+'</div>'+
+  '<div class="card"><h2>Aging of open receivables</h2><p class="muted sm" style="margin:-4px 0 10px">Outstanding balance by how long it has been lent</p>'+aging.map(function(b){return '<div style="margin-bottom:10px"><div class="row sm"><span>'+esc(b[0])+'</span><span class="mono">'+fmtINR(b[1])+(ls.due>0?' · '+pc(b[1]/ls.due,0):'')+'</span></div><div class="bar" style="margin-top:4px"><i style="width:'+(b[1]/agMax*100).toFixed(1)+'%;background:var('+b[2]+')"></i></div></div>'}).join('')+
+  '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)" class="row sm"><span class="muted">Collected so far: <b class="good">'+fmtINR(ls.R)+'</b></span><a class="sm" href="#lent">Record repayment ›</a></div></div></div>');
+}
+function vAnalytics(){
+  var rng=ui.anRange||'6m', tab=ui.anTab||'spending', fm=focusMonth(), allM=monthsWithData();
+  var count=rng==='1m'?1:rng==='3m'?3:rng==='6m'?6:rng==='1y'?12:(allM.length?Math.max(6,allM.length):6);
+  var months=[], prevMonths=[];
+  for(var i=count-1;i>=0;i--)months.push(shiftMonth(fm,-i));
+  for(var j=count*2-1;j>=count;j--)prevMonths.push(shiftMonth(fm,-j));
+  var ctx={rng:rng,fm:fm,months:months,accF:ui.anAcc||'',catF:ui.anCat||'',cur:anFilteredStats(months,ui.anAcc||'',ui.anCat||''),prev:anFilteredStats(prevMonths,ui.anAcc||'',ui.anCat||'')};
+  var tabBar='<div class="seg seg4" role="tablist" aria-label="Analytics sections" style="margin-top:12px">'+
+    [['spending','Spending'],['cashflow','Cashflow'],['networth','Net worth'],['lent','Money lent']].map(function(t){
+      return '<button type="button" role="tab" data-act="an-tab" data-v="'+t[0]+'" aria-selected="'+(tab===t[0])+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>';
+    }).join('')+'</div>';
+  var rngBtns='<div class="seg-sm" role="group" aria-label="Time horizon">'+[['1m','1M'],['3m','3M'],['6m','6M'],['1y','1Y'],['all','All']].map(function(r){
     return '<button type="button" data-act="an-range" data-v="'+r[0]+'" aria-pressed="'+(rng===r[0])+'">'+r[1]+'</button>';
   }).join('')+'</div>';
-  var catList=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]}), cmax=catList.length?cats[catList[0]]:1;
-  var catCols=['--c5','--c2','--c1','--c3','--c6','--c8','--c9','--c10','--c4'];
-  var catParts=catList.map(function(c,i){return {n:c,v:cats[c],c:catCols[i%catCols.length]}});
-  var catRows=catList.slice(0,8).map(function(c){
-    return '<div class="cat-link" role="button" tabindex="0" data-act="go-cat" data-v="'+esc(c)+'" style="margin-bottom:10px"><div class="row"><span class="cell"><span class="ico sm">'+ic(catIcon('exp',c))+'</span>'+esc(c)+'</span><span class="mono sm">'+fmtINR(cats[c])+' · '+fmtC(cats[c]/activeM)+'/mo · '+pc(totExp>0?cats[c]/totExp:0,0)+'</span></div><div class="bar" style="margin-top:4px"><i style="width:'+(cats[c]/cmax*100).toFixed(1)+'%"></i></div></div>';
-  }).join('');
-  var wkNames=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], wkMax=Math.max.apply(null,[1].concat(wk)), hiDay=0;
-  wk.forEach(function(v,idx){if(v>wk[hiDay])hiDay=idx});
-  var wknd=(wk[5]+wk[6]), wkndShare=totExp>0?wknd/totExp:0;
-  var wkHtml='<div class="wk-bars">'+wk.map(function(v,idx){
-    var hPct=v>0?Math.max(10,Math.round(v/wkMax*100)):0;
-    var st=v>0?'height:'+hPct+'%':'height:4px;opacity:.25';
-    var tip=v>0?tipAttr(wkNames[idx]+' spending',[['Total',fmtINR(v)],['Share',pc(totExp>0?v/totExp:0,0)]]):'';
-    return '<div class="wk-col"'+tip+'><span class="wk-val mono">'+(v>0?fmtC(v):'–')+'</span><div class="wk-bar'+(idx>=5&&v>0?' hi':'')+'" style="'+st+'"></div><span class="wk-lbl">'+wkNames[idx]+'</span></div>';
-  }).join('')+'</div><p class="muted sm" style="margin-top:10px">'+(totExp>0?'Peak spending day: <b>'+wkNames[hiDay]+'</b> ('+fmtC(wk[hiDay])+'). Weekends (Sat–Sun) account for '+pc(wkndShare,0)+' of outflows.':'Log expenses to reveal weekday vs weekend habits.')+'</p>';
-  var railList=Object.keys(accOut).sort(function(a,b){return accOut[b]-accOut[a]}), rMax=railList.length?accOut[railList[0]]:1;
-  var railHtml=railList.length?railList.map(function(nm){
-    return '<div style="margin-bottom:10px"><div class="row"><span class="sm"><b>'+esc(nm)+'</b></span><span class="mono sm">'+fmtINR(accOut[nm])+' · '+pc(totExp>0?accOut[nm]/totExp:0,0)+'</span></div><div class="bar" style="margin-top:4px"><i style="width:'+(accOut[nm]/rMax*100).toFixed(1)+'%"></i></div></div>';
-  }).join(''):'<p class="muted">No payment accounts linked to spending in this range.</p>';
-  var pf=portfolio(), ls=lentSummary(), t=totals();
-  return '<div class="stack-v">'+
-  '<div class="card mob-hero-accent"><div class="row"><div><h2>Cashflow &amp; behaviour analytics</h2><p class="muted sm">Deep dive across '+esc(monthLabel(months[0]))+' – '+esc(monthLabel(months[months.length-1]))+'</p></div>'+rngBtns+'</div></div>'+
-  '<div class="an-kpis">'+
-    '<div class="card an-kpi"><h2>Total inflow</h2><div class="mid good">'+fmtC(totInc)+'</div><p class="muted sm">'+fmtC(totInc/activeM)+' / active month</p></div>'+
-    '<div class="card an-kpi"><h2>Total outflow</h2><div class="mid">'+fmtC(totExp)+'</div><p class="muted sm">'+fmtC(totExp/activeM)+' / active month</p></div>'+
-    '<div class="card an-kpi"><h2>Net savings</h2><div class="mid '+(net>=0?'good':'bad')+'">'+(net>=0?'+':'−')+fmtC(Math.abs(net))+'</div><p class="muted sm">Weighted savings rate '+(sr==null?'–':pc(sr,0))+'</p></div>'+
-    '<div class="card an-kpi"><h2>Planned vs Discretionary</h2><div class="mid">'+pc(pFrac,0)+' <span class="muted sm">/ '+pc(iFrac,0)+'</span></div><div class="stack" style="height:7px;margin-top:4px"><span style="width:'+(pFrac*100).toFixed(1)+'%;background:var(--c1)"></span><span style="width:'+(iFrac*100).toFixed(1)+'%;background:var(--c5)"></span></div><p class="muted sm">Fixed/recurring '+fmtC(planned)+' vs variable '+fmtC(impulse)+'</p></div>'+
-  '</div>'+
-  '<div class="card"><div class="row"><h2>Income, spending &amp; net surplus · tap bar for month</h2></div>'+barChart(months,{wide:true,withNet:true})+'</div>'+
-  '<div class="g2"><div class="card"><h2>Cumulative pace, '+esc(monthLabel(fm))+' vs last month</h2>'+paceChart(fm)+'</div>'+
-    '<div class="card"><h2>Spend by day of week</h2>'+wkHtml+'</div></div>'+
-  '<div class="card"><h2>Category distribution ('+rng.toUpperCase()+') · tap category to inspect</h2>'+
-    (catList.length?'<div class="hero2 hero-split"><div>'+donut(catParts,fmtC(totExp),'Total spend')+'</div><div>'+catRows+'</div></div>':'<p class="muted">No spending logged in this horizon.</p>')+'</div>'+
-  '<div class="g2"><div class="card"><h2>Outflow by payment rail</h2>'+railHtml+'</div>'+
-    '<div class="card"><h2>Wealth &amp; passive yield summary</h2><dl class="kv" style="margin-top:6px"><dt>Net worth</dt><dd>'+fmtINR(t.nw)+'</dd><dt>Invested capital gain</dt><dd class="'+(pf.ret>=0?'good':'bad')+'">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtC(Math.abs(pf.ret))+' ('+sp(pf.pct)+')')+'</dd><dt>Monthly interest from lent money</dt><dd class="good">'+fmtINR(ls.perMonth)+'/mo</dd><dt>Debt-to-assets ratio</dt><dd>'+(t.a>0?pc(t.l/t.a,0):'–')+'</dd></dl><p class="muted sm" style="margin-top:12px">Want to see how risk protection, runway &amp; diversification score? Open <a href="#health">Financial health</a>.</p></div></div>'+
-  '</div>';
+  var accSel='<select class="anx-sel" data-act="an-acc" aria-label="Filter by account"><option value="">All accounts</option>'+S.accounts.map(function(a){return '<option value="'+esc(a.id)+'"'+(ctx.accF===a.id?' selected':'')+'>'+esc(accName(a))+'</option>'}).join('')+'</select>';
+  var catSel='<select class="anx-sel" data-act="an-cat" aria-label="Filter by category"><option value="">All categories</option>'+EXPCATS.map(function(c){return '<option value="'+esc(c[0])+'"'+(ctx.catF===c[0]?' selected':'')+'>'+esc(c[0])+'</option>'}).join('')+'</select>';
+  var showFlowTools=(tab==='spending'||tab==='cashflow');
+  var toolsHtml=tab!=='lent'?'<div class="anx-tools"><span class="muted sm">'+esc(monthLabel(months[0]))+' – '+esc(monthLabel(months[months.length-1]))+'</span><div class="anx-flt">'+(showFlowTools?accSel+(tab==='spending'?catSel:'')+((ctx.accF||ctx.catF)?'<button type="button" class="chip" data-act="an-clr">Clear ×</button>':''):'')+rngBtns+'</div></div>':'';
+  var hdr='<div class="card mob-hero-accent"><div class="row"><div><h2>Analytics</h2><p class="muted sm">Where your money comes from, where it goes, and what it adds up to.</p></div>'+(tab==='lent'?'<a class="btn ghost sm" href="#lent">Open Money lent ›</a>':'')+'</div>'+tabBar+toolsHtml+'</div>';
+  var inner=tab==='cashflow'?vAnalyticsCashflow(ctx):tab==='networth'?vAnalyticsNetWorth(ctx):tab==='lent'?vAnalyticsLent():vAnalyticsSpending(ctx);
+  return '<div class="stack-v">'+hdr+inner+'</div>';
 }
 
 function vHealth(){
@@ -2265,7 +2692,17 @@ function render(){
   app.innerHTML=banner()+'<div class="shell"><div class="side-sp"></div>'+sidebar()+mobileHead()+'<main class="main">'+desktopHead()+'<div class="main-in">'+body+'</div></main>'+bottomNav()+'</div>';
 }
 function setStatus(t){statusTxt=t;var el=document.getElementById('status');if(el)el.textContent=t}
-function route(){var h=location.hash.slice(1);if(h==='holdings')h='assets';if(h==='safety')h='health';ui.view=VIEWS.indexOf(h)>=0?h:'overview'}
+function route(){
+  var h=location.hash.slice(1);
+  if(h==='holdings')h='assets';
+  if(h==='safety')h='health';
+  if(h.indexOf('assets/')===0){
+    var ck=h.slice(7);
+    if(ADDABLE.indexOf(ck)>=0){ui.view='assets';ui.clsView=ck;return}
+  }
+  ui.clsView='';
+  ui.view=VIEWS.indexOf(h)>=0?h:'overview';
+}
 
 /* ---------- entry sheets ---------- */
 function openSheet(kind,preset,edit){
@@ -2277,10 +2714,10 @@ function openSheet(kind,preset,edit){
     var cardDues=toA&&toA.type==='card'?Math.max(0,accBal(toA)):0;
     d={type:'trf',amt:cardDues>0?String(Math.round(cardDues)):'',cat:'Transfer',dateMode:'today',date:today(),acc:fromA?fromA.id:'',toAcc:toA?toA.id:'',note:toA&&toA.type==='card'?'Card bill payment':'',recOn:false,recDay:'1'};
   }else if(kind==='txn'){
-    d={type:'exp',amt:'',cat:'',dateMode:'today',date:today(),acc:preset||defaultAccId(),toAcc:'',note:'',recOn:false,recDay:String(Math.min(28,new Date().getDate()))};
+    d={type:'exp',amt:'',cat:'',dateMode:'today',date:today(),acc:preset||defaultAccId(),toAcc:'',note:'',recOn:false,recDay:String(Math.min(28,new Date().getDate())),excl:false,feeAmt:'',assetId:''};
   }
   if(kind==='recur'){
-    d={type:'exp',amt:'',cat:'',acc:defaultAccId(),toAcc:'',day:String(Math.min(28,new Date().getDate())),note:''};
+    d={type:'exp',amt:'',cat:'',acc:defaultAccId(),toAcc:'',day:String(Math.min(28,new Date().getDate())),note:'',assetId:''};
   }
   if(kind==='stmt'){
     d={mode:'file',sms:'',acc:defaultAccId(),keepBal:false,rows:[],fname:'',info:'',needPw:false,pw:'',busy:false,rawBuf:null};
@@ -2290,7 +2727,17 @@ function openSheet(kind,preset,edit){
     S.assets.forEach(function(a){d.a[a.id]=String(a.val||0)});
     S.accounts.forEach(function(a){d.c[a.id]=String(Math.round(accBal(a)))});
   }
-  if(kind==='asset')d={cls:'',name:'',cur:'INR',inv:'',val:'',bd:''};
+  if(kind==='asset'){
+    if(preset&&ADDABLE.indexOf(preset)>=0){d={cls:preset,name:'',cur:preset==='gl'?'USD':'INR',inv:'',val:'',bd:'',acc:''};step=2}
+    else d={cls:'',name:'',cur:'INR',inv:'',val:'',bd:'',acc:''};
+  }
+  if(kind==='topup'){
+    d={id:preset||(S.assets[0]?S.assets[0].id:''),amt:'',kind:'buy',dateMode:'today',date:today(),acc:'',note:''};
+  }
+  if(kind==='epf'){
+    var defEpf=S.assets.filter(function(a){return a.cls==='ret'&&/epf/i.test(a.name)})[0]||S.assets.filter(function(a){return a.cls==='ret'})[0];
+    d={mode:'file',txt:'',assetId:defEpf?defEpf.id:'',fname:'',info:'',needPw:false,pw:'',busy:false,rawBuf:null,parsed:null};
+  }
   if(kind==='lent')d={name:'',princ:'',rate:'',dateMode:'today',date:today(),recv:'0',acc:defaultAccId()};
   if(kind==='pay')d={id:preset||'',amt:'',acc:defaultAccId()};
   if(kind==='liab')d={type:'',name:'',orig:'',val:'',emi:'',rate:'',start:today(),tenure:'',paid:'0',acc:defaultAccId(),creditDisb:false};
@@ -2311,11 +2758,11 @@ function openSheet(kind,preset,edit){
   else if(edit){
     var r0=S[LISTOF[kind]].filter(function(x){return x.id===edit})[0];
     if(!r0)return;
-    if(kind==='asset'){d={cls:r0.cls,name:r0.name,cur:r0.cur,inv:r0.inv>0?String(r0.inv):'',val:String(r0.val),bd:r0.bd||''};step=2}
+    if(kind==='asset'){d={cls:r0.cls,name:r0.name,cur:r0.cur,inv:r0.inv>0?String(r0.inv):'',val:String(r0.val),bd:r0.bd||'',acc:''};step=2}
     else if(kind==='liab'){d={type:r0.type||'oth',name:r0.name,orig:r0.orig>0?String(r0.orig):String(r0.val),val:String(r0.val),emi:String(r0.emi||0),rate:r0.rate>0?String(r0.rate):'',start:r0.start||'',tenure:r0.tenure>0?String(r0.tenure):'',paid:String(r0.paid||0),acc:r0.acc||'',creditDisb:false};step=2}
     else if(kind==='acct'){d={type:r0.type,provider:r0.provider||'',nick:r0.nick||'',last4:r0.last4||'',bal:String(r0.open||0)};step=2}
     else if(kind==='lent'){d={name:r0.name,princ:String(r0.princ),rate:String(r0.rate),dateMode:'pick',date:r0.d,recv:String(r0.recv||0)}}
-    else if(kind==='txn'){d={type:r0.type,amt:String(r0.amt),cat:r0.cat,dateMode:'pick',date:r0.d,acc:r0.acc||'',toAcc:r0.toAcc||'',note:r0.note||'',recOn:false,recDay:'1',recId:r0.recId||''}}
+    else if(kind==='txn'){d={type:r0.type,amt:String(r0.amt),cat:r0.cat,dateMode:'pick',date:r0.d,acc:r0.acc||'',toAcc:r0.toAcc||'',note:r0.note||'',recOn:false,recDay:'1',recId:r0.recId||'',excl:!!r0.excl,feeAmt:'',assetId:r0.assetId||''}}
     else if(kind==='budget'){d={cat:r0.cat,limit:String(r0.limit)}}
     else if(kind==='goal'){d={name:r0.name,today:String(r0.today),years:String(r0.years),infl:String(r0.infl),ret:String(r0.ret),saved:String(r0.saved),links:(function(){var o={};(r0.links||[]).forEach(function(l){o[l.k]=l.p});return o})()}}
   }
@@ -2385,7 +2832,7 @@ function cmdItems(q){
       if(txHits>=5)return;
       if((f.cat+' '+(f.note||'')+' '+f.amt).toLowerCase().indexOf(qt)>=0){
         txHits++;
-        all.push({k:'go',v:'cashflow',title:(f.note||f.cat)+' · '+fmtINR(f.amt),sub:dayLabel(f.d)+' · '+f.cat,ic:(f.type==='trf'?'swap':catIcon(f.type,f.cat)),col:(f.type==='inc'?'--good':'--c1'),r:'Txn'});
+        all.push({k:'go',v:'cashflow',title:(f.note||f.cat)+' · '+fmtINR(f.amt),sub:dayLabel(f.d)+' · '+f.cat+(f.excl?' (Excluded)':''),ic:(f.type==='trf'?'swap':catIcon(f.type,f.cat)),col:(f.excl?'--ink-3':f.type==='inc'?'--good':f.type==='inv'?'--c2':'--c1'),r:'Txn'});
       }
     });
   }
@@ -2407,29 +2854,34 @@ function cmdListHtml(q,sel){
 function sheetBody(){
   var s=ui.sheet, d=s.d, k=s.kind, title='', body='';
   if(k==='txn'){
-    title='New '+(d.type==='inc'?'income':d.type==='trf'?'transfer':'expense');
+    title='New '+(d.type==='inc'?'income':d.type==='inv'?'investment':d.type==='trf'?'transfer':'expense');
     var acctOpts='<option value="">'+(S.accounts.length?'Select account':'No accounts yet — add one first')+'</option>'+S.accounts.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.acc?' selected':'')+'>'+esc(accName(a)+(a.last4?' ••'+a.last4:''))+' ('+fmtC(accBal(a))+')</option>'}).join('');
     var toOpts='<option value="">Select destination account</option>'+S.accounts.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.toAcc?' selected':'')+'>'+esc(accName(a)+(a.type==='card'?' (Pay card)':''))+'</option>'}).join('');
-    var cats=d.type==='inc'?INCCATS:EXPCATS;
-    body='<div class="seg seg3" role="group" aria-label="Type"><button type="button" data-sa="txn-type" data-v="exp" aria-pressed="'+(d.type==='exp')+'">Expense</button><button type="button" data-sa="txn-type" data-v="inc" aria-pressed="'+(d.type==='inc')+'">Income</button><button type="button" data-sa="txn-type" data-v="trf" aria-pressed="'+(d.type==='trf')+'">Transfer</button></div>'+
+    var assetOpts='<option value="">Cashflow tracking only (do not modify asset)</option>'+S.assets.filter(function(a){return a.cur==='INR'}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.assetId?' selected':'')+'>'+esc(a.name)+' ('+esc(clsOf(a.cls).n)+')</option>'}).join('');
+    var cats=d.type==='inc'?INCCATS:d.type==='inv'?INVCATS:EXPCATS;
+    body='<div class="seg seg4" role="group" aria-label="Type"><button type="button" data-sa="txn-type" data-v="exp" aria-pressed="'+(d.type==='exp')+'">Expense</button><button type="button" data-sa="txn-type" data-v="inc" aria-pressed="'+(d.type==='inc')+'">Income</button><button type="button" data-sa="txn-type" data-v="inv" aria-pressed="'+(d.type==='inv')+'">Investment</button><button type="button" data-sa="txn-type" data-v="trf" aria-pressed="'+(d.type==='trf')+'">Transfer</button></div>'+
     '<div class="amt"><span>₹</span><input data-s="amt" id="s-amt" inputmode="decimal" placeholder="0" value="'+esc(d.amt)+'" aria-label="Amount"></div>'+
     (d.type==='trf'?'<div class="fields" style="margin-top:12px"><label>From account<select class="in" data-s="acc" aria-label="From account">'+acctOpts+'</select></label><label>To account (e.g. card bill / bank)<select class="in" data-s="toAcc" aria-label="To account">'+toOpts+'</select></label></div><p class="muted sm" style="margin-top:6px">Transfers update both account balances without inflating spending or income.</p>':
-      '<div class="lab">Category</div>'+tiles(cats,d.cat,'txn-cat')+
-      '<div class="lab">Account (required)</div><select class="in" data-s="acc" aria-label="Account">'+acctOpts+'</select>'+
-      (S.accounts.length?'':'<div style="margin-top:8px"><button type="button" class="btn ghost sm" data-sa="add-go" data-v="acct">'+ic('plus')+'Add account first</button></div>'))+
+      '<div class="lab">'+(d.type==='inv'?'Asset category':'Category')+'</div>'+tiles(cats,d.cat,'txn-cat')+
+      '<div class="lab">'+(d.type==='inv'?'Paid from account (required)':'Account (required)')+'</div><select class="in" data-s="acc" aria-label="Account">'+acctOpts+'</select>'+
+      (S.accounts.length?'':'<div style="margin-top:8px"><button type="button" class="btn ghost sm" data-sa="add-go" data-v="acct">'+ic('plus')+'Add account first</button></div>')+
+      (d.type==='inv'&&!s.edit&&S.assets.length?'<div style="margin-top:10px"><label>Top up existing asset holding (optional)<select class="in" data-s="assetId" aria-label="Credit holding">'+assetOpts+'</select><span class="muted sm">Adds this amount as a dated contribution on that asset without counting as spending.</span></label></div>':'')+
+      (d.type==='inv'?'<p class="muted sm" style="margin-top:6px">Deducts from your account balance and tracks under Monthly Invested, separate from Spending.</p>':''))+
     '<div class="lab">Date</div><div class="chips"><button type="button" class="chip" data-sa="txn-date" data-v="today" aria-pressed="'+(d.dateMode==='today')+'">Today</button><button type="button" class="chip" data-sa="txn-date" data-v="yest" aria-pressed="'+(d.dateMode==='yest')+'">Yesterday</button><button type="button" class="chip" data-sa="txn-date" data-v="pick" aria-pressed="'+(d.dateMode==='pick')+'">Pick date</button></div>'+
     (d.dateMode==='pick'?'<div style="margin-top:8px"><input class="in" type="date" data-s="date" value="'+esc(d.date)+'" aria-label="Date"></div>':'')+
     '<div style="margin-top:12px"><input class="in" data-s="note" placeholder="Add a note (optional)" value="'+esc(d.note)+'" aria-label="Note"></div>'+
+    ((d.type==='exp'||d.type==='inc')?'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><button type="button" class="chip" data-sa="txn-excl" aria-pressed="'+!!d.excl+'">'+ic('shield')+' Exclude from Cashflow (Pass-through / Friend / CC rotation)</button><p class="muted sm" style="margin-top:6px">'+(d.excl?'Account / card balance still updates, while monthly Income, Spending &amp; Analytics ignore this pass-through entry.':'Enable for temporary friend give-and-take or Credit Card service rotation.')+'</p>'+((d.excl&&!s.edit)?'<label style="margin-top:8px">Net business margin / fee earned (₹ optional)<input class="in num" data-s="feeAmt" inputmode="decimal" placeholder="0" value="'+esc(d.feeAmt)+'"><span class="muted sm">Logs this net profit separately as Business Income while keeping the principal excluded.</span></label>':'')+'</div>':'')+
     (!s.edit?'<div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><button type="button" class="chip" data-sa="txn-rec" aria-pressed="'+!!d.recOn+'">'+ic('repeat')+' Repeat every month</button>'+(d.recOn?'<label style="display:flex;align-items:center;gap:6px"><span>Day</span><input class="in num" style="width:68px" data-s="recDay" inputmode="numeric" value="'+esc(d.recDay)+'"></label>':'')+'</div>':'');
   }else if(k==='recur'){
     title='Add recurring monthly rule';
-    var rCats=d.type==='inc'?INCCATS:EXPCATS;
+    var rCats=d.type==='inc'?INCCATS:d.type==='inv'?INVCATS:EXPCATS;
     var rAccs='<option value="">'+(S.accounts.length?'Select account':'No accounts yet')+'</option>'+S.accounts.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.acc?' selected':'')+'>'+esc(accName(a))+'</option>'}).join('');
     var rTo='<option value="">Select destination account</option>'+S.accounts.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.toAcc?' selected':'')+'>'+esc(accName(a))+'</option>'}).join('');
-    body='<div class="seg seg3" role="group" aria-label="Type"><button type="button" data-sa="txn-type" data-v="exp" aria-pressed="'+(d.type==='exp')+'">Expense</button><button type="button" data-sa="txn-type" data-v="inc" aria-pressed="'+(d.type==='inc')+'">Income</button><button type="button" data-sa="txn-type" data-v="trf" aria-pressed="'+(d.type==='trf')+'">Transfer</button></div>'+
+    var rAss='<option value="">Cashflow tracking only</option>'+S.assets.filter(function(a){return a.cur==='INR'}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.assetId?' selected':'')+'>'+esc(a.name)+' ('+esc(clsOf(a.cls).n)+')</option>'}).join('');
+    body='<div class="seg seg4" role="group" aria-label="Type"><button type="button" data-sa="txn-type" data-v="exp" aria-pressed="'+(d.type==='exp')+'">Expense</button><button type="button" data-sa="txn-type" data-v="inc" aria-pressed="'+(d.type==='inc')+'">Income</button><button type="button" data-sa="txn-type" data-v="inv" aria-pressed="'+(d.type==='inv')+'">Investment</button><button type="button" data-sa="txn-type" data-v="trf" aria-pressed="'+(d.type==='trf')+'">Transfer</button></div>'+
     '<div class="amt"><span>₹</span><input data-s="amt" id="s-amt" inputmode="decimal" placeholder="0" value="'+esc(d.amt)+'" aria-label="Monthly amount"></div>'+
     (d.type==='trf'?'<div class="fields" style="margin-top:12px"><label>From account<select class="in" data-s="acc">'+rAccs+'</select></label><label>To account<select class="in" data-s="toAcc">'+rTo+'</select></label></div>':
-      '<div class="lab">Category</div>'+tiles(rCats,d.cat,'txn-cat')+'<div class="lab">Account (required)</div><select class="in" data-s="acc">'+rAccs+'</select>')+
+      '<div class="lab">'+(d.type==='inv'?'Asset category':'Category')+'</div>'+tiles(rCats,d.cat,'txn-cat')+'<div class="lab">Account (required)</div><select class="in" data-s="acc">'+rAccs+'</select>'+(d.type==='inv'&&S.assets.length?'<label style="margin-top:10px">Top up holding monthly (optional)<select class="in" data-s="assetId">'+rAss+'</select></label>':''))+
     '<div class="two" style="margin-top:12px"><label>Day of month (1-28)<input class="in num" data-s="day" inputmode="numeric" value="'+esc(d.day)+'"></label><label>Note / label<input class="in" data-s="note" placeholder="e.g. Salary, Rent, SIP" value="'+esc(d.note)+'"></label></div>';
   }else if(k==='reconcile'){
     title='Monthly check-in · Update values';
@@ -2450,12 +2902,14 @@ function sheetBody(){
     if(s.step===1){
       body='<div class="lab" style="margin-top:8px">Select asset class</div><div class="opts">'+ADDABLE.map(function(x){var c=clsOf(x);return '<button type="button" class="opt" data-sa="pick-cls" data-v="'+x+'"><span class="ico" style="color:var('+c.c+')">'+ic(c.i)+'</span><span><b>'+esc(c.n)+'</b><small>'+esc(c.d)+'</small></span></button>'}).join('')+'</div>';
     }else{
-      var c=clsOf(d.cls);
+      var c=clsOf(d.cls), aAccOpts='<option value="">Already invested / Outside account (keep balance unchanged)</option>'+S.accounts.filter(function(a){return a.type!=='card'}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.acc?' selected':'')+'>'+esc(accName(a))+' ('+fmtC(accBal(a))+')</option>'}).join('');
       body='<button type="button" class="back" data-sa="back">‹ Change class</button><div class="sel"><span class="ico" style="color:var('+c.c+')">'+ic(c.i)+'</span><b>'+esc(c.n)+'</b></div>'+
       '<div class="lab">Quick pick</div><div class="chips">'+(NAMECHIPS[d.cls]||[]).map(function(n){return '<button type="button" class="chip" data-sa="chip" data-v="'+esc(n)+'" aria-pressed="'+(d.name===n)+'">'+esc(n)+'</button>'}).join('')+'</div>'+
       '<div class="fields" style="margin-top:14px"><label>Name<input class="in" data-s="name" id="s-name" value="'+esc(d.name)+'" placeholder="Name this holding"></label>'+
       '<div class="two"><label>Currency<select class="in" data-s="cur">'+CUROPTS.map(function(o){return '<option'+(o[0]===d.cur?' selected':'')+'>'+o[0]+'</option>'}).join('')+'</select></label><label>Invested amount<input class="in num" data-s="inv" inputmode="decimal" placeholder="0" value="'+esc(d.inv)+'"></label></div>'+
-      '<div class="two"><label>Current value<input class="in num" data-s="val" id="s-val" inputmode="decimal" placeholder="0" value="'+esc(d.val)+'"></label><label>Bought on (optional)<input class="in" type="date" data-s="bd" value="'+esc(d.bd)+'"></label></div></div>'+
+      '<div class="two"><label>Current value<input class="in num" data-s="val" id="s-val" inputmode="decimal" placeholder="0" value="'+esc(d.val)+'"></label><label>Bought on (optional)<input class="in" type="date" data-s="bd" value="'+esc(d.bd)+'"></label></div>'+
+      (!s.edit?'<label>Deduct invested amount from account<select class="in" data-s="acc">'+aAccOpts+'</select><span class="muted sm">For Mutual Funds, Equity, Gold or Chit Funds bought from your bank/demat, choose the funding account so balances &amp; Monthly Invested stay exact. Leave unchanged for EPF / NPS / historical holdings.</span></label>':'')+
+      '</div>'+
       '<p class="muted sm" style="margin-top:8px">Invested and current value give you the return. Add the bought-on date to also see the yearly return. Leave invested blank if you do not know it.</p>';
     }
   }else if(k==='liab'){
@@ -2497,20 +2951,21 @@ function sheetBody(){
   }else if(k==='stmt'){
     title='Import statement or SMS alerts';
     var stAccOpts='<option value="">'+(S.accounts.length?'Select account':'No accounts yet')+'</option>'+S.accounts.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.acc?' selected':'')+'>'+esc(accName(a)+(a.last4?' ••'+a.last4:''))+'</option>'}).join('');
-    var picked=(d.rows||[]).filter(function(r){return r.ok}), selExp=0, selInc=0;
-    picked.forEach(function(r){if(r.type==='inc')selInc+=r.amt;else if(r.type==='exp')selExp+=r.amt});
+    var picked=(d.rows||[]).filter(function(r){return r.ok}), selExp=0, selInc=0, selInv=0, selExcl=0;
+    picked.forEach(function(r){if(r.type==='inc')selInc+=r.amt;else if(r.type==='exp')selExp+=r.amt;else if(r.type==='inv')selInv+=r.amt;else if(r.type==='excl')selExcl+=r.amt});
     var reviewHtml='';
     if(d.rows&&d.rows.length){
       reviewHtml='<div class="row" style="margin:12px 0 8px"><b>Found '+d.rows.length+' transactions ('+picked.length+' selected)</b><div class="chips"><button type="button" class="chip" data-sa="stmt-sel" data-v="new">Only new</button><button type="button" class="chip" data-sa="stmt-sel" data-v="all">All</button><button type="button" class="chip" data-sa="stmt-sel" data-v="none">None</button></div></div>'+
-        '<p class="muted sm" style="margin-bottom:8px">Selected spend: <b>'+fmtINR(selExp)+'</b> · Income: <b class="good">'+fmtINR(selInc)+'</b></p>'+
+        '<div class="chips" style="margin-bottom:8px"><button type="button" class="chip" data-sa="stmt-batch" data-v="excl" title="Mark checked rows as Pass-through / Excluded from Cashflow">Checked → Pass-through</button><button type="button" class="chip" data-sa="stmt-batch" data-v="inv" title="Mark checked rows as Investment">Checked → Investment</button><button type="button" class="chip" data-sa="stmt-batch" data-v="restore" title="Restore checked rows to Expense / Income">Checked → Exp/Inc</button></div>'+
+        '<p class="muted sm" style="margin-bottom:8px">Selected spend: <b>'+fmtINR(selExp)+'</b> · Income: <b class="good">'+fmtINR(selInc)+'</b>'+(selInv>0?' · Invested: <b style="color:var(--c2)">'+fmtINR(selInv)+'</b>':'')+(selExcl>0?' · Excluded: <b>'+fmtINR(selExcl)+'</b>':'')+'</p>'+
         '<div class="stmt-list">'+d.rows.map(function(r,idx){
-          var clist=r.type==='inc'?INCCATS:EXPCATS;
-          return '<div class="stmt-row'+(r.dup?' dup':'')+'"><input type="checkbox" data-si="'+idx+'" data-sf="ok"'+(r.ok?' checked':'')+' aria-label="Include transaction">'+
+          var clist=r.type==='inc'?INCCATS:r.type==='inv'?INVCATS:EXPCATS;
+          return '<div class="stmt-row'+(r.dup?' dup':'')+(r.type==='excl'?' is-excl':'')+'"><input type="checkbox" data-si="'+idx+'" data-sf="ok"'+(r.ok?' checked':'')+' aria-label="Include transaction">'+
             '<div style="min-width:0"><div style="font-weight:600;overflow-wrap:anywhere">'+esc(r.note||r.cat)+'</div><div class="stmt-ctrls"><span class="muted">'+esc(r.d)+'</span>'+
-            '<select data-si="'+idx+'" data-sf="type" aria-label="Type"><option value="exp"'+(r.type==='exp'?' selected':'')+'>Expense</option><option value="inc"'+(r.type==='inc'?' selected':'')+'>Income</option><option value="trf"'+(r.type==='trf'?' selected':'')+'>Transfer</option></select>'+
-            (r.type==='trf'?'':'<select data-si="'+idx+'" data-sf="cat" aria-label="Category">'+clist.map(function(c){return '<option'+(c[0]===r.cat?' selected':'')+'>'+esc(c[0])+'</option>'}).join('')+'</select>')+
+            '<select data-si="'+idx+'" data-sf="type" aria-label="Type"><option value="exp"'+(r.type==='exp'?' selected':'')+'>Expense</option><option value="inc"'+(r.type==='inc'?' selected':'')+'>Income</option><option value="inv"'+(r.type==='inv'?' selected':'')+'>Investment</option><option value="trf"'+(r.type==='trf'?' selected':'')+'>Transfer</option><option value="excl"'+(r.type==='excl'?' selected':'')+'>Pass-through (Exclude)</option></select>'+
+            (r.type==='trf'?'':r.type==='excl'?'<span class="pill mute">'+(r.dir==='inc'?'Credit · Balance only':'Debit · Balance only')+'</span>':'<select data-si="'+idx+'" data-sf="cat" aria-label="Category">'+clist.map(function(c){return '<option'+(c[0]===r.cat?' selected':'')+'>'+esc(c[0])+'</option>'}).join('')+'</select>')+
             (r.dup?'<span class="pill warn">Duplicate</span>':'')+'</div></div>'+
-            '<div class="mono r '+(r.type==='inc'?'good':'')+'">'+(r.type==='inc'?'+':'')+fmtINR(r.amt)+'</div></div>';
+            '<div class="mono r '+(r.type==='inc'?'good':r.type==='excl'?'muted':'')+'">'+(r.type==='inc'||(r.type==='excl'&&r.dir==='inc')?'+':'')+fmtINR(r.amt)+'</div></div>';
         }).join('')+'</div>';
     }
     body='<div class="seg" role="group" aria-label="Import source"><button type="button" data-sa="stmt-mode" data-v="file" aria-pressed="'+(d.mode!=='sms')+'">Upload CSV / XLSX / PDF</button><button type="button" data-sa="stmt-mode" data-v="sms" aria-pressed="'+(d.mode==='sms')+'">Paste Bank / UPI SMS</button></div>'+
@@ -2552,6 +3007,36 @@ function sheetBody(){
   }else if(k==='budget'){
     title='Set budget';
     body='<div class="lab" style="margin-top:8px">Category</div>'+tiles(EXPCATS,d.cat,'txn-cat')+'<div class="lab">Monthly limit</div><div class="amt" style="margin-top:0"><span>₹</span><input data-s="limit" id="s-amt" inputmode="decimal" placeholder="0" value="'+esc(d.limit)+'" aria-label="Monthly limit"></div>';
+  }else if(k==='topup'){
+    title='Add contribution / Update value';
+    var hOpts=S.assets.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.id?' selected':'')+'>'+esc(a.name)+' ('+esc(clsOf(a.cls).n)+')</option>'}).join('');
+    var tAccs='<option value="">Outside account / Already paid (keep balance unchanged)</option>'+S.accounts.filter(function(a){return a.type!=='card'}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.acc?' selected':'')+'>'+esc(accName(a))+' ('+fmtC(accBal(a))+')</option>'}).join('');
+    body=!S.assets.length?'<p class="muted">Add a holding first before logging contributions.</p>':
+      '<label>Holding<select class="in" data-s="id">'+hOpts+'</select></label>'+
+      '<div class="lab">Entry type</div><div class="seg seg3" role="group"><button type="button" data-sa="topup-kind" data-v="buy" aria-pressed="'+(d.kind==='buy')+'">Lumpsum / SIP</button><button type="button" data-sa="topup-kind" data-v="int" aria-pressed="'+(d.kind==='int')+'">Interest / Bonus</button><button type="button" data-sa="topup-kind" data-v="val" aria-pressed="'+(d.kind==='val')+'">Set new value</button></div>'+
+      '<div class="amt"><span>₹</span><input data-s="amt" id="s-amt" inputmode="decimal" placeholder="0" value="'+esc(d.amt)+'" aria-label="Amount"></div>'+
+      '<div class="lab">Date</div><div class="chips"><button type="button" class="chip" data-sa="txn-date" data-v="today" aria-pressed="'+(d.dateMode==='today')+'">Today</button><button type="button" class="chip" data-sa="txn-date" data-v="yest" aria-pressed="'+(d.dateMode==='yest')+'">Yesterday</button><button type="button" class="chip" data-sa="txn-date" data-v="pick" aria-pressed="'+(d.dateMode==='pick')+'">Pick date</button></div>'+
+      (d.dateMode==='pick'?'<div style="margin-top:8px"><input class="in" type="date" data-s="date" value="'+esc(d.date)+'" aria-label="Date"></div>':'')+
+      (d.kind==='buy'?'<label style="margin-top:12px">Deduct from account (optional)<select class="in" data-s="acc">'+tAccs+'</select><span class="muted sm">Selecting an account deducts from its balance and records an Investment entry in Cashflow.</span></label>':
+        '<p class="muted sm" style="margin-top:10px">'+(d.kind==='int'?'Adds interest/bonus growth to Current Value without changing invested principal or bank cash.':'Updates this holding’s Current Value checkpoint for 1M / 3M / 1Y growth tracking.')+'</p>')+
+      '<div style="margin-top:12px"><input class="in" data-s="note" placeholder="Note (e.g. Monthly SIP, Chit #6, FY interest)" value="'+esc(d.note)+'" aria-label="Note"></div>';
+  }else if(k==='epf'){
+    title='Import EPF passbook';
+    var eOpts='<option value="">Create new "EPF" holding (EPF / PPF / NPS)</option>'+S.assets.filter(function(a){return a.cls==='ret'}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.assetId?' selected':'')+'>Update: '+esc(a.name)+' ('+fmtC(a.val)+')</option>'}).join('');
+    var ep=d.parsed, epSum='', epFy='', epList='';
+    if(ep){
+      epSum='<div class="epf-sum"><div><span>Contributed</span><b>'+fmtINR(ep.contrib)+'</b></div><div><span>Interest earned</span><b class="good">+'+fmtINR(ep.interest)+'</b></div><div><span>Closing balance</span><b>'+fmtINR(ep.closing)+'</b></div><div><span>Overall rate</span><b class="good">'+(ep.xirr!=null?sp(ep.xirr)+'/yr':'–')+'</b></div></div>';
+      if(ep.yrs&&ep.yrs.length){
+        epFy='<div class="card" style="padding:12px;margin:8px 0"><h3 style="font-size:13px;margin-bottom:6px">Year-wise EPF growth</h3><div class="scroll"><table class="tbl" style="min-width:400px"><thead><tr><th>Year</th><th class="r">Contributed</th><th class="r">Interest</th><th class="r">Eff. %/yr</th><th class="r">Est. Balance</th></tr></thead><tbody>'+ep.yrs.map(function(y){return '<tr><td><b>'+esc(y.fy)+'</b></td><td class="r mono">'+fmtINR(y.contrib)+'</td><td class="r mono good">'+(y.interest>0?'+'+fmtINR(y.interest):'–')+'</td><td class="r mono">'+(y.ratePct!=null?pc(y.ratePct,2):'–')+'</td><td class="r mono">'+fmtINR(y.endBal)+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+      }
+      epList='<p class="muted sm" style="margin:6px 0">Monthly &amp; interest entries ('+(ep.lots.length+ep.intRows.length)+'):</p><div class="stmt-list" style="max-height:26vh">'+ep.lots.slice().reverse().slice(0,40).map(function(l){return '<div class="stmt-row" style="grid-template-columns:minmax(0,1fr) auto"><div><b>'+esc(l.note||'EPF Deposit')+'</b><span class="muted sm" style="display:block">'+esc(l.d)+'</span></div><div class="mono r">'+fmtINR(l.amt)+'</div></div>'}).join('')+'</div>';
+    }
+    body='<div class="seg" role="group"><button type="button" data-sa="epf-mode" data-v="file" aria-pressed="'+(d.mode!=='txt')+'">Upload PDF / CSV / XLSX</button><button type="button" data-sa="epf-mode" data-v="txt" aria-pressed="'+(d.mode==='txt')+'">Paste Passbook Text</button></div>'+
+      '<label style="margin-top:12px">Target holding<select class="in" data-s="assetId">'+eOpts+'</select></label>'+
+      (d.mode==='txt'?'<div style="margin-top:12px"><label>Paste EPFO passbook lines<textarea class="in" style="min-height:110px;font-size:12.5px" data-s="txt" placeholder="Apr-2025  15/05/2025  Cont. For Due-Month 04/2025  15000  15000  1800  550  1250&#10;31/03/2025  Int. Updated upto 31/03/2025  0  0  12450  4120  0">'+esc(d.txt||'')+'</textarea></label><div style="margin-top:8px"><button type="button" class="btn sm" data-sa="epf-parse-txt">Analyze EPF passbook</button></div></div>':
+      '<div class="stmt-drop" style="margin-top:12px"><span class="ico" style="color:var(--accent);background:var(--accent-soft);border-color:transparent">'+ic('lock')+'</span><b>'+(d.fname?esc(d.fname):'Choose your EPFO Member Passbook')+'</b><span class="muted sm">Reads monthly Employee + Employer contributions, annual interest credits, and closing balance.</span><button type="button" class="btn sm" data-sa="stmt-pick"'+(d.busy?' disabled':'')+'>'+(d.busy?'Reading EPF…':(d.fname?'Pick another file':'Choose file'))+'</button>'+
+      (d.needPw?'<div class="two" style="width:100%;margin-top:6px"><input class="in" type="password" data-s="pw" placeholder="PDF password" value="'+esc(d.pw||'')+'"><button type="button" class="btn sm" data-sa="stmt-unlock">Unlock PDF</button></div>':'')+'</div>')+
+      (d.info?'<p class="sm muted" style="margin-top:8px">'+esc(d.info)+'</p>':'')+epSum+epFy+epList;
   }else if(k==='goal'){
     title='Add goal';
     body='<div class="fields" style="margin-top:10px"><label>Goal<input class="in" data-s="name" id="s-name" value="'+esc(d.name)+'" placeholder="e.g. Retirement, child education"></label>'+
@@ -2599,8 +3084,8 @@ function sheetBody(){
     return {title:'Delete entry',html:'<p style="margin:10px 0 16px">Delete <b>'+esc(d.label)+'</b>? This cannot be undone.</p><div class="two"><button type="button" class="btn ghost big" data-sa="close">Cancel</button><button type="button" class="btn danger big" data-sa="save">Delete</button></div>'};
   }
   var pickedCnt=k==='stmt'?(d.rows||[]).filter(function(r){return r.ok}).length:0;
-  var needsSave=(['txn','goal','lent','pay','payemi','budget','recur','reconcile'].indexOf(k)>=0||s.step===2||(k==='stmt'&&(d.rows||[]).length>0));
-  var saveLbl=s.edit?'Save changes':k==='stmt'?('Import '+pickedCnt+' transaction'+(pickedCnt===1?'':'s')):k==='payemi'?'Confirm & Pay EMI':k==='reconcile'?'Save all updates':k==='recur'?'Save recurring rule':k==='txn'?(d.type==='inc'?'Save income':d.type==='trf'?'Save transfer':'Save expense'):'Save';
+  var needsSave=(['txn','goal','lent','pay','payemi','budget','recur','reconcile','topup'].indexOf(k)>=0||s.step===2||(k==='stmt'&&(d.rows||[]).length>0)||(k==='epf'&&!!d.parsed));
+  var saveLbl=s.edit?'Save changes':k==='epf'?'Import EPF to holding':k==='topup'?'Save entry':k==='stmt'?('Import '+pickedCnt+' transaction'+(pickedCnt===1?'':'s')):k==='payemi'?'Confirm & Pay EMI':k==='reconcile'?'Save all updates':k==='recur'?'Save recurring rule':k==='txn'?(d.type==='inc'?'Save income':d.type==='inv'?'Save investment':d.type==='trf'?'Save transfer':'Save expense'):'Save';
   var delBtn=s.edit?'<button type="button" class="iconbtn del" style="width:44px;height:44px;border-radius:12px;flex:none" data-sa="sheet-del" aria-label="Delete" title="Delete">'+ic('trash')+'</button>':'';
   return {title:title,html:body+(needsSave?'<div class="sfoot">'+(s.err?'<p class="err" role="alert">'+esc(s.err)+'</p>':'')+'<div class="sfoot-row">'+delBtn+'<button type="button" class="btn big" data-sa="save">'+saveLbl+'</button></div></div>':(s.err?'<p class="err" role="alert">'+esc(s.err)+'</p>':''))};
 }
@@ -2649,9 +3134,13 @@ function saveSheet0(){
     if(!ed&&d.recOn){
       var rd=Math.max(1,Math.min(28,Math.round(num(d.recDay)||1)));
       rId=uid();
-      S.recur.push({id:rId,type:d.type,cat:catV,note:String(d.note||'').trim(),amt:a,acc:d.acc||'',toAcc:d.type==='trf'?(d.toAcc||''):'',day:rd,lastRun:monthKey(dt),active:true});
+      S.recur.push({id:rId,type:d.type,cat:catV,note:String(d.note||'').trim(),amt:a,acc:d.acc||'',toAcc:d.type==='trf'?(d.toAcc||''):'',assetId:d.type==='inv'?(d.assetId||''):'',day:rd,lastRun:monthKey(dt),active:true});
     }
-    put('flows',{d:dt,type:d.type,cat:catV,note:String(d.note||'').trim(),amt:a,acc:d.acc||'',toAcc:d.type==='trf'?(d.toAcc||''):'',recId:d.recId||rId});
+    var isExcl=(d.type==='exp'||d.type==='inc')&&!!d.excl;
+    put('flows',{d:dt,type:d.type,cat:catV,note:String(d.note||'').trim(),amt:a,acc:d.acc||'',toAcc:d.type==='trf'?(d.toAcc||''):'',assetId:d.type==='inv'?(d.assetId||''):'',excl:isExcl,recId:d.recId||rId});
+    if(!ed&&d.type==='inv'&&d.assetId)creditAssetLot(d.assetId,a,dt,d.acc,String(d.note||catV).trim());
+    var feeN=!ed&&isExcl?Math.round(num(d.feeAmt)):0;
+    if(feeN>0)S.flows.push({id:uid(),d:dt,type:'inc',cat:'Business',note:(String(d.note||'').trim()?String(d.note).trim()+' · ':'')+'Net margin / fee',amt:feeN,acc:d.acc||'',toAcc:''});
     ui.month=monthKey(dt);
   }else if(k==='recur'){
     var ra=num(d.amt), rday=Math.max(1,Math.min(28,Math.round(num(d.day)||1)));
@@ -2662,20 +3151,84 @@ function saveSheet0(){
       if(!d.cat){s.err='Pick a category.';return renderSheet()}
       if(!d.acc){s.err='Select an account for this recurring rule.';return renderSheet()}
     }
-    var newRec={id:uid(),type:d.type,cat:d.type==='trf'?'Transfer':d.cat,note:String(d.note||'').trim(),amt:ra,acc:d.acc||'',toAcc:d.type==='trf'?(d.toAcc||''):'',day:rday,lastRun:shiftMonth(monthKey(today()),-1),active:true};
+    var newRec={id:uid(),type:d.type,cat:d.type==='trf'?'Transfer':d.cat,note:String(d.note||'').trim(),amt:ra,acc:d.acc||'',toAcc:d.type==='trf'?(d.toAcc||''):'',assetId:d.type==='inv'?(d.assetId||''):'',day:rday,lastRun:shiftMonth(monthKey(today()),-1),active:true};
     S.recur.push(newRec);
     processRecurring();
   }else if(k==='reconcile'){
-    if(d.a)S.assets.forEach(function(a){if(d.a[a.id]!=null)a.val=Math.max(0,num(d.a[a.id]))});
+    if(d.a)S.assets.forEach(function(a){
+      if(d.a[a.id]==null)return;
+      var nv=Math.max(0,num(d.a[a.id])), changed=Math.round(nv)!==Math.round(a.val||0);
+      a.val=nv;
+      if(changed||!a.hist){if(!Array.isArray(a.hist))a.hist=[];a.hist=a.hist.filter(function(h){return h.d!==today()});a.hist.push({d:today(),val:nv})}
+    });
     if(d.c)S.accounts.forEach(function(a){
       if(d.c[a.id]==null)return;
       var targetBal=num(d.c[a.id]), txnDelta=accBal(a)-(a.open||0);
       a.open=targetBal-txnDelta;
     });
+  }else if(k==='topup'){
+    var ta=S.assets.filter(function(x){return x.id===d.id})[0];
+    if(!ta){s.err='Pick a holding.';return renderSheet()}
+    var tAmt=num(d.amt), tDt=d.dateMode==='today'?today():d.dateMode==='yest'?yesterday():d.date;
+    if(!(tAmt>0)&&d.kind!=='val'){s.err='Enter an amount greater than zero.';return renderSheet()}
+    if(!tDt){s.err='Pick a date.';return renderSheet()}
+    if(!Array.isArray(ta.lots))ta.lots=[];
+    if(!Array.isArray(ta.hist))ta.hist=[];
+    var rateA=ta.cur==='INR'?1:(S.fx[ta.cur]||1), amtInr=Math.round(inr(tAmt,ta.cur));
+    if(d.kind==='buy'){
+      creditAssetLot(ta.id,amtInr,tDt,d.acc||'',String(d.note||'Contribution').trim());
+      if(!ta.bd||tDt<ta.bd)ta.bd=tDt;
+      if(d.acc)S.flows.push({id:uid(),d:tDt,type:'inv',cat:clsToInvCat(ta.cls),note:(String(d.note||'').trim()?String(d.note).trim()+' · ':'')+ta.name,amt:amtInr,acc:d.acc,toAcc:'',assetId:ta.id});
+    }else if(d.kind==='int'){
+      ta.val=Math.max(0,Math.round(((ta.val||0)+tAmt)*100)/100);
+      ta.lots.push({id:uid(),d:tDt,kind:'int',amt:amtInr,acc:'',note:String(d.note||'Interest / Bonus').trim()});
+      ta.hist.push({d:tDt,val:ta.val});
+    }else{
+      ta.val=Math.max(0,tAmt);
+      ta.lots.push({id:uid(),d:tDt,kind:'val',amt:amtInr,acc:'',note:String(d.note||'Value update').trim()});
+      ta.hist=ta.hist.filter(function(h){return h.d!==tDt});
+      ta.hist.push({d:tDt,val:ta.val});
+    }
+  }else if(k==='epf'){
+    var p=d.parsed;
+    if(!p){s.err='Upload or paste an EPF passbook first.';return renderSheet()}
+    var lotsOut=p.lots.map(function(l){return Object.assign({},l)});
+    var startDt=p.earliest||today();
+    if(p.openBal>0){startDt=addMonthsISO(startDt,-1);lotsOut.unshift({id:uid(),d:startDt,kind:'epf',amt:p.openBal,acc:'',note:'EPF Opening Balance'})}
+    p.intRows.forEach(function(ir){lotsOut.push({id:uid(),d:ir.d,kind:'int',amt:ir.amt,acc:'',note:'EPF Interest · '+ir.fy})});
+    var histOut=[];
+    if(p.yrs&&p.yrs.length){
+      if(p.openBal>0)histOut.push({d:startDt,val:p.openBal});
+      p.yrs.forEach(function(y){
+        var fyEnd=(y.fy.match(/\d{4}/)?(+y.fy.match(/\d{4}/)[0]+1):new Date().getFullYear())+'-03-31';
+        histOut.push({d:fyEnd<=today()?fyEnd:today(),val:y.endBal});
+      });
+    }
+    histOut.push({d:today(),val:p.closing});
+    var epfH=d.assetId?S.assets.filter(function(x){return x.id===d.assetId})[0]:null;
+    if(epfH){
+      epfH.inv=p.contrib; epfH.val=p.closing; epfH.bd=startDt; epfH.lots=lotsOut; epfH.hist=histOut;
+    }else{
+      S.assets.push({id:uid(),name:'EPF',cls:'ret',cur:'INR',val:p.closing,inv:p.contrib,bd:startDt,lots:lotsOut,hist:histOut});
+    }
+    ui.clsView='ret'; ui.view='assets'; location.hash='#assets/ret';
+    ui.note='Imported EPF passbook ('+p.lots.length+' contributions, '+fmtINR(p.closing)+' balance).';
   }else if(k==='asset'){
     var n=String(d.name||'').trim();
     if(!n){s.err='Give the holding a name, or tap a quick pick.';return renderSheet()}
-    put('assets',{name:n,cls:d.cls,cur:d.cur||'INR',val:Math.max(0,num(d.val)),inv:Math.max(0,num(d.inv)),bd:d.bd||''});
+    var av=Math.max(0,num(d.val)), ai=Math.max(0,num(d.inv)), acur=d.cur||'INR';
+    if(!ed){
+      var aid=uid(), aiInr=Math.round(inr(ai,acur));
+      S.assets.push({id:aid,name:n,cls:d.cls,cur:acur,val:av,inv:ai,bd:d.bd||'',lots:ai>0?[{id:uid(),d:d.bd||today(),kind:'buy',amt:aiInr,acc:d.acc||'',note:'Initial investment'}]:[],hist:av>0?[{d:d.bd||today(),val:av}]:[]});
+      if(d.acc&&aiInr>0)S.flows.push({id:uid(),d:d.bd||today(),type:'inv',cat:clsToInvCat(d.cls),note:'Invested · '+n,amt:aiInr,acc:d.acc,toAcc:'',assetId:aid});
+    }else{
+      var exA=S.assets.filter(function(x){return x.id===ed})[0];
+      if(exA){
+        var prevAv=Math.round(exA.val||0);
+        Object.assign(exA,{name:n,cls:d.cls,cur:acur,val:av,inv:ai,bd:d.bd||''});
+        if(Math.round(av)!==prevAv||!exA.hist){if(!Array.isArray(exA.hist))exA.hist=[];exA.hist.push({d:today(),val:av})}
+      }
+    }
   }else if(k==='liab'){
     var n2=String(d.name||'').trim();
     if(!n2){s.err='Give the liability a name.';return renderSheet()}
@@ -2705,7 +3258,9 @@ function saveSheet0(){
     if(!d.acc){s.err=S.accounts.length?'Select the account or card for this statement.':'Add an account first before importing transactions.';return renderSheet()}
     var impAcc=accOf(d.acc), prevBal=impAcc?accBal(impAcc):0, maxD='';
     chosen.forEach(function(r){
-      S.flows.push({id:uid(),d:r.d,type:r.type==='inc'?'inc':r.type==='trf'?'trf':'exp',cat:r.type==='trf'?'Transfer':r.cat,note:r.note||r.cat,amt:Math.round(r.amt),acc:d.acc,toAcc:''});
+      var fTp=r.type==='excl'?(r.dir==='inc'?'inc':'exp'):(r.type==='inc'?'inc':r.type==='inv'?'inv':r.type==='trf'?'trf':'exp');
+      var fCat=r.type==='trf'?'Transfer':r.type==='excl'?'Pass-through':r.cat;
+      S.flows.push({id:uid(),d:r.d,type:fTp,cat:fCat,note:r.note||fCat,amt:Math.round(r.amt),acc:d.acc,toAcc:'',excl:r.type==='excl'});
       if(r.d>maxD)maxD=r.d;
     });
     if(impAcc&&d.keepBal){var newDelta=accBal(impAcc)-prevBal;impAcc.open=(impAcc.open||0)-newDelta}
@@ -2729,6 +3284,36 @@ function saveSheet0(){
     if(!(pa>0)){s.err='Enter the amount you received.';return renderSheet()}
     ln2.recv=(ln2.recv||0)+pa;
     if(d.acc)S.flows.push({id:uid(),d:today(),type:'trf',cat:'Loan repaid',note:'Repaid by '+ln2.name,amt:Math.round(pa),acc:'',toAcc:d.acc});
+  }else if(k==='topup'){
+    title='Add contribution / Update value';
+    var hOpts=S.assets.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.id?' selected':'')+'>'+esc(a.name)+' ('+esc(clsOf(a.cls).n)+')</option>'}).join('');
+    var tAccs='<option value="">Outside account / Already paid (keep balance unchanged)</option>'+S.accounts.filter(function(a){return a.type!=='card'}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.acc?' selected':'')+'>'+esc(accName(a))+' ('+fmtC(accBal(a))+')</option>'}).join('');
+    body=!S.assets.length?'<p class="muted">Add a holding first before logging contributions.</p>':
+      '<label>Holding<select class="in" data-s="id">'+hOpts+'</select></label>'+
+      '<div class="lab">Entry type</div><div class="seg seg3" role="group"><button type="button" data-sa="topup-kind" data-v="buy" aria-pressed="'+(d.kind==='buy')+'">Lumpsum / SIP</button><button type="button" data-sa="topup-kind" data-v="int" aria-pressed="'+(d.kind==='int')+'">Interest / Bonus</button><button type="button" data-sa="topup-kind" data-v="val" aria-pressed="'+(d.kind==='val')+'">Set new value</button></div>'+
+      '<div class="amt"><span>₹</span><input data-s="amt" id="s-amt" inputmode="decimal" placeholder="0" value="'+esc(d.amt)+'" aria-label="Amount"></div>'+
+      '<div class="lab">Date</div><div class="chips"><button type="button" class="chip" data-sa="txn-date" data-v="today" aria-pressed="'+(d.dateMode==='today')+'">Today</button><button type="button" class="chip" data-sa="txn-date" data-v="yest" aria-pressed="'+(d.dateMode==='yest')+'">Yesterday</button><button type="button" class="chip" data-sa="txn-date" data-v="pick" aria-pressed="'+(d.dateMode==='pick')+'">Pick date</button></div>'+
+      (d.dateMode==='pick'?'<div style="margin-top:8px"><input class="in" type="date" data-s="date" value="'+esc(d.date)+'" aria-label="Date"></div>':'')+
+      (d.kind==='buy'?'<label style="margin-top:12px">Deduct from account (optional)<select class="in" data-s="acc">'+tAccs+'</select><span class="muted sm">Selecting an account deducts from its balance and records an Investment entry in Cashflow.</span></label>':
+        '<p class="muted sm" style="margin-top:10px">'+(d.kind==='int'?'Adds interest/bonus growth to Current Value without changing invested principal or bank cash.':'Updates this holding’s Current Value checkpoint for 1M / 3M / 1Y growth tracking.')+'</p>')+
+      '<div style="margin-top:12px"><input class="in" data-s="note" placeholder="Note (e.g. Monthly SIP, Chit #6, FY interest)" value="'+esc(d.note)+'" aria-label="Note"></div>';
+  }else if(k==='epf'){
+    title='Import EPF passbook';
+    var eOpts='<option value="">Create new "EPF" holding (EPF / PPF / NPS)</option>'+S.assets.filter(function(a){return a.cls==='ret'}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.assetId?' selected':'')+'>Update: '+esc(a.name)+' ('+fmtC(a.val)+')</option>'}).join('');
+    var ep=d.parsed, epSum='', epFy='', epList='';
+    if(ep){
+      epSum='<div class="epf-sum"><div><span>Contributed</span><b>'+fmtINR(ep.contrib)+'</b></div><div><span>Interest earned</span><b class="good">+'+fmtINR(ep.interest)+'</b></div><div><span>Closing balance</span><b>'+fmtINR(ep.closing)+'</b></div><div><span>Overall rate</span><b class="good">'+(ep.xirr!=null?sp(ep.xirr)+'/yr':'–')+'</b></div></div>';
+      if(ep.yrs&&ep.yrs.length){
+        epFy='<div class="card" style="padding:12px;margin:8px 0"><h3 style="font-size:13px;margin-bottom:6px">Year-wise EPF growth</h3><div class="scroll"><table class="tbl" style="min-width:400px"><thead><tr><th>Year</th><th class="r">Contributed</th><th class="r">Interest</th><th class="r">Eff. %/yr</th><th class="r">Est. Balance</th></tr></thead><tbody>'+ep.yrs.map(function(y){return '<tr><td><b>'+esc(y.fy)+'</b></td><td class="r mono">'+fmtINR(y.contrib)+'</td><td class="r mono good">'+(y.interest>0?'+'+fmtINR(y.interest):'–')+'</td><td class="r mono">'+(y.ratePct!=null?pc(y.ratePct,2):'–')+'</td><td class="r mono">'+fmtINR(y.endBal)+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+      }
+      epList='<p class="muted sm" style="margin:6px 0">Monthly &amp; interest entries ('+(ep.lots.length+ep.intRows.length)+'):</p><div class="stmt-list" style="max-height:26vh">'+ep.lots.slice().reverse().slice(0,40).map(function(l){return '<div class="stmt-row" style="grid-template-columns:minmax(0,1fr) auto"><div><b>'+esc(l.note||'EPF Deposit')+'</b><span class="muted sm" style="display:block">'+esc(l.d)+'</span></div><div class="mono r">'+fmtINR(l.amt)+'</div></div>'}).join('')+'</div>';
+    }
+    body='<div class="seg" role="group"><button type="button" data-sa="epf-mode" data-v="file" aria-pressed="'+(d.mode!=='txt')+'">Upload PDF / CSV / XLSX</button><button type="button" data-sa="epf-mode" data-v="txt" aria-pressed="'+(d.mode==='txt')+'">Paste Passbook Text</button></div>'+
+      '<label style="margin-top:12px">Target holding<select class="in" data-s="assetId">'+eOpts+'</select></label>'+
+      (d.mode==='txt'?'<div style="margin-top:12px"><label>Paste EPFO passbook lines<textarea class="in" style="min-height:110px;font-size:12.5px" data-s="txt" placeholder="Apr-2025  15/05/2025  Cont. For Due-Month 04/2025  15000  15000  1800  550  1250&#10;31/03/2025  Int. Updated upto 31/03/2025  0  0  12450  4120  0">'+esc(d.txt||'')+'</textarea></label><div style="margin-top:8px"><button type="button" class="btn sm" data-sa="epf-parse-txt">Analyze EPF passbook</button></div></div>':
+      '<div class="stmt-drop" style="margin-top:12px"><span class="ico" style="color:var(--accent);background:var(--accent-soft);border-color:transparent">'+ic('lock')+'</span><b>'+(d.fname?esc(d.fname):'Choose your EPFO Member Passbook')+'</b><span class="muted sm">Reads monthly Employee + Employer contributions, annual interest credits, and closing balance.</span><button type="button" class="btn sm" data-sa="stmt-pick"'+(d.busy?' disabled':'')+'>'+(d.busy?'Reading EPF…':(d.fname?'Pick another file':'Choose file'))+'</button>'+
+      (d.needPw?'<div class="two" style="width:100%;margin-top:6px"><input class="in" type="password" data-s="pw" placeholder="PDF password" value="'+esc(d.pw||'')+'"><button type="button" class="btn sm" data-sa="stmt-unlock">Unlock PDF</button></div>':'')+'</div>')+
+      (d.info?'<p class="sm muted" style="margin-top:8px">'+esc(d.info)+'</p>':'')+epSum+epFy+epList;
   }else if(k==='goal'){
     var n3=String(d.name||'').trim();
     if(!n3){s.err='Give the goal a name.';return renderSheet()}
@@ -2775,8 +3360,17 @@ host.addEventListener('click',function(e){
     if(!(pv>0&&tv>pdv)){s.err='Enter Remaining principal and Total tenure > EMIs paid to calculate EMI.';return renderSheet()}
     d.emi=String(calcEMI(pv,rv,tv-pdv));
   }
-  else if(a==='txn-type'){if(d.type!==v){d.type=v;d.cat=v==='trf'?'Transfer':''}}
+  else if(a==='txn-type'){if(d.type!==v){d.type=v;d.cat=v==='trf'?'Transfer':'';if(v==='trf'||v==='inv')d.excl=false}}
+  else if(a==='txn-excl'){d.excl=!d.excl}
   else if(a==='txn-rec'){d.recOn=!d.recOn}
+  else if(a==='topup-kind'){d.kind=v}
+  else if(a==='epf-mode'){d.mode=v;renderSheet();return}
+  else if(a==='epf-parse-txt'){
+    var epR=parseEPFPassbook(String(d.txt||'').split(/\r?\n/));
+    d.parsed=(epR.lots.length||epR.intRows.length)?epR:null;
+    d.info=d.parsed?('Detected '+epR.lots.length+' EPF contribution(s)'+(epR.intRows.length?' and '+epR.intRows.length+' interest entry(ies)':'')+'. Review and click Import EPF.'):'Could not detect EPF contribution lines. Ensure Wage Month/Date and Employee/Employer amounts appear.';
+    renderSheet();return;
+  }
   else if(a==='lk-toggle'){d.links=d.links||{};if(d.links[v]!=null)delete d.links[v];else{var av=100-allocElsewhere(v,s.edit);if(av>0)d.links[v]=av}}
   else if(a==='lk-pct'){d.links=d.links||{};var ix=v.lastIndexOf('|'), kk=v.slice(0,ix), pp=+v.slice(ix+1);d.links[kk]=Math.min(pp,100-allocElsewhere(kk,s.edit))}
   else if(a==='txn-cat'){d.cat=v}
@@ -2785,6 +3379,7 @@ host.addEventListener('click',function(e){
   else if(a==='stmt-pick'){var sfEl=document.getElementById('stmt-file');if(sfEl)sfEl.click();return}
   else if(a==='stmt-parse-sms'){d.rows=parseSMSText(d.sms||'');d.info=d.rows.length?('Detected '+d.rows.length+' transaction(s) from text.'):'Could not spot transactions with ₹ / Rs / INR amounts.';renderSheet();return}
   else if(a==='stmt-sel'){if(d.rows)d.rows.forEach(function(r){r.ok=(v==='all')?true:(v==='none'?false:!r.dup)});renderSheet();return}
+  else if(a==='stmt-batch'){if(d.rows)d.rows.forEach(function(r){if(!r.ok)return;if(v==='excl'){r.type='excl'}else if(v==='inv'){r.type='inv';r.cat=guessCat(r.note||'','inv')}else if(v==='restore'){r.type=r.dir==='inc'?'inc':'exp';r.cat=guessCat(r.note||'',r.type)}});renderSheet();return}
   else if(a==='stmt-unlock'){if(d.rawBuf)handleStmtBuffer(d.fname||'statement.pdf',d.rawBuf,d.pw||'');return}
   else if(a==='stmt-keepbal'){d.keepBal=!d.keepBal;renderSheet();return}
   renderSheet(a==='pick-cls'||a==='pick-ltype'||a==='pick-atype');
@@ -2794,7 +3389,7 @@ host.addEventListener('change',function(e){
   var r=ui.sheet.d.rows[+e.target.dataset.si], f=e.target.dataset.sf;
   if(!r||!f)return;
   if(f==='ok')r.ok=!!e.target.checked;
-  else if(f==='type'){r.type=e.target.value;r.cat=guessCat(r.note||'',r.type)}
+  else if(f==='type'){r.type=e.target.value;if(r.type!=='excl')r.cat=r.type==='trf'?'Transfer':guessCat(r.note||'',r.type)}
   else if(f==='cat')r.cat=e.target.value;
   renderSheet();
 });
@@ -2952,7 +3547,7 @@ function chartPointer(e){
 app.addEventListener('pointermove',chartPointer);
 app.addEventListener('pointerdown',chartPointer);
 app.addEventListener('keydown',function(e){
-  if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('cat-link')){e.preventDefault();e.target.click()}
+  if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&(e.target.classList.contains('cat-link')||e.target.classList.contains('tile-link'))){e.preventDefault();e.target.click()}
 });
 app.addEventListener('mouseleave',function(){
   hideCtip();
@@ -2961,7 +3556,11 @@ app.addEventListener('mouseleave',function(){
 window.addEventListener('scroll',hideCtip,{passive:true});
 app.addEventListener('change',function(e){
   var t=e.target, f=t.dataset&&t.dataset.f;
-  if(!f)return;
+  if(!f){
+    if(t.dataset&&t.dataset.act==='an-acc'){ui.anAcc=t.value||'';render()}
+    else if(t.dataset&&t.dataset.act==='an-cat'){ui.anCat=t.value||'';render()}
+    return;
+  }
   var p=f.split('|'), k=p[0], id=p[1], fld=p[2], v=t.value;
   var isNum=(k==='fx'||k==='tg'||k==='sf'||['val','emi','today','years','infl','ret','saved','open','inv','princ','rate','recv'].indexOf(fld)>=0);
   if(isNum)v=num(v);else if(fld==='name'||fld==='nick')v=String(v).trim();
@@ -3003,14 +3602,34 @@ app.addEventListener('click',function(e){
   if(act==='txn-more'){var mv=b.dataset.v;ui.txnLim=mv==='all'?1e6:mv==='less'?10:(ui.txnLim||10)+(+mv||20);renderTxns();return}
   if(act==='txn-clr'){ui.txnQ='';ui.txnLim=10;var qi=document.getElementById('mob-txn-q')||document.getElementById('desk-txn-q');if(qi){qi.value='';qi.focus()}renderTxns();return}
   if(act==='asset-cls'){ui.assetCls=b.dataset.v||'all';render();return}
+  if(act==='cls-range'){ui.clsRange=b.dataset.v||'1y';render();return}
+  if(act==='del-lot'&&id){
+    var ps=id.split('|'), asD=S.assets.filter(function(x){return x.id===ps[0]})[0];
+    if(asD&&Array.isArray(asD.lots)){
+      var li=asD.lots.findIndex(function(l){return l.id===ps[1]});
+      if(li>=0){
+        var rmL=asD.lots[li], rt=asD.cur==='INR'?1:(S.fx[asD.cur]||1), dl=rmL.amt/rt;
+        asD.lots.splice(li,1);
+        if(rmL.kind==='buy'||rmL.kind==='epf'){asD.inv=Math.max(0,Math.round(((asD.inv||0)-dl)*100)/100);asD.val=Math.max(0,Math.round(((asD.val||0)-dl)*100)/100)}
+        else if(rmL.kind==='int'||rmL.kind==='div'){asD.val=Math.max(0,Math.round(((asD.val||0)-dl)*100)/100)}
+      }
+    }
+    update();return;
+  }
   if(act==='liab-f'){ui.liabF=b.dataset.v||'active';render();return}
   if(act==='liab-schall'){ui.schAll=ui.schAll||{};ui.schAll[id]=!ui.schAll[id];render();return}
   if(act==='lent-f'){ui.lentF=b.dataset.v||'open';render();return}
   if(act==='nw-mode'){ui.nwMode=b.dataset.v||'nw';render();return}
   if(act==='nw-range'){ui.nwRange=b.dataset.v||'all';render();return}
   if(act==='an-range'){ui.anRange=b.dataset.v||'6m';render();return}
+  if(act==='an-tab'){ui.anTab=b.dataset.v||'spending';render();return}
+  if(act==='an-clr'){ui.anAcc='';ui.anCat='';render();return}
+  function goCashflow(tp,cat,q){ui.txnF=tp||'all';ui.txnCat=cat||'';ui.txnQ=q||'';ui.txnLim=10;if(ui.view!=='cashflow')location.hash='#cashflow';else render()}
   if(act==='pick-month'){ui.month=b.dataset.v;ui.txnLim=10;if(ui.view==='analytics')location.hash='#cashflow';else render();return}
-  if(act==='go-cat'){ui.txnF='exp';ui.txnCat=b.dataset.v||'';ui.txnLim=10;if(ui.view!=='cashflow')location.hash='#cashflow';else render();return}
+  if(act==='go-cat'){goCashflow('exp',b.dataset.v,'');return}
+  if(act==='go-inv-cat'){goCashflow('inv',b.dataset.v,'');return}
+  if(act==='go-rail'){goCashflow(b.dataset.tp||'all','',b.dataset.v||'');return}
+  if(act==='go-type'){goCashflow(b.dataset.v||'all','','');return}
   if(act==='priv-toggle'){togglePriv();return}
   if(act==='pref-autosnap'){S.prefs.autoSnap=b.dataset.v==='1';update();return}
   if(act==='exp-csv-flows'){exportFlowsCSV();return}
@@ -3029,6 +3648,9 @@ app.addEventListener('click',function(e){
   if(act==='open-reconcile'){openSheet('reconcile');return}
   if(act==='open-recur'){openSheet('recur');return}
   if(act==='open-asset'){openSheet('asset');return}
+  if(act==='open-asset-cls'){openSheet('asset',b.dataset.v||'');return}
+  if(act==='open-topup'){openSheet('topup',id||'');return}
+  if(act==='open-epf'){openSheet('epf',id||'');return}
   if(act==='open-liab'){openSheet('liab');return}
   if(act==='open-stmt'){openSheet('stmt');return}
   if(act==='open-payemi'){openSheet('payemi',id);return}
@@ -3113,6 +3735,16 @@ function parseFlexDate(raw){
 }
 function guessCat(desc,type){
   var s=String(desc||'').toLowerCase();
+  if(type==='inv'){
+    if(/zerodha|kite|upstox|angel\s*one|icicidirect|hdfc\s*sec|stocks?|equity|nse|bse/.test(s))return 'Stocks / Equity';
+    if(/groww|kuvera|coin|sbi\s*mf|nippon|parag\s*parikh|quant\s*mf|axis\s*mf|mutual\s*fund|\bsip\b|amc|mf\b/.test(s))return 'Mutual funds';
+    if(/\bepf\b|\bppf\b|\bnps\b|provident|pension/.test(s))return 'EPF / PPF / NPS';
+    if(/sovereign\s*gold|digital\s*gold|gold\s*etf|\bsgb\b|gold|silver/.test(s))return 'Gold / Silver';
+    if(/\bfd\b|\brd\b|fixed\s*deposit|recurring\s*deposit/.test(s))return 'FD / RD';
+    if(/chit/.test(s))return 'Chit fund';
+    if(/vested|indmoney|us\s*stock|nasdaq/.test(s))return 'International';
+    return 'Other asset';
+  }
   if(type==='inc'){
     if(/\bsalary\b|\bpayroll\b|\bsal\s*cr\b/.test(s))return 'Salary';
     if(/\binterest\b|\bint\.?\s*pd\b|\bsb\s*int\b/.test(s))return 'Interest';
@@ -3137,8 +3769,11 @@ function guessCat(desc,type){
 }
 function mkStmtRow(d,type,note,amt){
   var roundA=Math.round(Math.abs(amt)), cleanNote=String(note||'').replace(/\s+/g,' ').trim().slice(0,80);
+  var dir=(type==='inc'?'inc':'exp');
+  var finalT=type;
+  if(finalT==='exp'&&/zerodha|groww|kuvera|coin|upstox|angel\s*one|icicidirect|hdfc\s*sec|sbi\s*mf|nippon|parag\s*parikh|quant\s*mf|axis\s*mf|mutual\s*fund|\bsip\b|\bnps\b|\bppf\b|chit\s*fund|sovereign\s*gold|indian\s*clearing|iccl/i.test(cleanNote))finalT='inv';
   var dup=S.flows.some(function(f){return f.d===d&&Math.round(f.amt)===roundA});
-  return {id:uid(),ok:!dup,dup:dup,d:d,type:type,cat:type==='trf'?'Transfer':guessCat(cleanNote,type),note:cleanNote,amt:roundA};
+  return {id:uid(),ok:!dup,dup:dup,d:d,type:finalT,dir:dir,cat:finalT==='trf'?'Transfer':guessCat(cleanNote,finalT),note:cleanNote,amt:roundA};
 }
 function parseStmtNum(s){
   if(typeof s==='number')return {v:isFinite(s)?s:0,cr:false,dr:false};
@@ -3258,7 +3893,7 @@ function extractTableTxns(rows){
   }
   return out;
 }
-function parseCSVText(txt){
+function parseCSVRows(txt){
   var clean=String(txt||'').replace(/^\uFEFF/,'').trim();
   if(!clean)return [];
   if(/<table[\s>]/i.test(clean)){
@@ -3268,7 +3903,7 @@ function parseCSVText(txt){
       for(var ci=0;ci<cs.length;ci++)arr.push(cs[ci].textContent.trim());
       if(arr.length)trows.push(arr);
     }
-    return extractTableTxns(trows);
+    return trows;
   }
   var lines=clean.split(/\r?\n|\r/), sep=',';
   var sample=lines.slice(0,12).join('\n');
@@ -3286,8 +3921,9 @@ function parseCSVText(txt){
     row.push(cur.trim());
     rows.push(row);
   }
-  return extractTableTxns(rows);
+  return rows;
 }
+function parseCSVText(txt){return extractTableTxns(parseCSVRows(txt))}
 function parseSMSText(txt){
   var chunks=String(txt||'').split(/\r?\n/), out=[];
   for(var i=0;i<chunks.length;i++){
@@ -3304,7 +3940,7 @@ function parseSMSText(txt){
   }
   return out;
 }
-function parseXLSXBuffer(buf){
+function parseXLSXRows(buf){
   var dv=new DataView(buf), u8=new Uint8Array(buf), dec=new TextDecoder('utf-8');
   function r32(o){return dv.getUint32(o,true)}
   function r16(o){return dv.getUint16(o,true)}
@@ -3356,9 +3992,10 @@ function parseXLSXBuffer(buf){
       }
       if(arr.length)table.push(arr);
     }
-    return extractTableTxns(table);
+    return table;
   });
 }
+function parseXLSXBuffer(buf){return parseXLSXRows(buf).then(extractTableTxns)}
 function loadPdfJs(){
   if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return Promise.resolve(window.pdfjsLib)}
   return new Promise(function(res,rej){
@@ -3445,7 +4082,7 @@ function extractPDFTxns(lines){
   });
   return out;
 }
-function parsePDFBuffer(buf,pw){
+function readPDFTextLines(buf,pw){
   return loadPdfJs().then(function(lib){
     return lib.getDocument({
       data:new Uint8Array(buf.slice(0)),
@@ -3491,21 +4128,145 @@ function parsePDFBuffer(buf,pw){
           if(ln)lines.push(ln);
         });
       });
-      var res=extractPDFTxns(lines);
-      res._pdfLines=lines.length;
-      if(lines.length&&!res.length)res._sample=lines.slice(0,3).join(' | ').slice(0,120);
-      return res;
+      return lines;
     });
   });
 }
+function parsePDFBuffer(buf,pw){
+  return readPDFTextLines(buf,pw).then(function(lines){
+    var res=extractPDFTxns(lines);
+    res._pdfLines=lines.length;
+    if(lines.length&&!res.length)res._sample=lines.slice(0,3).join(' | ').slice(0,120);
+    return res;
+  });
+}
+function parseEPFPassbook(lines){
+  function fyOf(iso){
+    var p=iso.split('-').map(Number), y=p[0], m=p[1];
+    var sy=m>=4?y:y-1;
+    return 'FY '+sy+'-'+pad((sy+1)%100);
+  }
+  function epfDate(ln){
+    var dm=ln.match(PDF_DATE_RE);
+    if(dm&&parseFlexDate(dm[1]))return {d:parseFlexDate(dm[1]),str:dm[0]};
+    var mm=ln.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*[-\/\s,]+('?(?:19|20)?\d{2})\b/i);
+    if(mm){
+      var mo=MMM[mm[1].toLowerCase()], y=+mm[2].replace("'",'');
+      if(y<100)y+=2000;
+      if(mo&&y>=1990&&y<=2099)return {d:y+'-'+pad(mo)+'-15',str:mm[0]};
+    }
+    var nm=ln.match(/\b(0?[1-9]|1[0-2])[-\/]((?:19|20)\d{2})\b/);
+    if(nm)return {d:nm[2]+'-'+pad(+nm[1])+'-15',str:nm[0]};
+    return null;
+  }
+  function rowNums(ln,skipStr){
+    var s=String(ln||'');
+    if(skipStr)s=s.replace(skipStr,' ');
+    s=s.replace(PDF_DATE_RE,' ').replace(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*[-\/\s,]+'?\d{2,4}\b/gi,' ').replace(/\b\d{4}-\d{2,4}\b/g,' ');
+    var m=s.match(/(?:₹|Rs\.?|INR)?\s*[\d,]+(?:\.\d{1,2})?/gi)||[];
+    return m.map(function(x){return Math.round(Math.abs(parseStmtNum(x).v))}).filter(function(v){return v>=0&&v<1e9});
+  }
+  var lots=[], intRows=[], fyMap={}, openBal=0, closingBal=0, epfLines=lines.length;
+  lines.forEach(function(raw){
+    var ln=String(raw||'').replace(/\s+/g,' ').trim();
+    if(!ln||/^(?:wage\s+month|particulars|epfo|member\s+(?:id|name|passbook)|establishment|uan\b|page\s+\d|sr\.?\s*no)/i.test(ln))return;
+    var ed=epfDate(ln);
+    if(/\b(?:closing\s+balance|total\s+(?:epf\s+)?balance|net\s+balance)\b/i.test(ln)){
+      var cn=rowNums(ln,ed&&ed.str).filter(function(v){return v>0});
+      if(cn.length===1)closingBal=Math.max(closingBal,cn[0]);
+      else if(cn.length>=2){
+        var cSum=(cn.length>=3&&Math.abs(cn[0]-(cn[1]+cn[2]))<=Math.max(20,cn[0]*0.05))?(cn[0]+cn[1]):(cn[0]+cn[1]);
+        closingBal=Math.max(closingBal,cSum);
+      }
+      return;
+    }
+    if(/\b(?:opening\s+balance|ob\s+as\s+on|brought\s+forward)\b/i.test(ln)){
+      var on=rowNums(ln,ed&&ed.str).filter(function(v){return v>0});
+      if(on.length===1)openBal+=on[0];
+      else if(on.length>=2)openBal+=(on[0]+on[1]);
+      return;
+    }
+    if(/\binterest\b|\bint\.?\s*(?:updated|credited|up\s*to|earned|amt|for\b)/i.test(ln)){
+      var dtI=ed?ed.d:'';
+      if(!dtI){
+        var fym=ln.match(/\b(20\d{2})\s*[-–]\s*(\d{2,4})\b/);
+        if(fym){var ey=+fym[2]<100?(2000+ +fym[2]):+fym[2];dtI=ey+'-03-31'}
+      }
+      if(!dtI)dtI=today();
+      var inNums=rowNums(ln,ed&&ed.str).filter(function(v){return v>0});
+      if(!inNums.length)return;
+      var iAmt=inNums.length>=2?(inNums[0]+inNums[1]):inNums[0];
+      if(iAmt>0){
+        var fyI=fyOf(dtI);
+        intRows.push({d:dtI,fy:fyI,amt:iAmt,note:ln.slice(0,60)});
+        if(!fyMap[fyI])fyMap[fyI]={fy:fyI,contrib:0,interest:0};
+        fyMap[fyI].interest+=iAmt;
+      }
+      return;
+    }
+    if(!ed)return;
+    var nums=rowNums(ln,ed.str), pos=nums.filter(function(v){return v>0});
+    if(!pos.length)return;
+    var cAmt=0;
+    if(nums.length>=3){
+      var a=nums[nums.length-3], b=nums[nums.length-2], c=nums[nums.length-1];
+      if(a>0&&Math.abs(a-(b+c))<=Math.max(10,a*0.04))cAmt=a+b;
+      else if(nums.length>=5)cAmt=nums[nums.length-3]+nums[nums.length-2];
+      else cAmt=pos.length>=2?(pos[pos.length-2]+pos[pos.length-1]):pos[0];
+    }else if(pos.length===2){
+      cAmt=(pos[0]>=12000&&pos[1]<pos[0]*0.3)?pos[1]:(pos[0]+pos[1]);
+    }else{cAmt=pos[0]}
+    if(cAmt>=1){
+      var fyC=fyOf(ed.d);
+      lots.push({id:uid(),d:ed.d,kind:'epf',amt:Math.round(cAmt),acc:'',note:'EPF · '+fyC});
+      if(!fyMap[fyC])fyMap[fyC]={fy:fyC,contrib:0,interest:0};
+      fyMap[fyC].contrib+=Math.round(cAmt);
+    }
+  });
+  lots.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0});
+  var contrib=lots.reduce(function(s,l){return s+l.amt},0)+openBal;
+  var interestSum=intRows.reduce(function(s,x){return s+x.amt},0);
+  var closing=closingBal>0?closingBal:(contrib+interestSum);
+  var interest=closing>contrib?Math.max(interestSum,closing-contrib):interestSum;
+  var yrs=Object.keys(fyMap).sort().map(function(fk){return fyMap[fk]});
+  var runB=openBal;
+  yrs.forEach(function(y){
+    var avgCap=runB+y.contrib*0.5;
+    y.ratePct=(y.interest>0&&avgCap>0)?(y.interest/avgCap):null;
+    runB+=y.contrib+y.interest;
+    y.endBal=runB;
+  });
+  var xf=lots.map(function(l){return {d:l.d,v:-l.amt}});
+  if(openBal>0&&lots.length)xf.unshift({d:addMonthsISO(lots[0].d,-1),v:-openBal});
+  if(closing>0)xf.push({d:today(),v:closing});
+  var xirr=calcXIRR(xf);
+  var res={lots:lots,intRows:intRows,yrs:yrs,openBal:openBal,contrib:contrib,interest:interest,closing:closing,xirr:xirr,earliest:lots.length?lots[0].d:'',_pdfLines:epfLines};
+  if(lines.length&&!lots.length&&!intRows.length)res._sample=lines.slice(0,3).join(' | ').slice(0,120);
+  return res;
+}
 function handleStmtBuffer(name,buf,pw){
-  if(!ui.sheet||ui.sheet.kind!=='stmt')return;
-  var d=ui.sheet.d, ext=String(name||'').split('.').pop().toLowerCase();
+  if(!ui.sheet||(ui.sheet.kind!=='stmt'&&ui.sheet.kind!=='epf'))return;
+  var kind=ui.sheet.kind, d=ui.sheet.d, ext=String(name||'').split('.').pop().toLowerCase();
   d.fname=name; d.rawBuf=buf; d.busy=true; d.needPw=false; d.info='Reading '+name+'…'; renderSheet();
-  var finish=function(rows,errMsg){
-    if(!ui.sheet||ui.sheet.kind!=='stmt')return;
+  var finish=function(res,errMsg){
+    if(!ui.sheet||ui.sheet.kind!==kind)return;
     ui.sheet.d.busy=false;
     if(errMsg){ui.sheet.d.info=errMsg;renderSheet();return}
+    if(kind==='epf'){
+      ui.sheet.d.parsed=res&&((res.lots&&res.lots.length)||(res.intRows&&res.intRows.length))?res:null;
+      if(ui.sheet.d.parsed){
+        ui.sheet.d.info='Detected '+res.lots.length+' EPF contribution(s)'+(res.intRows.length?' and '+res.intRows.length+' interest entry(ies)':'')+' from '+name+'. Review and click Import EPF.';
+      }else if(ext==='pdf'&&res&&res._pdfLines===0){
+        ui.sheet.d.info='No readable text found in '+name+' (scanned/image-only PDF). Export CSV / XLSX from EPFO or paste passbook lines.';
+      }else if(ext==='pdf'&&res&&res._sample){
+        ui.sheet.d.info='Could not detect EPF rows in '+name+'. PDF sample: "'+res._sample+'".';
+      }else{
+        ui.sheet.d.info='No EPF contribution rows detected in '+name+'.';
+      }
+      renderSheet();
+      return;
+    }
+    var rows=res;
     ui.sheet.d.rows=rows||[];
     if(rows&&rows.length){
       ui.sheet.d.info='Parsed '+rows.length+' transaction(s) from '+name+'. Review and click Import.';
@@ -3518,21 +4279,24 @@ function handleStmtBuffer(name,buf,pw){
     }
     renderSheet();
   };
+  var onErr=function(err){
+    if(!ui.sheet||ui.sheet.kind!==kind)return;
+    if(ext==='pdf'&&err&&(err.name==='PasswordException'||String(err.message||'').toLowerCase().indexOf('password')>=0)){
+      ui.sheet.d.needPw=true;
+      finish(null,err.code===2?'Incorrect PDF password. Try again.':'This PDF is password-protected. Enter the password above.');
+    }else finish(null,err&&err.message?err.message:'Could not read file.');
+  };
   if(ext==='pdf'){
-    parsePDFBuffer(buf,pw).then(function(rows){finish(rows)},function(err){
-      if(!ui.sheet||ui.sheet.kind!=='stmt')return;
-      if(err&&(err.name==='PasswordException'||String(err.message||'').toLowerCase().indexOf('password')>=0)){
-        ui.sheet.d.needPw=true;
-        finish([],err.code===2?'Incorrect PDF password. Try again.':'This PDF statement is password-protected. Enter the password above.');
-      }else finish([],err&&err.message?err.message:'Could not read PDF statement.');
-    });
+    if(kind==='epf')readPDFTextLines(buf,pw).then(function(lns){finish(parseEPFPassbook(lns))},onErr);
+    else parsePDFBuffer(buf,pw).then(finish,onErr);
   }else if(ext==='xlsx'){
-    parseXLSXBuffer(buf).then(function(rows){finish(rows)},function(err){finish([],err&&err.message?err.message:'Could not read .xlsx file.')});
+    parseXLSXRows(buf).then(function(tbl){finish(kind==='epf'?parseEPFPassbook(tbl.map(function(r){return r.join(' ')})):extractTableTxns(tbl))},onErr);
   }else{
     try{
       var txt=new TextDecoder('utf-8').decode(new Uint8Array(buf));
-      finish(parseCSVText(txt));
-    }catch(e){finish([], 'Could not read that file.')}
+      if(kind==='epf')finish(parseEPFPassbook(parseCSVRows(txt).map(function(r){return r.join(' ')})));
+      else finish(parseCSVText(txt));
+    }catch(e){finish(null,'Could not read that file.')}
   }
 }
 var stmtFileEl=document.getElementById('stmt-file');
