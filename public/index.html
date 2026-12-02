@@ -1084,6 +1084,7 @@ function liabCalc(l){
   return {months:n==null?null:Math.ceil(n),exactM:n,interest:totalInt};
 }
 function liabStatus(l){
+  if(l.type==='gold')return {paidM:0,totalM:0,pending:null,effEmi:0,nextInt:0,nextPrin:0,nextDue:'',interest:null,estM:null};
   var P=Math.max(0,l.val||0), r=(l.rate||0)/1200, paidM=Math.max(0,Math.round(l.paid||0)), totalM=Math.max(0,Math.round(l.tenure||0));
   var c=liabCalc(l), remTenure=totalM>0?Math.max(0,totalM-paidM):null;
   var effEmi=P<=0?0:((l.emi||0)>0?l.emi:(remTenure>0?calcEMI(P,l.rate||0,remTenure):0));
@@ -1127,6 +1128,80 @@ function liabOneExtra(l){
   var base=runSim(0), fast=runSim(emi);
   if(!base||!fast)return null;
   return {savedM:Math.max(0,base.m-fast.m),savedInt:Math.max(0,base.intr-fast.intr),extra:Math.round(emi)};
+}
+/* ---- Gold loan: bullet loan, no EMI. Simple daily interest on outstanding principal. ---- */
+function daysBtw(a,b){var x=Date.parse(a+'T00:00:00Z'),y=Date.parse(b+'T00:00:00Z');return isFinite(x)&&isFinite(y)?Math.max(0,Math.round((y-x)/864e5)):0}
+function goldDue(l,asOf){
+  var P=Math.max(0,l.val||0), from=l.accFrom||l.start||asOf;
+  return Math.round((l.carry||0)+P*(l.rate||0)/36500*daysBtw(from,asOf));
+}
+function goldInfo(l){
+  var t=today(), P=Math.max(0,l.val||0), mat=l.start&&l.tenure>0?addMonthsISO(l.start,l.tenure):'';
+  var due=goldDue(l,t), dl=mat?Math.round((Date.parse(mat+'T00:00:00Z')-Date.parse(t+'T00:00:00Z'))/864e5):null;
+  var atMat=mat?goldDue(l,mat>t?mat:t):due;
+  return {mat:mat,daysLeft:dl,due:due,close:Math.round(P+due),atMat:atMat,totalAtMat:Math.round(P+atMat),over:dl!=null&&dl<0&&P>0};
+}
+function goldPayCalc(l,date,amt){
+  var P=Math.max(0,l.val||0), due=goldDue(l,date), pay=Math.max(0,amt||0);
+  var intr=Math.min(pay,due), prin=Math.max(0,Math.min(P,pay-intr)), nb=Math.max(0,P-prin);
+  return {due:due,intr:Math.round(intr),prin:Math.round(prin),newBal:nb<=0.5?0:Math.round(nb),carry:Math.max(0,due-intr)};
+}
+function goldPreview(d){
+  var P=num(d.val), r=num(d.rate), T=Math.round(num(d.tenure)), st=d.start||today();
+  if(!(P>0&&T>0))return '<p class="sm muted">Enter the amount, interest rate and tenure to preview the maturity amount.</p>';
+  var mat=addMonthsISO(st,T), days=daysBtw(st,mat), intr=Math.round(P*r/36500*days);
+  return '<div class="row sm"><span class="muted">Matures on</span><b class="mono">'+esc(fmtDate(mat))+'</b></div>'+
+    '<div class="row sm"><span class="muted">Interest if held to maturity</span><b class="mono">'+fmtINR(intr)+'</b></div>'+
+    '<div class="row sm"><span class="muted">Total to pay at maturity</span><b class="mono">'+fmtINR(P+intr)+'</b></div>'+
+    '<p class="sm muted">No EMI. You can pay any amount any time, or the full amount to close early. Interest is estimated as simple daily interest.</p>';
+}
+function goldLive(d){
+  var l=S.liabs.filter(function(x){return x.id===d.id})[0]; if(!l)return;
+  var gc=goldPayCalc(l,d.date||today(),Math.max(0,num(d.amt)));
+  function set(id,t){var e=document.getElementById(id);if(e)e.textContent=t}
+  set('payemi-due',fmtINR(gc.due));set('payemi-int',fmtINR(gc.intr));set('payemi-prin',fmtINR(gc.prin));set('payemi-bal',fmtINR(gc.newBal));
+  set('gold-close-chip','Close loan · '+fmtINR(Math.round(l.val+gc.due)));
+}
+function goldFormBody(d,s,lt,lAccOpts){
+  var ed=!!s.edit, tN=String(Math.round(num(d.tenure)||0));
+  var chips=[3,6,12].map(function(m){return '<button type="button" class="chip" data-sa="gold-ten" data-v="'+m+'" aria-pressed="'+(tN===String(m))+'">'+(m===12?'1 year':m+' months')+'</button>'}).join('');
+  return '<button type="button" class="back" data-sa="back">‹ Change type</button><div class="sel"><span class="ico">'+ic(lt.i)+'</span><b>'+esc(lt.n)+'</b></div>'+
+    '<div class="fields" style="margin-top:12px"><label>Loan name<input class="in" data-s="name" id="s-name" value="'+esc(d.name)+'" placeholder="e.g. Muthoot gold loan"></label>'+
+    (ed?'<div class="two"><label>Outstanding principal (₹)<input class="in num" data-s="val" id="s-val" inputmode="decimal" value="'+esc(d.val)+'"></label><label>Original amount (₹)<input class="in num" data-s="orig" inputmode="decimal" value="'+esc(d.orig)+'"></label></div>':
+      '<label>Loan amount (₹)<input class="in num" data-s="val" id="s-val" inputmode="decimal" placeholder="0" value="'+esc(d.val)+'"></label>')+
+    '<div class="two"><label>Interest % a year<input class="in num" data-s="rate" inputmode="decimal" placeholder="e.g. 9.5" value="'+esc(d.rate)+'"></label><label>Loan date<input class="in" type="date" data-s="start" value="'+esc(d.start)+'"></label></div>'+
+    '<div class="lab">Tenure</div><div class="chips">'+chips+'</div>'+
+    '<div class="two"><label>Tenure in months<input class="in num" data-s="tenure" inputmode="numeric" placeholder="6 or 12" value="'+esc(d.tenure)+'"></label><label>Gold pledged (grams, optional)<input class="in num" data-s="goldG" inputmode="decimal" placeholder="e.g. 40" value="'+esc(d.goldG)+'"></label></div>'+
+    '<div class="sim-box" id="liab-est" style="padding:10px 12px">'+goldPreview(d)+'</div>'+
+    '<label>Pay from account<select class="in" data-s="acc">'+lAccOpts+'</select></label>'+
+    (!ed?'<label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ink-2)"><input type="checkbox" style="width:auto;margin-top:2px" data-sa="liab-disb"'+(d.creditDisb?' checked':'')+'> <span><b>Credit the loan amount to this account</b> (turn ON only if the lender just paid it into your bank; leave OFF for older loans).</span></label>':'')+
+    '</div>';
+}
+function goldPayBody(lp,d){
+  var date=d.date||today(), gc=goldPayCalc(lp,date,Math.max(0,num(d.amt))), closeAmt=Math.round(lp.val+gc.due);
+  var pAccs='<option value="">'+(S.accounts.length?'Select funding account':'No accounts yet. Add one first')+'</option>'+S.accounts.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.acc?' selected':'')+'>'+esc(accName(a))+' ('+fmtINR(accBal(a))+')</option>'}).join('');
+  var quick=[5000,10000,25000,50000].filter(function(q){return q<closeAmt});
+  return '<div class="sel"><span class="ico" style="color:var(--bad)">'+ic('gem')+'</span><div><b>'+esc(lp.name)+'</b><div class="muted sm">Principal '+fmtINR(lp.val)+' · '+(lp.rate||0)+'% a year · no EMI</div></div></div>'+
+    '<div class="amt"><span>₹</span><input data-s="amt" id="s-amt" inputmode="decimal" placeholder="Any amount" value="'+esc(d.amt)+'" aria-label="Payment amount"></div>'+
+    '<div class="chips" style="margin-top:10px"><button type="button" class="chip" id="gold-close-chip" data-sa="gold-close">Close loan · '+fmtINR(closeAmt)+'</button>'+
+    (gc.due>0?'<button type="button" class="chip" data-sa="payemi-set" data-v="'+gc.due+'">Interest only · '+fmtINR(gc.due)+'</button>':'')+
+    quick.map(function(q){return '<button type="button" class="chip" data-sa="payemi-set" data-v="'+q+'">'+fmtINR(q)+'</button>'}).join('')+'</div>'+
+    '<div class="res" style="margin-top:12px"><div><span>Interest due</span><b class="warn" id="payemi-due">'+fmtINR(gc.due)+'</b></div><div><span>Interest paid</span><b class="warn" id="payemi-int">'+fmtINR(gc.intr)+'</b></div><div><span>Principal reduced</span><b class="good" id="payemi-prin">'+fmtINR(gc.prin)+'</b></div><div><span>New principal</span><b id="payemi-bal">'+fmtINR(gc.newBal)+'</b></div></div>'+
+    '<p class="muted sm" style="margin-top:8px">Part payments clear the interest accrued so far first, then reduce the principal. Pay the full closure amount to close the loan.</p>'+
+    '<div class="fields" style="margin-top:12px"><label>Funding account (required)<select class="in" data-s="acc">'+pAccs+'</select></label>'+
+    '<div class="two"><label>Payment date<input class="in" type="date" data-s="date" value="'+esc(d.date)+'"></label><label>Note<input class="in" data-s="note" value="'+esc(d.note)+'" placeholder="Optional"></label></div></div>';
+}
+function goldCardHtml(l,lt,acct,histHtml){
+  var gi=goldInfo(l), P=l.val, origP=Math.max(P,l.orig||P), paidPct=origP>0?Math.max(0,origP-P)/origP*100:(P<=0?100:0);
+  var pill=P<=0?'<span class="pill good">Closed</span>':gi.over?'<span class="pill bad">Overdue</span>':(gi.daysLeft!=null&&gi.daysLeft<=30)?'<span class="pill warn">Due soon</span>':'<span class="pill warn">Active</span>';
+  var leftTxt=P<=0?'Loan closed':gi.daysLeft==null?'Set a tenure':gi.over?Math.abs(gi.daysLeft)+' days overdue':gi.daysLeft===0?'Due today':gi.daysLeft+' days left';
+  return '<div class="loan-card"><div class="loan-head"><div class="cell"><span class="ico" style="color:var('+LCOLOR[lt.k]+')">'+ic(lt.i)+'</span><div><b>'+esc(l.name)+'</b><span class="muted sm" style="display:block">'+esc(lt.n)+(l.start?' · Taken '+esc(fmtDate(l.start)):'')+(l.tenure>0?' · '+(l.tenure===12?'1 year':l.tenure+' months'):'')+(l.goldG>0?' · '+l.goldG+' g pledged':'')+(acct?' · Pay via '+esc(accName(acct)):'')+'</span></div></div><div class="acts">'+pill+(P>0?'<button type="button" class="btn sm" data-act="open-payemi" data-id="'+esc(l.id)+'">Pay / Close</button>':'')+iconBtns('liab',l.id)+'</div></div>'+
+    (origP>P?'<div><div class="row sm" style="margin-bottom:4px"><span class="good" style="font-weight:700">'+paidPct.toFixed(1)+'% of principal repaid</span><span class="mono muted">'+fmtC(P)+' / '+fmtC(origP)+'</span></div><div class="bar good"><i style="width:'+paidPct.toFixed(1)+'%"></i></div></div>':'')+
+    '<div class="loan-kpis"><div class="loan-kpi"><span>Principal outstanding</span><b>'+fmtINR(P)+'</b><small>No EMI · pay any time</small></div>'+
+    '<div class="loan-kpi"><span>Interest due till today</span><b class="warn">'+fmtINR(gi.due)+'</b><small>'+(l.rate>0?l.rate+'% a year, simple daily':'0% interest')+'</small></div>'+
+    '<div class="loan-kpi"><span>Closure amount today</span><b>'+fmtINR(gi.close)+'</b><small>Principal + interest</small></div>'+
+    '<div class="loan-kpi"><span>Matures on</span><b class="'+(gi.over?'bad':'')+'">'+(gi.mat?esc(fmtDate(gi.mat)):'–')+'</b><small>'+esc(leftTxt)+(P>0&&gi.mat?' · about '+fmtC(gi.totalAtMat)+' at maturity':'')+'</small></div></div>'+
+    '<p class="sm muted">Pay any amount whenever you like, or the full closure amount to close. Part payments go to interest first, then principal.</p>'+histHtml+'</div>';
 }
 function prepaySim(extra){
   var active=S.liabs.filter(function(l){return l.val>0&&(l.emi||0)>0}).map(function(l){
@@ -1315,6 +1390,11 @@ function insights(sc,ms,t,h){
   if(!S.accounts.length&&!S.assets.length)tips.push({tone:'warn',icon:'bank',title:'Add your first account',text:'Start with a bank account so balances and transactions can flow into net worth.',href:'#accounts'});
   if(sc.efM!=null&&sc.efR<1)tips.push({tone:sc.efR<.5?'bad':'warn',icon:'shield',title:'Top up your emergency fund',text:'You hold '+sc.efM.toFixed(1)+' months of spending in cash. Add '+fmtC(Math.max(0,sf.months*sc.avgE-sc.cash))+' to reach '+sf.months+' months.',href:'#health'});
   if(h.burden!=null&&h.burden>0.3)tips.push({tone:h.burden>0.4?'bad':'warn',icon:'card',title:'EMIs take '+pc(h.burden,0)+' of income',text:'Keeping loan payments under 30 to 40% leaves room to save. Prepaying the costliest loan helps most.',href:'#liabilities'});
+  S.liabs.forEach(function(l){
+    if(l.type!=='gold'||!(l.val>0))return;
+    var gi=goldInfo(l); if(gi.daysLeft==null||gi.daysLeft>30)return;
+    tips.push({tone:gi.daysLeft<0?'bad':'warn',icon:'gem',title:gi.daysLeft<0?(l.name+' is overdue'):(l.name+' matures in '+gi.daysLeft+' day'+(gi.daysLeft===1?'':'s')),text:'Closing today costs '+fmtINR(gi.close)+' (principal '+fmtINR(l.val)+' + interest '+fmtINR(gi.due)+'). You can pay part now and the rest later.',href:'#liabilities'});
+  });
   if(ms.rate!=null&&ms.rate<0.2)tips.push({tone:'warn',icon:'wallet',title:'Savings rate is '+pc(ms.rate,0),text:'Aim for 20% or more. Review your biggest spending categories in Budgets.',href:'#budgets'});
   if(ms.rate!=null&&ms.rate>=0.3)tips.push({tone:'good',icon:'check',title:'Strong savings rate of '+pc(ms.rate,0),text:'You kept '+fmtINR(ms.inc-ms.exp)+' this month. Make sure it is going into your goals.',href:'#goals'});
   if(sc.termNeed>0&&sc.tR<0.8)tips.push({tone:'warn',icon:'shield',title:'Term cover is below the suggested level',text:'Suggested '+fmtC(sc.termNeed)+' against '+fmtC(sf.term)+' today.',href:'#health'});
@@ -2093,6 +2173,7 @@ function vLiab(){
   var maxM=null, never=false, totInt=0, totPending=0;
   S.liabs.forEach(function(l){
     if(l.val<=0)return;
+    if(l.type==='gold'){var gi0=goldInfo(l);totInt+=gi0.atMat;if(gi0.mat)maxM=Math.max(maxM||0,Math.max(0,Math.ceil(daysBtw(today(),gi0.mat)/30.4)));return}
     var st=liabStatus(l), c=liabCalc(l);
     if(c.interest!=null)totInt+=c.interest;
     if(st.pending!=null)totPending+=st.pending;
@@ -2116,6 +2197,7 @@ function vLiab(){
     var repays=S.flows.filter(function(f){return f.liabId===l.id}).sort(function(a,b){return a.d<b.d?1:-1});
     var histHtml=repays.length?'<details style="margin-top:4px"><summary>Repayment history ('+repays.length+' logged)</summary><div class="emi-sch"><table class="tbl" style="min-width:440px"><thead><tr><th>Date</th><th>Account</th><th class="r">Paid</th><th class="r">Principal</th><th class="r">Interest</th></tr></thead><tbody>'+
       repays.map(function(f){var a=accOf(f.acc);return '<tr><td>'+esc(dayLabel(f.d))+'</td><td class="muted">'+(a?esc(accName(a)):'–')+'</td><td class="r mono">'+fmtINR(f.amt)+'</td><td class="r mono good">'+(f.prin!=null?fmtINR(f.prin):'–')+'</td><td class="r mono warn">'+(f.intr!=null?fmtINR(f.intr):'–')+'</td></tr>'}).join('')+'</tbody></table></div></details>':'';
+    if(l.type==='gold')return goldCardHtml(l,lt,acct,histHtml);
     return '<div class="loan-card"><div class="loan-head"><div class="cell"><span class="ico" style="color:var('+LCOLOR[lt.k]+')">'+ic(lt.i)+'</span><div><b>'+esc(l.name)+'</b><span class="muted sm" style="display:block">'+esc(lt.n)+(l.start?' · Started '+esc(fmtDate(l.start)):'')+(acct?' · Pay via '+esc(accName(acct)):'')+'</span></div></div><div class="acts"><span class="pill '+(l.val<=0?'good':'warn')+'">'+(l.val<=0?'Paid Off':'Active')+'</span>'+(l.val>0?'<button type="button" class="btn sm" data-act="open-payemi" data-id="'+esc(l.id)+'">Pay EMI</button>':'')+iconBtns('liab',l.id)+'</div></div>'+
       (origP>l.val||st.totalM>0?'<div><div class="row sm" style="margin-bottom:4px"><span class="good" style="font-weight:700">'+pctBar.toFixed(1)+'% paid off</span><span class="mono muted">'+fmtC(l.val)+(origP>l.val?' / '+fmtC(origP):'')+'</span></div><div class="bar good"><i style="width:'+pctBar.toFixed(1)+'%"></i></div></div>':'')+
       '<div class="loan-kpis"><div class="loan-kpi"><span>Remaining principal</span><b>'+fmtINR(l.val)+'</b><small>'+(st.interest>0?'~'+fmtC(st.interest)+' int. ahead':'Debt balance')+'</small></div>'+
@@ -2181,6 +2263,7 @@ function vSettings(){
 
 function vNews(){
   var items=[
+    ['2 Dec 2026','Gold loans without EMI',['Gold loans now work as 6 or 12 month loans with no EMI.','Pay any amount at any time, or the full closure amount to close the loan.','Interest is tracked daily on the outstanding principal, and part payments clear interest first.','See the interest due today, the closure amount and the maturity date on each gold loan.']],
     ['28 Nov 2026','Auto snapshots, rich charts & power workflows',['Automatic monthly net worth snapshots track history without manual reminders, including backfill for skipped months.','Account Transfers and Credit Card bill payments move balances accurately without distorting income or spending.','Recurring monthly rules automatically post salary, rent, SIPs, and fixed bills on their due dates.','Interactive Net Worth (with Assets vs Debt view), Spending Pace vs last month, Allocation Drift bars, and Donut slice inspection.','Quick monthly check-in sheet lets you update all asset values and bank balances in one screen.','Loan prepayment simulator, daily Budget pace markers, Privacy mode (Shift+H), and 1-click CSV / JSON export.']],
     ['26 Nov 2026','Guided entry and clearer sections',['Assets and Liabilities now have their own pages with charts.','New Budgets page with monthly limits per category.','Overview shows a financial health score and next steps.','Settings holds appearance, exchange rates and backups.']],
     ['26 Nov 2026','Returns and money lent',['Invested and current value give return in rupees and percent.','Money lent tracks interest, payments and what is still due.']]
@@ -2740,12 +2823,13 @@ function openSheet(kind,preset,edit){
   }
   if(kind==='lent')d={name:'',princ:'',rate:'',dateMode:'today',date:today(),recv:'0',acc:defaultAccId()};
   if(kind==='pay')d={id:preset||'',amt:'',acc:defaultAccId()};
-  if(kind==='liab')d={type:'',name:'',orig:'',val:'',emi:'',rate:'',start:today(),tenure:'',paid:'0',acc:defaultAccId(),creditDisb:false};
+  if(kind==='liab')d={type:'',name:'',orig:'',val:'',emi:'',rate:'',start:today(),tenure:'',paid:'0',acc:defaultAccId(),creditDisb:false,goldG:''};
   if(kind==='payemi'){
     var l0=S.liabs.filter(function(x){return x.id===preset})[0];
     if(!l0)return;
     var st0=liabStatus(l0), defAcc=(l0.acc&&accOf(l0.acc)?l0.acc:defaultAccId());
-    d={id:l0.id,amt:String(Math.round(st0.effEmi||0)),acc:defAcc,date:today(),note:'EMI #'+(st0.paidM+1)+' · '+l0.name,countEmi:'1',recOn:false};
+    if(l0.type==='gold')d={id:l0.id,amt:'',acc:defAcc,date:today(),note:'',countEmi:'0',recOn:false};
+    else d={id:l0.id,amt:String(Math.round(st0.effEmi||0)),acc:defAcc,date:today(),note:'EMI #'+(st0.paidM+1)+' · '+l0.name,countEmi:'1',recOn:false};
   }
   if(kind==='budget'){
     var sug=preset?Math.ceil((monthStats(ui.month||focusMonth()).cats[preset]||0)/500)*500:0;
@@ -2759,7 +2843,7 @@ function openSheet(kind,preset,edit){
     var r0=S[LISTOF[kind]].filter(function(x){return x.id===edit})[0];
     if(!r0)return;
     if(kind==='asset'){d={cls:r0.cls,name:r0.name,cur:r0.cur,inv:r0.inv>0?String(r0.inv):'',val:String(r0.val),bd:r0.bd||'',acc:''};step=2}
-    else if(kind==='liab'){d={type:r0.type||'oth',name:r0.name,orig:r0.orig>0?String(r0.orig):String(r0.val),val:String(r0.val),emi:String(r0.emi||0),rate:r0.rate>0?String(r0.rate):'',start:r0.start||'',tenure:r0.tenure>0?String(r0.tenure):'',paid:String(r0.paid||0),acc:r0.acc||'',creditDisb:false};step=2}
+    else if(kind==='liab'){d={type:r0.type||'oth',name:r0.name,orig:r0.orig>0?String(r0.orig):String(r0.val),val:String(r0.val),emi:String(r0.emi||0),rate:r0.rate>0?String(r0.rate):'',start:r0.start||'',tenure:r0.tenure>0?String(r0.tenure):'',paid:String(r0.paid||0),acc:r0.acc||'',creditDisb:false,goldG:r0.goldG>0?String(r0.goldG):''};step=2}
     else if(kind==='acct'){d={type:r0.type,provider:r0.provider||'',nick:r0.nick||'',last4:r0.last4||'',bal:String(r0.open||0)};step=2}
     else if(kind==='lent'){d={name:r0.name,princ:String(r0.princ),rate:String(r0.rate),dateMode:'pick',date:r0.d,recv:String(r0.recv||0)}}
     else if(kind==='txn'){d={type:r0.type,amt:String(r0.amt),cat:r0.cat,dateMode:'pick',date:r0.d,acc:r0.acc||'',toAcc:r0.toAcc||'',note:r0.note||'',recOn:false,recDay:'1',recId:r0.recId||'',excl:!!r0.excl,feeAmt:'',assetId:r0.assetId||''}}
@@ -2930,11 +3014,13 @@ function sheetBody(){
       '<label>Pay EMI from account<select class="in" data-s="acc">'+lAccOpts+'</select></label>'+
       (!s.edit?'<label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ink-2)"><input type="checkbox" style="width:auto;margin-top:2px" data-sa="liab-disb"'+(d.creditDisb?' checked':'')+'> <span><b>Credit disbursed amount to this account</b> (turn ON only if lender just deposited this loan into your bank today — turn OFF for older loans).</span></label>':'')+
       '</div>';
+      if(d.type==='gold')body=goldFormBody(d,s,lt,lAccOpts);
     }
   }else if(k==='payemi'){
     var lp=S.liabs.filter(function(x){return x.id===d.id})[0];
-    title='Pay loan EMI';
+    title=(lp&&lp.type==='gold')?'Pay or close gold loan':'Pay loan EMI';
     if(!lp){body='<p class="muted">That loan was removed.</p>'}
+    else if(lp.type==='gold'){body=goldPayBody(lp,d)}
     else{
       var stp=liabStatus(lp), payV=Math.max(0,num(d.amt)), rM=(lp.rate||0)/1200;
       var iPart=Math.round(lp.val*rM), pPart=Math.max(0,Math.min(lp.val,payV-iPart)), newBal=Math.max(0,lp.val-pPart);
@@ -3085,7 +3171,7 @@ function sheetBody(){
   }
   var pickedCnt=k==='stmt'?(d.rows||[]).filter(function(r){return r.ok}).length:0;
   var needsSave=(['txn','goal','lent','pay','payemi','budget','recur','reconcile','topup'].indexOf(k)>=0||s.step===2||(k==='stmt'&&(d.rows||[]).length>0)||(k==='epf'&&!!d.parsed));
-  var saveLbl=s.edit?'Save changes':k==='epf'?'Import EPF to holding':k==='topup'?'Save entry':k==='stmt'?('Import '+pickedCnt+' transaction'+(pickedCnt===1?'':'s')):k==='payemi'?'Confirm & Pay EMI':k==='reconcile'?'Save all updates':k==='recur'?'Save recurring rule':k==='txn'?(d.type==='inc'?'Save income':d.type==='inv'?'Save investment':d.type==='trf'?'Save transfer':'Save expense'):'Save';
+  var saveLbl=s.edit?'Save changes':k==='epf'?'Import EPF to holding':k==='topup'?'Save entry':k==='stmt'?('Import '+pickedCnt+' transaction'+(pickedCnt===1?'':'s')):k==='payemi'?(((S.liabs.filter(function(x){return x.id===d.id})[0]||{}).type==='gold')?'Confirm payment':'Confirm & Pay EMI'):k==='reconcile'?'Save all updates':k==='recur'?'Save recurring rule':k==='txn'?(d.type==='inc'?'Save income':d.type==='inv'?'Save investment':d.type==='trf'?'Save transfer':'Save expense'):'Save';
   var delBtn=s.edit?'<button type="button" class="iconbtn del" style="width:44px;height:44px;border-radius:12px;flex:none" data-sa="sheet-del" aria-label="Delete" title="Delete">'+ic('trash')+'</button>':'';
   return {title:title,html:body+(needsSave?'<div class="sfoot">'+(s.err?'<p class="err" role="alert">'+esc(s.err)+'</p>':'')+'<div class="sfoot-row">'+delBtn+'<button type="button" class="btn big" data-sa="save">'+saveLbl+'</button></div></div>':(s.err?'<p class="err" role="alert">'+esc(s.err)+'</p>':''))};
 }
@@ -3233,14 +3319,28 @@ function saveSheet0(){
     var n2=String(d.name||'').trim();
     if(!n2){s.err='Give the liability a name.';return renderSheet()}
     var lVal=Math.max(0,num(d.val)), lOrig=Math.max(lVal,num(d.orig)||lVal), lRate=Math.max(0,num(d.rate)), lTen=Math.max(0,Math.round(num(d.tenure))), lPaid=Math.max(0,Math.round(num(d.paid))), lEmi=Math.max(0,num(d.emi));
-    if(!(lEmi>0)&&lVal>0&&lTen>lPaid)lEmi=calcEMI(lVal,lRate,lTen-lPaid);
-    put('liabs',{name:n2,type:d.type,orig:lOrig,val:lVal,emi:lEmi,rate:lRate,start:d.start||'',tenure:lTen,paid:lPaid,acc:d.acc||''});
+    if(!(lEmi>0)&&lVal>0&&lTen>lPaid&&d.type!=='gold')lEmi=calcEMI(lVal,lRate,lTen-lPaid);
+    if(d.type==='gold'){
+      if(!ed&&!(lVal>0)){s.err='Enter the loan amount.';return renderSheet()}
+      if(!(lTen>0)){s.err='Choose how many months the loan runs, for example 6 or 12.';return renderSheet()}
+      var gObj={name:n2,type:'gold',orig:lOrig,val:lVal,emi:0,rate:lRate,start:d.start||today(),tenure:lTen,paid:0,acc:d.acc||'',goldG:Math.max(0,num(d.goldG))};
+      if(!ed||!S.flows.some(function(f){return f.liabId===ed})){gObj.accFrom=gObj.start;gObj.carry=0}
+      put('liabs',gObj);
+    }else put('liabs',{name:n2,type:d.type,orig:lOrig,val:lVal,emi:lEmi,rate:lRate,start:d.start||'',tenure:lTen,paid:lPaid,acc:d.acc||''});
     if(!ed&&d.creditDisb&&d.acc&&lVal>0)S.flows.push({id:uid(),d:d.start||today(),type:'trf',cat:'Loan disbursed',note:'Disbursed: '+n2,amt:Math.round(lVal),acc:'',toAcc:d.acc});
   }else if(k==='payemi'){
     var lp2=S.liabs.filter(function(x){return x.id===d.id})[0], eAmt=Math.max(0,num(d.amt));
     if(!lp2){closeSheet();return}
     if(!(eAmt>0)){s.err='Enter the EMI payment amount.';return renderSheet()}
     if(!d.acc){s.err=S.accounts.length?'Select a funding account so your bank balance stays accurate.':'Add a bank account first.';return renderSheet()}
+    if(lp2.type==='gold'){
+      var gdte=d.date||today(), gp=goldPayCalc(lp2,gdte,eAmt);
+      if(eAmt>lp2.val+gp.due+0.5){s.err='That is more than the closure amount ('+fmtINR(lp2.val+gp.due)+'). Enter a smaller amount.';return renderSheet()}
+      lp2.val=gp.newBal;lp2.carry=Math.round(gp.carry);lp2.accFrom=gdte;
+      var gnote=String(d.note||'').trim()||((gp.newBal<=0?'Gold loan closed · ':'Gold loan payment · ')+lp2.name);
+      S.flows.push({id:uid(),d:gdte,type:'exp',cat:'EMI',note:gnote+' (Prin '+fmtC(gp.prin)+', Int '+fmtC(gp.intr)+')',amt:Math.round(eAmt),acc:d.acc,toAcc:'',liabId:lp2.id,prin:gp.prin,intr:gp.intr});
+      ui.month=monthKey(gdte);
+    }else{
     var iCost=Math.round(lp2.val*((lp2.rate||0)/1200)), pRed=Math.max(0,Math.min(lp2.val,eAmt-iCost));
     if(!(pRed>0)&&lp2.val>0){s.err='Amount does not cover this month’s interest ('+fmtINR(iCost)+'). Enter a higher amount.';return renderSheet()}
     lp2.val=Math.max(0,Math.round(lp2.val-pRed));
@@ -3252,6 +3352,7 @@ function saveSheet0(){
       S.recur.push({id:uid(),type:'exp',cat:'EMI',note:'EMI · '+lp2.name,amt:Math.round(eAmt),acc:d.acc,toAcc:'',day:rdE,lastRun:monthKey(dtE),active:true});
     }
     ui.month=monthKey(dtE);
+    }
   }else if(k==='stmt'){
     var chosen=(d.rows||[]).filter(function(r){return r.ok&&r.amt>0});
     if(!chosen.length){s.err='Select at least one transaction to import.';return renderSheet()}
@@ -3347,13 +3448,15 @@ host.addEventListener('click',function(e){
   if(a==='save'){saveSheet();var er=host.querySelector('.err');if(er)er.scrollIntoView({block:'nearest'});return}
   if(a==='back'){s.step=1}
   else if(a==='pick-cls'){d.cls=v;if(!s.edit){d.cur=v==='gl'?'USD':'INR';d.name=''}s.step=2}
-  else if(a==='pick-ltype'){d.type=v;if(!s.edit)d.name=ltypeOf(v).n;s.step=2}
+  else if(a==='pick-ltype'){d.type=v;if(!s.edit)d.name=ltypeOf(v).n;if(v==='gold'&&!s.edit&&!d.tenure)d.tenure='12';s.step=2}
   else if(a==='pick-atype'){if(d.type!==v)d.provider='';d.type=v;s.step=2}
   else if(a==='chip'){d.name=v}
   else if(a==='rate'){d.rate=v}
   else if(a==='pay-full'){var lf=S.lent.filter(function(x){return x.id===d.id})[0];if(lf)d.amt=String(Math.round(lentCalc(lf).due))}
   else if(a==='payemi-set'){d.amt=v}
   else if(a==='payemi-rec'){d.recOn=!d.recOn}
+  else if(a==='gold-ten'){d.tenure=v}
+  else if(a==='gold-close'){var gl0=S.liabs.filter(function(x){return x.id===d.id})[0];if(gl0)d.amt=String(Math.round(gl0.val+goldDue(gl0,d.date||today())))}
   else if(a==='liab-disb'){d.creditDisb=!d.creditDisb}
   else if(a==='calc-emi'){
     var pv=num(d.val), rv=num(d.rate), tv=Math.round(num(d.tenure)), pdv=Math.max(0,Math.round(num(d.paid)));
@@ -3400,6 +3503,9 @@ host.addEventListener('input',function(e){
     ui.sheet.d.idx=0;
     var cl=document.getElementById('cmd-list');
     if(cl)cl.innerHTML=cmdListHtml(ui.sheet.d.q,0);
+  }else if(ui.sheet.kind==='payemi'&&e.target&&(e.target.dataset.s==='amt'||e.target.dataset.s==='date')&&(S.liabs.filter(function(x){return x.id===ui.sheet.d.id})[0]||{}).type==='gold'){
+    ui.sheet.d[e.target.dataset.s]=e.target.value;
+    goldLive(ui.sheet.d);
   }else if(ui.sheet.kind==='payemi'&&e.target&&e.target.dataset.s==='amt'){
     ui.sheet.d.amt=e.target.value;
     var lpLive=S.liabs.filter(function(x){return x.id===ui.sheet.d.id})[0];
@@ -3415,6 +3521,7 @@ host.addEventListener('input',function(e){
     var ld=ui.sheet.d, pN=num(ld.val), rN=num(ld.rate), tN=Math.round(num(ld.tenure)), pdN=Math.max(0,Math.round(num(ld.paid)));
     var rmT=tN>0?Math.max(1,tN-pdN):0, sg=pN>0&&rmT>0?calcEMI(pN,rN,rmT):0, tp=sg*rmT;
     var le=document.getElementById('liab-est');
+    if(ld.type==='gold'){if(le)le.innerHTML=goldPreview(ld);return}
     if(le)le.innerHTML='<div class="row sm"><span class="muted">Estimated Monthly EMI</span><b class="mono">'+fmtINR(sg)+'</b></div><p class="sm muted">'+(sg>0?'Total payout '+fmtINR(tp)+' · Remaining interest '+fmtINR(Math.max(0,tp-pN)):'Enter principal, ROI &amp; tenure to preview EMI')+'</p>'+(sg>0?'<button type="button" class="chip" style="justify-self:start" data-sa="calc-emi" data-v="'+sg+'">Use estimated EMI</button>':'');
   }
 });
