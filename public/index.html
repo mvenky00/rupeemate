@@ -1744,27 +1744,28 @@ function portfolioPeriod(list,monthsBack){
   var cutMs=(function(){var p=cut.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]).getTime()})();
   src.forEach(function(a){
     var cv=inr(a.val,a.cur), iv=inr(a.inv,a.cur);
-    var added=0, hasRecentLot=false;
-    assetLots(a).forEach(function(l){
+    var added=0, hasRecentLot=false, lotsA=assetLots(a), bdEff=a.bd||(lotsA.length?lotsA[0].d:'');
+    lotsA.forEach(function(l){
       if(l.d>cut){
-        if(l.kind==='buy'||l.kind==='epf'){added+=l.amt;hasRecentLot=true}
-        else if(l.kind==='sell'){added-=l.amt;hasRecentLot=true}
+        var la=inr(l.amt,a.cur);
+        if(l.kind==='buy'||l.kind==='epf'){added+=la;hasRecentLot=true}
+        else if(l.kind==='sell'){added-=la;hasRecentLot=true}
       }
     });
     var baseVal=null;
     var hs=(Array.isArray(a.hist)?a.hist:[]).slice().sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0});
     for(var hi=hs.length-1;hi>=0;hi--){if(hs[hi].d<=cut){baseVal=inr(hs[hi].val,a.cur);break}}
-    if(baseVal==null&&a.bd&&a.bd<=cut&&iv>0){
+    if(baseVal==null&&bdEff&&bdEff<=cut&&iv>0){
       var legIv=Math.max(0,iv-added), legCv=Math.max(0,cv-added);
       if(legIv>0){
-        var p=a.bd.split('-').map(Number), bMs=new Date(p[0],p[1]-1,p[2]).getTime(), totMs=Math.max(864e5,Date.now()-bMs), cutFrac=Math.max(0,Math.min(1,(cutMs-bMs)/totMs));
+        var p=bdEff.split('-').map(Number), bMs=new Date(p[0],p[1]-1,p[2]).getTime(), totMs=Math.max(864e5,Date.now()-bMs), cutFrac=Math.max(0,Math.min(1,(cutMs-bMs)/totMs));
         baseVal=legIv*Math.pow(Math.max(0.05,legCv/legIv),cutFrac);
         anyEst=true;
       }
     }
     if(baseVal!=null||(hasRecentLot&&iv>0)){
       var startB=baseVal!=null?baseVal:0;
-      if(baseVal==null&&a.bd&&a.bd<=cut)startB=Math.max(0,iv-added);
+      if(baseVal==null&&bdEff&&bdEff<=cut)startB=Math.max(0,iv-added);
       var d=startB+Math.max(0,added);
       if(d>0){gain+=(cv-startB-added);denom+=d;any=true}
     }
