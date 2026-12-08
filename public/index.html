@@ -587,6 +587,7 @@ button,a{-webkit-tap-highlight-color:transparent}
   .ov-stack .ov-g2,.ov-stack .ov-hero-grid{display:contents}
   .ov-greet{order:1}
   .ov-nw{order:2}
+  .ov-remind{order:2}
   .ov-kpi{order:3}
   .ov-month{order:4}
   .ov-trend{order:5}
@@ -1384,6 +1385,78 @@ function processRecurring(){
   });
   return added;
 }
+/* ---- Backup nudge ---- */
+function lastBackupTs(){try{return +localStorage.getItem('kb-lastbackup')||0}catch(e){return 0}}
+function markBackup(){try{localStorage.setItem('kb-lastbackup',String(Date.now()))}catch(e){}}
+function backupAgeDays(){var t=lastBackupTs();return t?Math.floor((Date.now()-t)/864e5):null}
+function backupLine(){
+  var d=backupAgeDays();
+  if(d==null)return 'Last backup: never. Download a JSON backup so your data is safe if this browser is cleared.';
+  return 'Last backup: '+fmtDate(isoDate(new Date(lastBackupTs())))+' ('+(d===0?'today':d+' day'+(d===1?'':'s')+' ago')+').';
+}
+function needsBackup(){
+  if(S.examples||(typeof g!=='undefined'&&g&&g.state==='in'))return false;
+  if(S.flows.length+S.assets.length+S.accounts.length+S.liabs.length<5)return false;
+  var d=backupAgeDays();return d==null||d>30;
+}
+/* ---- Reminders: EMIs, gold loan maturity, recurring rules ---- */
+function daysTo(iso){return Math.round((Date.parse(iso+'T00:00:00Z')-Date.parse(today()+'T00:00:00Z'))/864e5)}
+function remindItems(){
+  var out=[], cur=monthKey(today());
+  S.liabs.forEach(function(l){
+    if(!(l.val>0))return;
+    if(l.type==='gold'){
+      var gi=goldInfo(l);
+      if(gi.mat)out.push({k:'gold:'+l.id+':'+gi.mat,d:gi.mat,icon:'gem',title:l.name+' matures',text:'Closing today costs '+fmtINR(gi.close)+'. You can also pay part now.',href:'#liabilities'});
+      return;
+    }
+    var st=liabStatus(l);
+    if(!(st.effEmi>0)||!l.start)return;
+    var d=addMonthsISO(l.start,st.paidM+1);
+    out.push({k:'emi:'+l.id+':'+d,d:d,icon:'card',title:l.name+' EMI',text:fmtINR(st.effEmi)+' due',href:'#liabilities'});
+  });
+  (S.recur||[]).forEach(function(r){
+    if(r.active===false||!(r.amt>0)||r.cat==='EMI')return;
+    var m=cur, done=r.lastRun===m||S.flows.some(function(f){return f.recId===r.id&&monthKey(f.d)===m});
+    var day=Math.max(1,Math.min(Math.round(r.day||1),daysInMonth(m)));
+    var d=m+'-'+pad(day);
+    if(done||d<today()){m=shiftMonth(cur,1);day=Math.max(1,Math.min(Math.round(r.day||1),daysInMonth(m)));d=m+'-'+pad(day)}
+    out.push({k:'rec:'+r.id+':'+d,d:d,icon:'wallet',title:(r.note||r.cat||'Recurring entry'),text:fmtINR(r.amt)+(r.type==='inv'?' SIP':r.type==='inc'?' income':' auto-logged'),href:'#cashflow'});
+  });
+  return out.map(function(i){i.days=daysTo(i.d);return i}).filter(function(i){return i.days<=14&&i.days>=-31}).sort(function(a,b){return a.days-b.days});
+}
+function remindWhen(n){return n<0?Math.abs(n)+' day'+(n===-1?'':'s')+' overdue':n===0?'Today':n===1?'Tomorrow':'In '+n+' days'}
+function remindCardHtml(){
+  var items=remindItems().slice(0,6);
+  if(!items.length)return '';
+  return '<div class="card ov-remind"><div class="row"><h2>Coming up</h2><a class="sm" href="#settings">Reminder settings</a></div>'+items.map(function(i){
+    var tone=i.days<0?'bad':i.days<=3?'warn':'';
+    return '<a class="row sm" href="'+i.href+'" style="padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit;gap:10px;flex-wrap:nowrap;align-items:center"><span class="cell" style="min-width:0;flex:1"><span class="ico sm">'+ic(i.icon)+'</span><span style="min-width:0"><b>'+esc(i.title)+'</b><span class="muted sm" style="display:block">'+esc(i.text)+' · '+esc(fmtDate(i.d))+'</span></span></span><span class="pill '+tone+'" style="white-space:nowrap">'+esc(remindWhen(i.days))+'</span></a>';
+  }).join('')+'</div>';
+}
+function notifOn(){try{return localStorage.getItem('kb-remind')==='1'&&typeof Notification!=='undefined'&&Notification.permission==='granted'}catch(e){return false}}
+function remindSettingsHtml(){
+  var sup=typeof Notification!=='undefined', on=notifOn();
+  return '<div class="card"><h2>Reminders</h2><p class="muted sm" style="margin:6px 0 10px">RupeeMate lists EMIs, gold loan maturity and recurring entries due in the next 14 days on your Overview. You can also get a device notification when you open the app.</p>'+
+    (sup?'<div class="row"><button type="button" class="btn ghost sm" data-act="remind-toggle">'+(on?'Turn off notifications':'Turn on notifications')+'</button><span class="sm '+(on?'good':'muted')+'" role="status">'+(on?'On. Shown when you open the app for things due within 2 days.':(Notification.permission==='denied'?'Blocked in browser settings.':'Off'))+'</span></div>':'<p class="muted sm">This browser does not support notifications. The Coming up card still works.</p>')+
+    '<p class="muted sm" style="margin-top:8px">Notifications appear when the app is opened. They are not sent while it is closed.</p></div>';
+}
+function fireReminders(){
+  if(!notifOn()||S.examples)return;
+  var seen={};try{seen=JSON.parse(localStorage.getItem('kb-notified')||'{}')||{}}catch(e){}
+  var t=today(), keep={}, fresh=remindItems().filter(function(i){return i.days<=2});
+  fresh.forEach(function(i){
+    keep[i.k]=seen[i.k]||'';
+    if(seen[i.k]===t)return;
+    keep[i.k]=t;
+    var opts={body:i.text+' · '+remindWhen(i.days),icon:'icons/icon-192.png',tag:i.k};
+    try{
+      if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(reg){if(reg&&reg.showNotification)reg.showNotification(i.title,opts);else new Notification(i.title,opts)}).catch(function(){});
+      else new Notification(i.title,opts);
+    }catch(e){}
+  });
+  try{localStorage.setItem('kb-notified',JSON.stringify(keep))}catch(e){}
+}
 function dlFile(name,content,mime){
   var b=new Blob([content],{type:mime}), u=URL.createObjectURL(b), a=document.createElement('a');
   a.href=u;a.download=name;document.body.appendChild(a);a.click();
@@ -1464,6 +1537,7 @@ function insights(sc,ms,t,h){
     var gi=goldInfo(l); if(gi.daysLeft==null||gi.daysLeft>30)return;
     tips.push({tone:gi.daysLeft<0?'bad':'warn',icon:'gem',title:gi.daysLeft<0?(l.name+' is overdue'):(l.name+' matures in '+gi.daysLeft+' day'+(gi.daysLeft===1?'':'s')),text:'Closing today costs '+fmtINR(gi.close)+' (principal '+fmtINR(l.val)+' + interest '+fmtINR(gi.due)+'). You can pay part now and the rest later.',href:'#liabilities'});
   });
+  if(needsBackup())tips.push({tone:'warn',icon:'download',title:backupAgeDays()==null?'Back up your data':'Your last backup is '+backupAgeDays()+' days old',text:'Your data lives in this browser. Download a JSON backup from Settings, or sign in with Google to sync it.',href:'#settings'});
   if(ms.rate!=null&&ms.rate<0.2)tips.push({tone:'warn',icon:'wallet',title:'Savings rate is '+pc(ms.rate,0),text:'Aim for 20% or more. Review your biggest spending categories in Budgets.',href:'#budgets'});
   if(ms.rate!=null&&ms.rate>=0.3)tips.push({tone:'good',icon:'check',title:'Strong savings rate of '+pc(ms.rate,0),text:'You kept '+fmtINR(ms.inc-ms.exp)+' this month. Make sure it is going into your goals.',href:'#goals'});
   if(sc.termNeed>0&&sc.tR<0.8)tips.push({tone:'warn',icon:'shield',title:'Term cover is below the suggested level',text:'Suggested '+fmtC(sc.termNeed)+' against '+fmtC(sf.term)+' today.',href:'#health'});
@@ -2278,6 +2352,7 @@ function vOverview(){
     ovMa.chitDue.forEach(function(x){ovAlParts.push('<b>'+esc(x.a.name)+'</b> #'+x.cc.nextMonth+' due ('+fmtDate(x.cc.nextDueDate)+')')});
     out+='<div class="anx-note" style="justify-content:space-between;flex-wrap:wrap;border-color:color-mix(in srgb,var(--warn) 45%,var(--line))"><span class="cell">'+ic('cal')+'<span><span class="pill '+(ovMa.matured.length?'bad':'warn')+'" style="margin-right:8px">'+ovMa.urgentCount+' Maturity alert'+(ovMa.urgentCount===1?'':'s')+'</span>'+ovAlParts.slice(0,2).join(' · ')+(ovAlParts.length>2?' · +'+(ovAlParts.length-2)+' more':'')+'</span></span><a class="btn ghost sm" href="#maturity">Open FD &amp; Chit tracker ›</a></div>';
   }
+  out+=remindCardHtml();
   out+='<div class="sec-div desk-only">Key metrics</div>';
   out+='<div class="kpi5 ov-kpi">'+
     '<a class="card kpi-card" href="#assets" style="text-decoration:none;color:inherit"><div class="kpi-body">'+khead('trend','--c7')+'<h2>Assets</h2><div class="mid" style="margin-top:6px">'+fmtC(t.a)+'</div><p class="muted sm">'+S.assets.length+' holdings, '+S.accounts.length+' accounts</p></div>'+sparkSvg(spA,'--c7','a')+'</a>'+
@@ -2643,7 +2718,7 @@ function vSettings(){
   (installPrompt?'<div style="margin-top:12px"><button type="button" class="btn sm" data-act="pwa-install">'+ic('download')+'Install RupeeMate app</button></div>':'')+'</div>'+
   '<div class="card"><h2>Exchange rates to ₹</h2><p class="muted sm" style="margin-bottom:10px">Set these yourself. Foreign holdings are converted at these rates in every total.</p><div class="g3 mob-2col">'+
   ['USD','EUR','GBP'].map(function(c){return '<label>1 '+c+' in ₹'+inp('fx|'+c+'|x',fmtV(S.fx[c]),'num','1 '+c+' in rupees')+'</label>'}).join('')+'</div></div>'+
-  '<div class="card"><div class="row"><h2>Export &amp; backups</h2><div class="qa"><button class="btn ghost sm" data-act="exp-csv-flows">'+ic('download')+'Transactions CSV</button><button class="btn ghost sm" data-act="exp-csv-nw">'+ic('download')+'Holdings CSV</button><button class="btn ghost sm" data-act="exp-json">'+ic('download')+'Download JSON</button><button class="btn ghost sm" data-act="copy-exp">'+ic('copy')+'Copy</button></div></div><p class="muted sm" style="margin:8px 0">Download spreadsheets for tax &amp; Excel, or keep a full JSON backup file.</p><textarea id="exp" readonly aria-label="Your data as text">'+esc(json)+'</textarea></div>'+
+  remindSettingsHtml()+'<div class="card"><div class="row"><h2>Export &amp; backups</h2><div class="qa"><button class="btn ghost sm" data-act="exp-csv-flows">'+ic('download')+'Transactions CSV</button><button class="btn ghost sm" data-act="exp-csv-nw">'+ic('download')+'Holdings CSV</button><button class="btn ghost sm" data-act="exp-json">'+ic('download')+'Download JSON</button><button class="btn ghost sm" data-act="copy-exp">'+ic('copy')+'Copy</button></div></div><p class="muted sm" style="margin:8px 0">Download spreadsheets for tax &amp; Excel, or keep a full JSON backup file.</p><p class="sm '+(needsBackup()?'warn':'muted')+'" style="margin:0 0 8px">'+esc(backupLine())+'</p><textarea id="exp" readonly aria-label="Your data as text">'+esc(json)+'</textarea></div>'+
   '<div class="card"><h2>Restore from backup &amp; import statements</h2><div class="qa" style="margin-bottom:10px"><button class="btn ghost sm" data-act="imp-file-btn">'+ic('download')+'Restore .json backup</button><button class="btn ghost sm" data-act="open-stmt">'+ic('upload')+'Import bank / card statement (CSV, XLSX, PDF, SMS)</button></div><textarea id="imp" placeholder="Or paste JSON backup text here" aria-label="Paste backup"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="import">Restore</button><span class="sm '+(ui.note.indexOf('Could')===0?'bad':'good')+'" role="status">'+esc(ui.note)+'</span></div><p class="muted sm" style="margin-top:8px">Restoring JSON replaces everything currently in the app. Statement import adds selected transactions to Cashflow.</p></div>'+
   '<div class="card"><h2>Start over</h2><p class="muted sm" style="margin-bottom:10px">Load the example figures to explore, or clear everything and begin with your own.</p><div class="qa"><button class="btn ghost" data-act="load-ex">Load example data</button><button class="btn danger" data-act="ask-reset">Delete all my data</button></div></div>'+
   '<div class="card"><h2>About your data</h2><p class="sm" style="color:var(--ink-2)">A ledger-first personal finance app with auto net worth snapshots, CSV/XLSX/PDF/SMS statement import, loan EMI schedules, financial health analytics, and goal projections. Your figures stay in this browser'+(g.state!=='off'?' and back up to your Google Drive app folder when signed in.':' until you export or clear them.')+'</p></div></div>';
@@ -2651,6 +2726,7 @@ function vSettings(){
 
 function vNews(){
   var items=[
+    ['9 Dec 2026','Reminders and backup nudge',['New Coming up card on Overview lists EMIs, gold loan maturity and recurring entries due within 14 days.','Optional device notifications when you open the app (Settings, Reminders).','Settings shows when you last backed up, and Overview nudges you after 30 days.','Portfolio growth fixed for assets with no buy date and for foreign-currency top-ups.']],
     ['2 Dec 2026','Gold loans without EMI',['Gold loans now work as 6 or 12 month loans with no EMI.','Pay any amount at any time, or the full closure amount to close the loan.','Interest is tracked daily on the outstanding principal, and part payments clear interest first.','See the interest due today, the closure amount and the maturity date on each gold loan.']],
     ['28 Nov 2026','Auto snapshots, rich charts & power workflows',['Automatic monthly net worth snapshots track history without manual reminders, including backfill for skipped months.','Account Transfers and Credit Card bill payments move balances accurately without distorting income or spending.','Recurring monthly rules automatically post salary, rent, SIPs, and fixed bills on their due dates.','Interactive Net Worth (with Assets vs Debt view), Spending Pace vs last month, Allocation Drift bars, and Donut slice inspection.','Quick monthly check-in sheet lets you update all asset values and bank balances in one screen.','Loan prepayment simulator, daily Budget pace markers, Privacy mode (Shift+H), and 1-click CSV / JSON export.']],
     ['26 Nov 2026','Guided entry and clearer sections',['Assets and Liabilities now have their own pages with charts.','New Budgets page with monthly limits per category.','Overview shows a financial health score and next steps.','Settings holds appearance, exchange rates and backups.']],
@@ -2949,8 +3025,8 @@ function anKpisHtml(cur,prev){
     return '<span class="'+cls+'">'+(up?'▲ ':'▼ ')+pc(Math.abs(d),0)+' vs prior</span>';
   }
   var srDelta=(cur.sr!=null&&prev.sr!=null)?Math.round((cur.sr-prev.sr)*100):null;
-  var srSub=srDelta!=null?'<span class="'+(srDelta>=0?'good':'bad')+'">'+(srDelta>=0?'▲ +':'▼ ')+srDelta+' pts</span>':(cur.activeM+' mo window');
-  var invPct=cur.inc>0?pc(cur.inv/cur.inc,0)+' of income':(cur.inv>0?'Tracked separately':'Log SIPs as Investment');
+  var srSub=srDelta!=null?'<span class="'+(srDelta>=0?'good':'bad')+'">'+(srDelta>=0?'▲ +':'▼ ')+srDelta+' pts</span> · '+cur.activeM+' mo avg':(cur.activeM+' mo avg');
+  var invPct=cur.inc>0&&cur.inv>0?pc(cur.inv/cur.inc,0)+' of income':cur.inc>0?'No SIPs logged. Log them as Investment':(cur.inv>0?'Tracked separately':'Log SIPs as Investment');
   return '<div class="an-kpis">'+
     '<div class="card an-kpi tile-link" role="button" tabindex="0" data-act="go-type" data-v="inc" title="View income in Cashflow"><h2>Income</h2><div class="mid good">'+fmtC(cur.inc)+'</div><p class="muted sm">'+deltaTag(cur.inc,prev.inc,false)+' · '+fmtC(cur.inc/cur.activeM)+'/mo</p></div>'+
     '<div class="card an-kpi tile-link" role="button" tabindex="0" data-act="go-type" data-v="exp" title="View spending in Cashflow"><h2>Spending</h2><div class="mid">'+fmtC(cur.exp)+'</div><p class="muted sm">'+deltaTag(cur.exp,prev.exp,true)+' · '+fmtC(cur.exp/cur.activeM)+'/mo</p></div>'+
@@ -4435,8 +4511,14 @@ app.addEventListener('click',function(e){
   if(act==='priv-toggle'){togglePriv();return}
   if(act==='pref-autosnap'){S.prefs.autoSnap=b.dataset.v==='1';update();return}
   if(act==='exp-csv-flows'){exportFlowsCSV();return}
+  if(act==='remind-toggle'){
+    if(notifOn()){try{localStorage.setItem('kb-remind','0')}catch(e){}render();return}
+    if(typeof Notification==='undefined')return;
+    Notification.requestPermission().then(function(r){try{localStorage.setItem('kb-remind',r==='granted'?'1':'0')}catch(e){}render();if(r==='granted')fireReminders()});
+    return;
+  }
   if(act==='exp-csv-nw'){exportHoldingsCSV();return}
-  if(act==='exp-json'){dlFile('rupeemate-backup-'+today()+'.json',JSON.stringify(S,null,2),'application/json');return}
+  if(act==='exp-json'){dlFile('rupeemate-backup-'+today()+'.json',JSON.stringify(S,null,2),'application/json');markBackup();render();return}
   if(act==='imp-file-btn'){var fIn=document.getElementById('imp-file');if(fIn)fIn.click();return}
   if(act==='pwa-install'&&installPrompt){installPrompt.prompt();installPrompt.userChoice.then(function(){installPrompt=null;render()});return}
   if(act==='edit'){openSheet(b.dataset.k,'',id);return}
@@ -5736,6 +5818,7 @@ render();
 
 function syncBootAutomation(skipTs){
   var nRec=processRecurring(), matSync=syncMaturityAssets(), snapped=syncAutoSnapshots();
+  try{fireReminders()}catch(e){}
   if((nRec>0||matSync||snapped)&&!S.examples){
     ui.month=focusMonth();
     commit(true,skipTs);
