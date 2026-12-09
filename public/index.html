@@ -913,9 +913,10 @@ var BANKS=[
 var BROKERS=['Zerodha','Groww','Upstox','Angel One','ICICI Direct','HDFC Securities','Kotak Securities','Axis Direct','5paisa','Dhan','Sharekhan','Motilal Oswal','Other broker'];
 var WALLETS=['Paytm','PhonePe','Google Pay','Amazon Pay','MobiKwik','FreeCharge','Other wallet'];
 var CUR={INR:'₹',USD:'$',EUR:'€',GBP:'£'};
+var APP_VER='v56';
 var VIEWS=['overview','analytics','cashflow','budgets','assets','maturity','liabilities','accounts','lent','health','goals','tax','allocation','settings','news'];
-var MAINNAV=['overview','analytics','cashflow','budgets','assets','maturity','liabilities','accounts','lent'], PLANNAV=['health','goals','tax'], FOOTNAV=['settings'];
-var VIEWNAMES={overview:'Overview',analytics:'Analytics',accounts:'Accounts',assets:'Assets',maturity:'FD & Chit tracker',liabilities:'Liabilities',budgets:'Budgets',settings:'Settings',news:"What's new",cashflow:'Cashflow',lent:'Money lent',goals:'Goals',health:'Financial health',tax:'Tax & LTCG',allocation:'Allocation & Rebalance'};
+var MAINNAV=['overview','analytics','cashflow','assets','maturity','liabilities','accounts','lent'], PLANNAV=['health','goals','tax'], FOOTNAV=['settings'];
+var VIEWNAMES={overview:'Overview',analytics:'Analytics',accounts:'Accounts',assets:'Assets',maturity:'FD & Chit tracker',liabilities:'Liabilities',budgets:'Budgets (in Cashflow)',settings:'Settings',news:"What's new",cashflow:'Cashflow',lent:'Money lent',goals:'Goals',health:'Financial health',tax:'Tax & LTCG',allocation:'Allocation & Rebalance'};
 
 var app=document.getElementById('app'), host=document.getElementById('sheet'), ctip=document.getElementById('ctip');
 var S, ui={view:'overview',month:'',sheet:null,collapsed:false,note:'',cfTab:'all',txnF:'all',txnCat:'',txnQ:'',txnLim:10,assetTab:'holdings',assetCls:'all',assetQ:'',clsView:'',clsRange:'1y',matTab:'all',matSchAll:{},navSync:{busy:false,msg:'',at:''},lentF:'open',liabF:'active',schAll:{},nwMode:'nw',nwRange:'all',anRange:'6m',anTab:'spending',anAcc:'',anCat:'',prepay:0,priv:false},
@@ -2327,14 +2328,14 @@ function sidebar(){
   var fm=focusMonth(), ms=monthStats(fm), overB=S.budgets.filter(function(b){return (ms.cats[b.cat]||0)>b.limit}).length;
   var sc0=safetyCalc(), h0=healthCalc(sc0,ms,totals()), hCls=h0.score==null?'':h0.score>=80?'':h0.score>=50?' warn':' bad';
   var actLoans=S.liabs.filter(function(l){return l.val>0}).length, actLent=S.lent.filter(function(l){return lentCalc(l).due>0}).length, nGoals=S.goals.length, ma0=maturityAlerts();
-  var BDGS={budgets:overB?'<span class="nav-bdg bad">'+overB+' over</span>':'',maturity:ma0.urgentCount?'<span class="nav-bdg '+(ma0.matured.length?'bad':'warn')+'">'+ma0.urgentCount+' due</span>':'',liabilities:actLoans?'<span class="nav-bdg">'+actLoans+'</span>':'',lent:actLent?'<span class="nav-bdg">'+actLent+'</span>':'',goals:nGoals?'<span class="nav-bdg">'+nGoals+'</span>':'',health:h0.score!=null?'<span class="nav-bdg'+hCls+'">'+h0.score+'</span>':''};
+  var BDGS={cashflow:overB?'<span class="nav-bdg bad">'+overB+' over</span>':'',maturity:ma0.urgentCount?'<span class="nav-bdg '+(ma0.matured.length?'bad':'warn')+'">'+ma0.urgentCount+' due</span>':'',liabilities:actLoans?'<span class="nav-bdg">'+actLoans+'</span>':'',lent:actLent?'<span class="nav-bdg">'+actLent+'</span>':'',goals:nGoals?'<span class="nav-bdg">'+nGoals+'</span>':'',health:h0.score!=null?'<span class="nav-bdg'+hCls+'">'+h0.score+'</span>':''};
   var glink=function(v){return navLink(v,BDGS[v]||'')};
   var appear=rail?'<button type="button" class="toggle" style="margin:0 auto" data-act="theme-toggle" aria-label="Switch to '+NTN[nt]+' theme" title="Switch to '+NTN[nt]+' theme">'+ic(her?'gem':dark?'sun':'moon')+'</button>':
     appearanceSeg('data-act="theme" data-v');
   return '<aside class="side'+(rail?' rail':'')+'"><div class="brandrow"><div class="brand">'+logoMark()+'<div><h1>'+brandName()+'</h1><p>'+esc(window.APP_TAGLINE||'Every rupee, with a purpose')+'</p></div></div>'+
     '<button type="button" class="toggle" data-act="toggle-side" aria-expanded="'+(!rail)+'" aria-label="'+(rail?'Show menu names':'Hide menu names')+'" title="'+(rail?'Show menu names':'Hide menu names')+'">'+ic(rail?'chevR':'chevL')+'</button></div>'+
     '<button type="button" class="side-find" data-act="open-cmd" aria-label="Find a page (Ctrl+K)" title="Find a page (Ctrl+K)"><span>'+ic('search')+'<span class="sf-t">Find a page</span></span><kbd>Ctrl K</kbd></button>'+
-    '<div class="nav-grp">Pulse</div><nav aria-label="Overview and cash">'+['overview','analytics','cashflow','budgets'].map(glink).join('')+'</nav>'+
+    '<div class="nav-grp">Pulse</div><nav aria-label="Overview and cash">'+['overview','analytics','cashflow'].map(glink).join('')+'</nav>'+
     '<div class="nav-grp">Net worth</div><nav aria-label="Assets and accounts">'+['assets','maturity','liabilities','accounts','lent'].map(glink).join('')+'</nav>'+
     '<div class="nav-grp">Planning</div><nav aria-label="Planning">'+PLANNAV.map(glink).join('')+'</nav>'+
     '<div class="foot">'+appear+'<nav aria-label="More">'+FOOTNAV.map(glink).join('')+'</nav>'+sideAccount()+'<div class="status" id="status" role="status">'+esc(statusTxt)+'</div></div></aside>';
@@ -2379,11 +2380,17 @@ function mobCard(o){
   '</div>';
 }
 function banner(){
-  if(!S.examples)return '';
-  if(hasCustomData()){
-    return '<div class="banner"><span>You have your own entries alongside sample figures.</span><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="keep-mine">Remove samples &amp; keep mine</button><button class="btn ghost sm" data-act="clear-ex">Clear all &amp; start empty</button></div></div>';
+  if(S.examples){
+    if(hasCustomData()){
+      return '<div class="banner"><span>You have your own entries alongside sample figures.</span><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="keep-mine">Remove samples &amp; keep mine</button><button class="btn ghost sm" data-act="clear-ex">Clear all &amp; start empty</button></div></div>';
+    }
+    return '<div class="banner"><span>Previewing sample figures so you can explore every view.</span><button class="btn sm" data-act="clear-ex">Clear examples and start my own</button></div>';
   }
-  return '<div class="banner"><span>Previewing sample figures so you can explore every view.</span><button class="btn sm" data-act="clear-ex">Clear examples and start my own</button></div>';
+  var seen='';try{seen=localStorage.getItem('kb-seen-ver')||''}catch(e){}
+  if(seen!==APP_VER&&!ui.hideUpdBanner){
+    return '<div class="banner" style="background:var(--surface-2);color:var(--ink);border-bottom:1px solid var(--line)"><span><span class="pill good" style="margin-right:8px;display:inline-flex;align-items:center;gap:4px">'+ic('spark')+' '+APP_VER+'</span>RupeeMate updated — unified Cashflow Budgets, Assets Allocation, live NAV/Stock sync &amp; Tax planner.</span><div class="row" style="gap:6px"><button type="button" class="btn ghost sm" data-act="open-ver-news">What’s new</button><button type="button" class="iconbtn" data-act="dismiss-ver" aria-label="Dismiss update banner" title="Dismiss">'+ic('x')+'</button></div></div>';
+  }
+  return '';
 }
 function topSpendRows(cats,ms,prevMs,cmax,withShare){
   return cats.map(function(c){
@@ -2829,11 +2836,17 @@ function vSettings(){
   '<div class="card"><div class="row"><h2>Export &amp; backups</h2><div class="qa"><button class="btn ghost sm" data-act="exp-csv-flows">'+ic('download')+'Transactions CSV</button><button class="btn ghost sm" data-act="exp-csv-nw">'+ic('download')+'Holdings CSV</button><button class="btn ghost sm" data-act="exp-json">'+ic('download')+'Download JSON</button><button class="btn ghost sm" data-act="copy-exp">'+ic('copy')+'Copy</button></div></div><p class="muted sm" style="margin:8px 0">Download spreadsheets for tax &amp; Excel, or keep a full JSON backup file.</p><textarea id="exp" readonly aria-label="Your data as text">'+esc(json)+'</textarea></div>'+
   '<div class="card"><h2>Restore from backup &amp; import statements</h2><div class="qa" style="margin-bottom:10px"><button class="btn ghost sm" data-act="imp-file-btn">'+ic('download')+'Restore .json backup</button><button class="btn ghost sm" data-act="open-stmt">'+ic('upload')+'Import bank / card statement (CSV, XLSX, PDF, SMS)</button></div><textarea id="imp" placeholder="Or paste JSON backup text here" aria-label="Paste backup"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="import">Restore</button><span class="sm '+(ui.note.indexOf('Could')===0?'bad':'good')+'" role="status">'+esc(ui.note)+'</span></div><p class="muted sm" style="margin-top:8px">Restoring JSON replaces everything currently in the app. Statement import adds selected transactions to Cashflow.</p></div>'+
   '<div class="card"><h2>Start over</h2><p class="muted sm" style="margin-bottom:10px">Load the example figures to explore, or clear everything and begin with your own.</p><div class="qa"><button class="btn ghost" data-act="load-ex">Load example data</button><button class="btn danger" data-act="ask-reset">Delete all my data</button></div></div>'+
-  '<div class="card"><h2>About your data</h2><p class="sm" style="color:var(--ink-2)">A ledger-first personal finance app with auto net worth snapshots, live MF/Stock/ETF valuation sync, CAS &amp; EPF passbook importers, loan EMI &amp; Chit schedules, financial health analytics, and Indian FY tax planning. Your figures stay in this browser'+(g.state!=='off'?' and back up to your Google Drive app folder when signed in.':' until you export or clear them.')+'</p><p class="sm" style="margin-top:8px"><a href="#news">Release notes &amp; What’s new ›</a></p></div></div>';
+  '<div class="card"><div class="row"><h2>About your data</h2><a href="#news" class="pill good" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px">'+ic('spark')+' '+APP_VER+' · What’s new ›</a></div><p class="sm" style="color:var(--ink-2);margin-top:8px">A ledger-first personal finance app with auto net worth snapshots, live MF/Stock/ETF valuation sync, CAS &amp; EPF passbook importers, loan EMI &amp; Chit schedules, financial health analytics, and Indian FY tax planning. Your figures stay in this browser'+(g.state!=='off'?' and back up to your Google Drive app folder when signed in.':' until you export or clear them.')+'</p></div></div>';
 }
 
 function vNews(){
   var items=[
+    ['9 Dec 2026 ('+APP_VER+')','Streamlined navigation, Live Market Sync & Indian FY Tax',[
+      'Merged Budgets into Cashflow (Transactions | Budgets) and Allocation into Assets, turning What’s new into a clean Settings badge.',
+      'Live search dropdown for Mutual Funds, Indian & US Stocks/ETFs, Gold ETFs, and Crypto with automatic daily valuation updates.',
+      'Periodic / quarterly village Chit Fund schedules (every 3 months, prized installment slab) and combined Interest + Chit dividends tracker.',
+      'Upcoming 30-day cashflow calendar on Overview and Sec 112A / Sec 80C Indian FY Tax & LTCG harvesting planner.'
+    ]],
     ['2 Dec 2026','Gold loans without EMI',['Gold loans now work as 6 or 12 month loans with no EMI.','Pay any amount at any time, or the full closure amount to close the loan.','Interest is tracked daily on the outstanding principal, and part payments clear interest first.','See the interest due today, the closure amount and the maturity date on each gold loan.']],
     ['28 Nov 2026','Auto snapshots, rich charts & power workflows',['Automatic monthly net worth snapshots track history without manual reminders, including backfill for skipped months.','Account Transfers and Credit Card bill payments move balances accurately without distorting income or spending.','Recurring monthly rules automatically post salary, rent, SIPs, and fixed bills on their due dates.','Interactive Net Worth (with Assets vs Debt view), Spending Pace vs last month, Allocation Drift bars, and Donut slice inspection.','Quick monthly check-in sheet lets you update all asset values and bank balances in one screen.','Loan prepayment simulator, daily Budget pace markers, Privacy mode (Shift+H), and 1-click CSV / JSON export.']],
     ['26 Nov 2026','Guided entry and clearer sections',['Assets and Liabilities now have their own pages with charts.','New Budgets page with monthly limits per category.','Overview shows a financial health score and next steps.','Settings holds appearance, exchange rates and backups.']],
@@ -3008,8 +3021,13 @@ function vCashflow(){
       return '<div class="rule-row"><span class="cell"><span class="ico sm" style="color:var('+col+')">'+ic(r.type==='trf'?'swap':catIcon(r.type,r.cat))+'</span><span><b>'+esc(r.note||r.cat)+'</b><span class="muted sm" style="display:block">'+(r.type==='inc'?'Income':r.type==='inv'?'Investment':r.type==='trf'?'Transfer':'Expense')+' · Day '+r.day+(a?' · '+esc(accName(a)):'')+(r.active===false?' · Paused':'')+'</span></span></span>'+
         '<div class="acts"><span class="mono sm" style="margin-right:6px">'+fmtINR(r.amt)+'</span><button type="button" class="btn ghost sm" data-act="tog-rec" data-id="'+esc(r.id)+'">'+(r.active===false?'Resume':'Pause')+'</button><button type="button" class="iconbtn del" data-act="del-rec" data-id="'+esc(r.id)+'" aria-label="Remove rule">'+ic('trash')+'</button></div></div>';
     }).join('')+'</div>':'<p class="muted sm">Save salary, rent, SIPs, or EMIs once and RupeeMate posts them automatically on their monthly date.</p>')+'</div>';
+  var overBCount=S.budgets.filter(function(b){return (ms.cats[b.cat]||0)>b.limit}).length;
+  var cfModeSeg='<div class="seg-sm" role="tablist" aria-label="Cashflow mode"><button type="button" role="tab" data-act="cf-tab" data-v="all" aria-pressed="'+(ui.cfTab!=='budgets')+'">Transactions</button><button type="button" role="tab" data-act="cf-tab" data-v="budgets" aria-pressed="'+(ui.cfTab==='budgets')+'">Budgets ('+S.budgets.length+')'+(overBCount?' · <span class="bad">'+overBCount+' over</span>':'')+'</button></div>';
+  if(ui.cfTab==='budgets'){
+    return '<div class="stack-v"><div class="card mob-hero-accent" style="padding:12px 16px"><div class="row"><h2>Cashflow &amp; Budgets</h2>'+cfModeSeg+'</div></div>'+vBudgets()+'</div>';
+  }
   return '<div class="stack-v">'+
-  '<div class="card mob-hero-accent"><div class="row"><h2>Month</h2><div class="row"><div class="monthnav"><button class="btn ghost sm" data-act="m-prev" aria-label="Previous month">‹</button><b>'+esc(monthLabel(k))+'</b><button class="btn ghost sm" data-act="m-next" aria-label="Next month">›</button></div>'+(k!==curM?'<button class="btn ghost sm" data-act="m-now">Today</button>':'')+'<button type="button" class="btn ghost sm" data-act="open-stmt" title="Import CSV, XLSX, PDF statement or paste SMS">'+ic('upload')+'Import statement</button>'+plusBtn('open-txn','Add transaction')+'</div></div>'+
+  '<div class="card mob-hero-accent"><div class="row" style="margin-bottom:8px"><h2>Month</h2>'+cfModeSeg+'</div><div class="row"><div class="row"><div class="monthnav"><button class="btn ghost sm" data-act="m-prev" aria-label="Previous month">‹</button><b>'+esc(monthLabel(k))+'</b><button class="btn ghost sm" data-act="m-next" aria-label="Next month">›</button></div>'+(k!==curM?'<button class="btn ghost sm" data-act="m-now">Today</button>':'')+'<button type="button" class="btn ghost sm" data-act="open-stmt" title="Import CSV, XLSX, PDF statement or paste SMS">'+ic('upload')+'Import statement</button>'+plusBtn('open-txn','Add transaction')+'</div></div>'+
   '<div class="g3 stat3"><div class="tile-link" role="button" tabindex="0" data-act="txn-f" data-v="inc" title="Show income transactions"><p class="muted sm">Income</p><div class="mid">'+fmtINR(ms.inc)+'</div></div><div class="tile-link" role="button" tabindex="0" data-act="txn-f" data-v="exp" title="Show spending transactions"><p class="muted sm">Spending</p><div class="mid">'+fmtINR(ms.exp)+'</div></div><div class="tile-link" role="button" tabindex="0" data-act="txn-f" data-v="all" title="Show all transactions"><p class="muted sm">Saved</p><div class="mid '+(ms.inc-ms.exp>=0?'good':'bad')+'">'+fmtINR(ms.inc-ms.exp)+'</div><p class="sm muted">Savings rate '+(ms.rate==null?'–':pc(ms.rate,0))+(ms.inv>0?' · Invested '+fmtC(ms.inv):'')+(ms.trf>0?' · Transfers '+fmtC(ms.trf):'')+(ms.excl>0?' · Excluded '+fmtC(ms.excl):'')+'</p></div></div>'+cfRatio+'</div>'+
   tabs+chartsHtml+invHtml+txnsHtml+recHtml+'</div>';
 }
@@ -3380,7 +3398,7 @@ function vTax(){
 function render(){
   if(ctip)ctip.hidden=true;
   var v=ui.view;
-  var body=v==='accounts'?vAccounts():v==='analytics'?vAnalytics():v==='assets'?vAssets():v==='maturity'?vMaturity():v==='liabilities'?vLiab():v==='budgets'?vBudgets():v==='settings'?vSettings():v==='news'?vNews():v==='cashflow'?vCashflow():v==='lent'?vLent():v==='goals'?vGoals():v==='health'?vHealth():v==='tax'?vTax():v==='allocation'?vAssets():vOverview();
+  var body=v==='accounts'?vAccounts():v==='analytics'?vAnalytics():v==='assets'?vAssets():v==='maturity'?vMaturity():v==='liabilities'?vLiab():v==='budgets'?vCashflow():v==='settings'?vSettings():v==='news'?vNews():v==='cashflow'?vCashflow():v==='lent'?vLent():v==='goals'?vGoals():v==='health'?vHealth():v==='tax'?vTax():v==='allocation'?vAssets():vOverview();
   app.innerHTML=banner()+'<div class="shell"><div class="side-sp"></div>'+sidebar()+mobileHead()+'<main class="main">'+desktopHead()+'<div class="main-in">'+body+'</div></main>'+bottomNav()+'</div>';
 }
 function setStatus(t){statusTxt=t;var el=document.getElementById('status');if(el)el.textContent=t}
@@ -3389,7 +3407,9 @@ function route(){
   if(h==='holdings')h='assets';
   if(h==='safety')h='health';
   if(h==='allocation'){ui.view='assets';ui.clsView='';ui.assetTab='allocation';return}
+  if(h==='budgets'){ui.view='cashflow';ui.clsView='';ui.cfTab='budgets';return}
   if(h==='assets')ui.assetTab='holdings';
+  if(h==='cashflow'&&ui.cfTab==='budgets')ui.cfTab='all';
   if(h.indexOf('assets/')===0){
     var ck=h.slice(7);
     if(ADDABLE.indexOf(ck)>=0){ui.view='assets';ui.clsView=ck;return}
@@ -4832,7 +4852,8 @@ app.addEventListener('click',function(e){
   if(act==='asset-tab'){ui.assetTab=b.dataset.v||'holdings';render();return}
   if(act==='an-clr'){ui.anAcc='';ui.anCat='';render();return}
   function goCashflow(tp,cat,q){
-    if(ui.view==='overview'||ui.view==='budgets')ui.month=focusMonth();
+    if(ui.view==='overview'||ui.view==='budgets'||ui.cfTab==='budgets')ui.month=focusMonth();
+    ui.cfTab='all';
     ui.txnF=tp||'all';ui.txnCat=cat||'';ui.txnQ=q||'';ui.txnLim=10;
     if(ui.view!=='cashflow')location.hash='#cashflow';else render();
   }
@@ -4888,6 +4909,8 @@ app.addEventListener('click',function(e){
   if(act==='load-ex'){S=normalize(examples());syncMaturityAssets();ui.month=focusMonth();update();return}
   if(act==='open-lent'){openSheet('lent');return}
   if(act==='open-pay'){openSheet('pay',id);return}
+  if(act==='open-ver-news'){try{localStorage.setItem('kb-seen-ver',APP_VER)}catch(ev){}ui.hideUpdBanner=true;location.hash='#news';return}
+  if(act==='dismiss-ver'){try{localStorage.setItem('kb-seen-ver',APP_VER)}catch(ev){}ui.hideUpdBanner=true;render();return}
   if(act==='tog-rec'){var rc=S.recur.filter(function(x){return x.id===id})[0];if(rc)rc.active=(rc.active===false)}
   else if(act==='del-rec'){rm('recur')}
   else if(act==='del-snap'){rm('snaps');update(true);return}
