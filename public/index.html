@@ -913,7 +913,7 @@ var BANKS=[
 var BROKERS=['Zerodha','Groww','Upstox','Angel One','ICICI Direct','HDFC Securities','Kotak Securities','Axis Direct','5paisa','Dhan','Sharekhan','Motilal Oswal','Other broker'];
 var WALLETS=['Paytm','PhonePe','Google Pay','Amazon Pay','MobiKwik','FreeCharge','Other wallet'];
 var CUR={INR:'₹',USD:'$',EUR:'€',GBP:'£'};
-var APP_VER='v56';
+var APP_VER='v57';
 var VIEWS=['overview','analytics','cashflow','budgets','assets','maturity','liabilities','accounts','lent','health','goals','tax','allocation','settings','news'];
 var MAINNAV=['overview','analytics','cashflow','assets','maturity','liabilities','accounts','lent'], PLANNAV=['health','goals','tax'], FOOTNAV=['settings'];
 var VIEWNAMES={overview:'Overview',analytics:'Analytics',accounts:'Accounts',assets:'Assets',maturity:'FD & Chit tracker',liabilities:'Liabilities',budgets:'Budgets (in Cashflow)',settings:'Settings',news:"What's new",cashflow:'Cashflow',lent:'Money lent',goals:'Goals',health:'Financial health',tax:'Tax & LTCG',allocation:'Allocation & Rebalance'};
@@ -2519,7 +2519,9 @@ function assetRowsHtml(list,showClass){
       var mk=a.mktMeta;
       subTag='<span class="muted" style="display:block;font-size:11px;font-family:var(--font)">'+(mk.units>0?nf2.format(Math.round(mk.units*1000)/1000)+' u':'')+(mk.price>0?(mk.units>0?' · ':'')+fmtVal(mk.price,a.cur)+(mk.priceDate?' ('+esc(dayLabel(mk.priceDate))+')':''):'')+'</span>';
     }
-    return '<tr><td><div class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><div><a href="#assets/'+esc(a.cls)+'" style="color:inherit;text-decoration:none;font-weight:500">'+esc(a.name)+'</a>'+subTag+'</div></div></td>'+(showClass?'<td><a href="#assets/'+esc(a.cls)+'" class="muted" style="text-decoration:none">'+esc(c.n)+'</a></td>':'')+'<td class="r mono">'+(a.inv>0?fmtVal(a.inv,a.cur):'–')+'</td><td class="r mono">'+fmtVal(a.val,a.cur)+'</td><td class="r mono '+tone+'">'+(r?(r.amt>=0?'+':'−')+fmtINR(Math.abs(r.amt)):'–')+'</td><td class="r mono '+tone+'">'+(r?sp(r.pct):'–')+'</td><td class="r mono">'+(a.bd?esc(fmtDate(a.bd)):'–')+'</td><td class="r mono">'+(r&&r.cagr!=null?sp(r.cagr):'–')+epfSub+'</td><td class="r"><div class="acts">'+assetRowActs(a.id)+'</div></td></tr>';
+    var bdCell=a.bd?esc(fmtDate(a.bd)):(r?'<button type="button" class="link" style="font-size:11px" data-act="edit" data-k="asset" data-id="'+esc(a.id)+'" title="Add purchase date to calculate XIRR">Add buy date</button>':'–');
+    var xirrCell=(r&&r.cagr!=null)?sp(r.cagr):(r&&!a.bd?'<button type="button" class="chip" style="padding:2px 7px;font-size:10.5px" data-act="edit" data-k="asset" data-id="'+esc(a.id)+'" title="Add buy date to calculate yearly rate">Add buy date</button>':(r?'<span class="muted sm" title="Yearly rate shows after 3 months">&lt;3m held</span>':'–'));
+    return '<tr><td><div class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><div><a href="#assets/'+esc(a.cls)+'" style="color:inherit;text-decoration:none;font-weight:500">'+esc(a.name)+'</a>'+subTag+'</div></div></td>'+(showClass?'<td><a href="#assets/'+esc(a.cls)+'" class="muted" style="text-decoration:none">'+esc(c.n)+'</a></td>':'')+'<td class="r mono">'+(a.inv>0?fmtVal(a.inv,a.cur):'–')+'</td><td class="r mono">'+fmtVal(a.val,a.cur)+'</td><td class="r mono '+tone+'">'+(r?(r.amt>=0?'+':'−')+fmtINR(Math.abs(r.amt)):'–')+'</td><td class="r mono '+tone+'">'+(r?sp(r.pct):'–')+'</td><td class="r mono">'+bdCell+'</td><td class="r mono">'+xirrCell+epfSub+'</td><td class="r"><div class="acts">'+assetRowActs(a.id)+'</div></td></tr>';
   }).join('');
 }
 function assetMobHtml(list,totalAmt){
@@ -2534,8 +2536,9 @@ function assetMobHtml(list,totalAmt){
     else if(isChitAsset(a)){var ccM=chitCalc(a);if(ccM.hasTerms)extraMeta+='<span>'+ccM.paidCount+'/'+ccM.months+' paid'+(ccM.isPrized?' · Prized #'+ccM.prizeMonth:'')+'</span>'}
     else if(a.cls==='mf'&&a.mfMeta&&a.mfMeta.units>0){extraMeta+='<span>'+nf2.format(Math.round(a.mfMeta.units*100)/100)+' u'+(a.mfMeta.nav>0?' · NAV ₹'+nf2.format(a.mfMeta.nav):'')+'</span>'}
     else if(MKT_CLS.indexOf(a.cls)>=0&&a.mktMeta&&a.mktMeta.units>0){extraMeta+='<span>'+nf2.format(Math.round(a.mktMeta.units*1000)/1000)+' u'+(a.mktMeta.price>0?' · '+fmtVal(a.mktMeta.price,a.cur):'')+(a.mktMeta.priceDate?' ('+fmtDate(a.mktMeta.priceDate)+')':'')+'</span>'}
+    var mobXirr=(r&&r.cagr!=null)?'<span>'+sp(r.cagr)+' / yr</span>':(r&&!a.bd?'<span><button type="button" class="chip" style="padding:1px 7px;font-size:10.5px" data-act="edit" data-k="asset" data-id="'+esc(a.id)+'">Add buy date</button></span>':(r?'<span>&lt;3m held</span>':''));
     var meta=(a.inv>0?'<span>Invested '+fmtVal(a.inv,a.cur)+'</span>':'<span>No invested cost</span>')+
-      (r&&r.cagr!=null?'<span>'+sp(r.cagr)+' / yr</span>':'')+
+      mobXirr+
       extraMeta+(lotsN>1?'<span>'+lotsN+' entries</span>':'')+(share>0?'<span>'+share.toFixed(0)+'% share</span>':'');
     return mobCard({ico:c.i,col:c.c,href:'#assets/'+a.cls,title:a.name,sub:esc(c.n)+(a.bd?' · '+esc(fmtDate(a.bd)):''),val:valTxt,rsub:rsub,rtone:tone,rpill:true,bar:share,meta:meta,acts:assetRowActs(a.id)});
   }).join('');
@@ -3556,8 +3559,41 @@ function providerField(type,val){
   else{var l=t.p==='broker'?BROKERS:WALLETS;h+=l.map(function(b){return '<option'+(b===val?' selected':'')+'>'+esc(b)+'</option>'}).join('')}
   return h+'</select></label>';
 }
+function cmdParseNL(q){
+  var raw=String(q||'').trim();
+  if(!raw)return null;
+  var acc=defaultAccId(), accObj=acc?accOf(acc):null;
+  var mL=raw.match(/^(?:lent|loaned)\s+(?:to\s+)?(?:₹|rs\.?|inr\s*)?([\d,]+(?:\.\d+)?)(?:\s+(.*))?$/i);
+  if(!mL){
+    var mL2=raw.match(/^(?:lent|loaned)\s+(?:to\s+)?([a-z][a-z .'-]{1,30}?)\s+(?:₹|rs\.?|inr\s*)?([\d,]+(?:\.\d+)?)(?:\s+(\d+(?:\.\d+)?)\s*%)?$/i);
+    if(mL2)mL=[mL2[0],mL2[2],mL2[1]+(mL2[3]?(' '+mL2[3]+'%'):'')];
+  }
+  if(mL){
+    var pAmt=num(mL[1]), restL=String(mL[2]||'').trim(), rateL=0;
+    var rmL=restL.match(/(\d+(?:\.\d+)?)\s*%/);
+    if(rmL){rateL=Math.max(0,parseFloat(rmL[1])||0);restL=restL.replace(rmL[0],'').trim()}
+    restL=restL.replace(/^(?:to|for)\s+/i,'').replace(/@\s*$/,'').trim();
+    if(pAmt>0){
+      var bName=restL?(restL.charAt(0).toUpperCase()+restL.slice(1)):'Friend';
+      return {k:'nl',v:JSON.stringify({act:'lent',amt:pAmt,name:bName,rate:rateL,acc:acc}),title:'Lend '+fmtINR(pAmt)+' to '+bName+(rateL>0?' ('+rateL+'%/yr)':''),sub:'Save directly in Money lent'+(accObj?' · from '+accName(accObj):'')+' · Press Enter',ic:'user',col:'--c5',r:'Quick Lend'};
+    }
+  }
+  var mE=raw.match(/^(spent|paid|expense|bought|debited|earned|received|salary|income|credited|invested|sip)\s+(?:₹|rs\.?|inr\s*)?([\d,]+(?:\.\d+)?)(?:\s+(.*))?$/i);
+  if(mE){
+    var verb=mE[1].toLowerCase(), amt=num(mE[2]), noteRaw=String(mE[3]||'').replace(/^(?:at|on|for|from|in|to)\s+/i,'').trim();
+    if(amt>0){
+      var tp=(/earned|received|salary|income|credited/.test(verb))?'inc':(/invested|sip/.test(verb))?'inv':'exp';
+      var noteC=noteRaw?(noteRaw.charAt(0).toUpperCase()+noteRaw.slice(1)):'';
+      var cat=guessCat(noteC||' '+verb,tp);
+      var tLbl=tp==='inc'?'income':tp==='inv'?'investment':'expense';
+      return {k:'nl',v:JSON.stringify({act:'txn',type:tp,amt:amt,cat:cat,note:noteC,acc:acc}),title:'Log '+fmtINR(amt)+' '+tLbl+' · '+(noteC||cat),sub:cat+(accObj?(tp==='inc'?' · to ':' · from ')+accName(accObj):'')+' · Press Enter',ic:catIcon(tp,cat),col:(tp==='inc'?'--good':tp==='inv'?'--c2':'--c1'),r:'Quick Log'};
+    }
+  }
+  return null;
+}
 function cmdItems(q){
   var qt=String(q||'').trim().toLowerCase(), all=[];
+  var nl=cmdParseNL(q);
   VIEWS.forEach(function(v){all.push({k:'go',v:v,title:VIEWNAMES[v],sub:'Open section',ic:NAVICON[v],col:'--accent',r:'Page'})});
   [
     ['txn','Add transaction','Log expense or income','wallet','--c1'],
@@ -3597,7 +3633,8 @@ function cmdItems(q){
   [['light','Light theme','Warm stone & forest emerald','sun','--c5'],['dark','Dark theme','Obsidian surface & bright emerald','moon','--c3'],['heritage','Heritage theme','Cream paper & engraved serif','gem','--c2']]
     .forEach(function(t){all.push({k:'theme',v:t[0],title:t[1],sub:t[2],ic:t[3],col:t[4],r:'Theme'})});
   if(!qt)return all.slice(0,15);
-  return all.filter(function(it){return (it.title+' '+it.sub+' '+it.r).toLowerCase().indexOf(qt)>=0}).slice(0,15);
+  var filtered=all.filter(function(it){return (it.title+' '+it.sub+' '+it.r).toLowerCase().indexOf(qt)>=0});
+  return (nl?[nl].concat(filtered):filtered).slice(0,15);
 }
 function cmdListHtml(q,sel){
   var items=cmdItems(q);
@@ -3981,9 +4018,9 @@ function sheetBody(){
   }
   if(s.edit){title=k==='lent'?'Edit loan':title.replace(/^(Add|New)\s+/,'Edit ')}
   if(k==='cmd'){
-    return {title:'Find & quick actions',html:'<div class="cmd-in">'+ic('search')+'<input id="cmd-q" data-s="q" placeholder="Jump to a page, add record, or search holdings…" value="'+esc(d.q)+'" autocomplete="off" aria-label="Search commands"></div>'+
+    return {title:'Find & quick actions',html:'<div class="cmd-in">'+ic('search')+'<input id="cmd-q" data-s="q" placeholder="Type &quot;spent 450 swiggy&quot;, &quot;lent 5000 ravi&quot;, or search…" value="'+esc(d.q)+'" autocomplete="off" aria-label="Search commands"></div>'+
       '<div class="cmd-list" id="cmd-list" role="listbox">'+cmdListHtml(d.q,d.idx)+'</div>'+
-      '<p class="muted sm" style="margin-top:10px">Use ↑ ↓ arrows and Enter, or Esc to close.</p>'};
+      '<p class="muted sm" style="margin-top:10px">Quick log examples: <code>spent 450 swiggy</code> · <code>earned 5000 bonus</code> · <code>lent 5000 ravi</code>. Use ↑ ↓ and Enter.</p>'};
   }
   if(k==='add'){
     var qcard=function(kind,icon,col,title0,sub){
@@ -4010,6 +4047,9 @@ function sheetBody(){
       '<div style="margin-top:14px">'+appearanceSeg('data-sa="menu-theme" data-v')+'</div>'+
       (acct?'<div style="margin-top:8px">'+acct+'</div>':'')+
       '<p class="status" style="margin-top:12px">'+esc(statusTxt)+'</p>'};
+  }
+  if(k==='clean-ex'){
+    return {title:'Clear sample demo data?',html:'<p style="margin:10px 0 16px">You just added your own entry while demo sample figures are still loaded. Clear the sample data so your totals reflect only your entries?</p><div class="two"><button type="button" class="btn ghost big" data-sa="close">Keep both for now</button><button type="button" class="btn big" data-sa="prompt-keep-mine">Clear sample data &amp; keep mine</button></div>'};
   }
   if(k==='reset'){
     return {title:'Delete all data',html:'<p style="margin:10px 0 16px">This clears every account, holding, loan, transaction and goal from this app. It cannot be undone. Back up first from Settings if you want a copy.</p><div class="two"><button type="button" class="btn ghost big" data-sa="close">Cancel</button><button type="button" class="btn danger big" data-sa="save">Delete everything</button></div>'};
@@ -4425,8 +4465,26 @@ function saveSheet0(){
     if(!(num(d.today)>0)){s.err='Enter what the goal costs today.';return renderSheet()}
     put('goals',{name:n3,today:Math.max(0,num(d.today)),years:Math.max(0,num(d.years)),infl:Math.max(0,num(d.infl)),ret:Math.max(0,num(d.ret)),saved:Math.max(0,num(d.saved)),links:Object.keys(d.links||{}).map(function(k){return {k:k,p:d.links[k]}}).filter(function(l){return l.p>0})});
   }
+  var wasExAdd=(!ed&&['asset','acct','txn','lent','liab','budget','goal','cas','epf','stmt'].indexOf(k)>=0);
   closeSheet();
   update();
+  if(wasExAdd&&S.examples&&!ui.promptedExClean){
+    ui.promptedExClean=true;
+    setTimeout(function(){if(!ui.sheet&&S.examples)openSheet('clean-ex')},60);
+  }
+}
+function stripSampleData(){
+  ['accounts','lent','budgets','assets','liabs','snaps','flows','goals','recur'].forEach(function(k){
+    S[k]=(S[k]||[]).filter(function(x){return x&&!isSampleId(x.id)});
+  });
+  var ownMap=S.assets.reduce(function(m,a){m['a:'+a.id]=1;return m},{});
+  S.accounts.forEach(function(a){ownMap['c:'+a.id]=1});
+  S.goals.forEach(function(g){if(Array.isArray(g.links))g.links=g.links.filter(function(l){return ownMap[l.k]})});
+  if(!hasPortfolioData())S.safety=defaults().safety;
+  S.examples=false;
+  ui.month=focusMonth();
+  syncAutoSnapshots();
+  ui.note='Removed sample data and kept your entries.';
 }
 host.addEventListener('click',function(e){
   var b=e.target.closest('[data-sa]');
@@ -4434,11 +4492,30 @@ host.addEventListener('click',function(e){
   var a=b.dataset.sa, v=b.dataset.v, s=ui.sheet, d=s.d;
   if(a==='scrim'){if(e.target===b)closeSheet();return}
   if(a==='close'){closeSheet();return}
+  if(a==='prompt-keep-mine'){stripSampleData();closeSheet();update();return}
   if(a==='menu-go'){closeSheet();if(location.hash!=='#'+v)location.hash='#'+v;else{route();render();window.scrollTo(0,0)}return}
   if(a==='add-go'){closeSheet();openSheet(v);return}
   if(a==='cmd-run'){
     var ck=b.dataset.k;
     if(ck==='go'){closeSheet();if(location.hash!=='#'+v)location.hash='#'+v;else{route();render();window.scrollTo(0,0)}}
+    else if(ck==='nl'){
+      try{
+        var np=JSON.parse(v), dtNl=today();
+        if(np.act==='txn'){
+          var aNl=Math.round(np.amt);
+          S.flows.push({id:uid(),d:dtNl,type:np.type,cat:np.cat,note:np.note,amt:aNl,acc:np.acc||'',toAcc:''});
+          ui.month=monthKey(dtNl);
+          ui.note='Logged '+fmtINR(aNl)+' '+(np.note||np.cat)+'.';
+        }else if(np.act==='lent'){
+          var pNl=Math.round(np.amt);
+          S.lent.push({id:uid(),name:np.name,princ:pNl,rate:np.rate||0,d:dtNl,recv:0});
+          if(np.acc)S.flows.push({id:uid(),d:dtNl,type:'trf',cat:'Lent out',note:'Lent to '+np.name,amt:pNl,acc:np.acc,toAcc:''});
+          ui.note='Recorded '+fmtINR(pNl)+' lent to '+np.name+'.';
+        }
+        closeSheet();update();
+        if(S.examples&&!ui.promptedExClean){ui.promptedExClean=true;setTimeout(function(){if(!ui.sheet&&S.examples)openSheet('clean-ex')},60)}
+      }catch(en){closeSheet()}
+    }
     else if(ck==='add'){closeSheet();var avP=v.split('|');openSheet(avP[0],avP[1]||'')}
     else if(ck==='theme'){closeSheet();setTheme(v)}
     else if(ck==='act'){closeSheet();if(v==='priv-toggle')togglePriv();else if(v==='exp-csv-flows')exportFlowsCSV();else if(v==='exp-csv-nw')exportHoldingsCSV();else if(v==='refresh-navs')syncMarketPrices(false)}
@@ -4918,19 +4995,7 @@ app.addEventListener('click',function(e){
   else if(act==='m-next'){ui.month=shiftMonth(ui.month,1);ui.txnLim=10;render();return}
   else if(act==='m-now'){ui.month=monthKey(today());ui.txnLim=10;render();return}
   else if(act==='snap'){var t=totals(),d=today();S.snaps=S.snaps.filter(function(s){return s.d!==d});S.snaps.push({id:uid(),d:d,a:t.a,l:t.l});update(true);return}
-  else if(act==='keep-mine'){
-    ['accounts','lent','budgets','assets','liabs','snaps','flows','goals','recur'].forEach(function(k){
-      S[k]=(S[k]||[]).filter(function(x){return x&&!isSampleId(x.id)});
-    });
-    var ownMap=S.assets.reduce(function(m,a){m['a:'+a.id]=1;return m},{});
-    S.accounts.forEach(function(a){ownMap['c:'+a.id]=1});
-    S.goals.forEach(function(g){if(Array.isArray(g.links))g.links=g.links.filter(function(l){return ownMap[l.k]})});
-    if(!hasPortfolioData())S.safety=defaults().safety;
-    S.examples=false;
-    ui.month=focusMonth();
-    syncAutoSnapshots();
-    ui.note='Removed sample data and kept your entries.';
-  }
+  else if(act==='keep-mine'){stripSampleData()}
   else if(act==='clear-ex'){var keep=defaults();S.accounts=[];S.lent=[];S.budgets=[];S.assets=[];S.liabs=[];S.snaps=[];S.flows=[];S.goals=[];S.recur=[];S.safety=keep.safety;S.examples=false}
   else return;
   update();
