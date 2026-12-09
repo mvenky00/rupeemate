@@ -589,13 +589,13 @@ button,a{-webkit-tap-highlight-color:transparent}
   .ov-nw{order:2}
   .ov-kpi{order:3}
   .ov-month{order:4}
-  .ov-trend{order:5}
-  .ov-health{order:6}
-  .ov-goals{order:7}
-  .ov-safety{order:8}
-  .ov-tips{order:9}
-  .ov-mat-alert{order:10}
-  .ov-up30{order:11}
+  .ov-up30{order:5}
+  .ov-mat-alert{order:6}
+  .ov-trend{order:7}
+  .ov-health{order:8}
+  .ov-goals{order:9}
+  .ov-safety{order:10}
+  .ov-tips{order:11}
   .ov-drive{order:12}
   .big{font-size:clamp(28px,7.6vw,36px);line-height:1.08}
   .mid{font-size:19px;line-height:1.15}
@@ -915,7 +915,7 @@ var BANKS=[
 var BROKERS=['Zerodha','Groww','Upstox','Angel One','ICICI Direct','HDFC Securities','Kotak Securities','Axis Direct','5paisa','Dhan','Sharekhan','Motilal Oswal','Other broker'];
 var WALLETS=['Paytm','PhonePe','Google Pay','Amazon Pay','MobiKwik','FreeCharge','Other wallet'];
 var CUR={INR:'₹',USD:'$',EUR:'€',GBP:'£'};
-var APP_VER='v58';
+var APP_VER='v59';
 var VIEWS=['overview','analytics','cashflow','budgets','assets','maturity','liabilities','accounts','lent','health','goals','tax','allocation','settings','news'];
 var MAINNAV=['overview','analytics','cashflow','assets','maturity','liabilities','accounts','lent'], PLANNAV=['health','goals','tax'], FOOTNAV=['settings'];
 var VIEWNAMES={overview:'Overview',analytics:'Analytics',accounts:'Accounts',assets:'Assets',maturity:'FD & Chit tracker',liabilities:'Liabilities',budgets:'Budgets (in Cashflow)',settings:'Settings',news:"What's new",cashflow:'Cashflow',lent:'Money lent',goals:'Goals',health:'Financial health',tax:'Tax & LTCG',allocation:'Allocation & Rebalance'};
@@ -1825,6 +1825,17 @@ function upcoming30Days(){
   (S.accounts||[]).forEach(function(a){if(a.type!=='card')liqCash+=Math.max(0,accBal(a))});
   return {events:evs,inTot:inTot,outTot:outTot,net:inTot-outTot,liqCash:liqCash,covered:liqCash>=outTot};
 }
+function upcoming30CardHtml(compact){
+  var up30=upcoming30Days(), t0Up=today(), vis=compact?up30.events.slice(0,2):up30.events;
+  var rows=vis.map(function(e){
+    var dDiff=daysBetweenISO(t0Up,e.d), dTag=e.overdue?'Overdue':dDiff===0?'Today':dDiff===1?'Tomorrow':'In '+dDiff+'d';
+    var actH=e.act?'<button type="button" class="btn ghost sm" data-act="'+esc(e.act)+'" data-id="'+esc(e.aid||'')+'">Log</button>':'';
+    return '<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line);gap:10px"><span class="cell" style="min-width:0;flex:1"><span class="ico sm" style="color:var('+(e.dir==='in'?'--good':'--c1')+')">'+ic(e.ico||'cal')+'</span><span class="min0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><a href="'+esc(e.href)+'" style="color:inherit;text-decoration:none">'+esc(e.title)+'</a></b><span class="muted sm">'+esc(fmtDate(e.d))+' · '+esc(dTag)+' · '+esc(e.sub)+'</span></span></span><span class="row" style="gap:8px;flex:none"><span class="mono '+(e.isTrf?'muted':e.dir==='in'?'good':'bad')+'">'+(e.dir==='in'?'+':'−')+fmtINR(e.amt)+'</span>'+actH+'</span></div>';
+  }).join('');
+  var headAct=compact?'<button type="button" class="btn ghost sm" data-act="go-upcoming">Full schedule ('+up30.events.length+') ›</button>':(up30.events.length?'<span class="pill '+(up30.covered?'good':'warn')+'">'+(up30.covered?'Liquid cash '+fmtC(up30.liqCash)+' covers bills':'Liquid cash '+fmtC(up30.liqCash)+' vs '+fmtC(up30.outTot)+' due')+'</span>':'');
+  return '<div class="card'+(compact?' ov-up30':'')+'"><div class="row" style="flex-wrap:wrap;gap:8px"><div><h2>Upcoming 30 days</h2>'+(compact?'':'<p class="muted sm">Scheduled EMIs, SIPs, recurring bills, Chits &amp; FD maturities</p>')+'</div>'+headAct+'</div>'+
+    (up30.events.length?'<div class="nw-stats" style="margin:8px 0 6px"><span>Inflows: <b class="good">+'+fmtINR(up30.inTot)+'</b></span><span>Outflows: <b class="bad">−'+fmtINR(up30.outTot)+'</b></span><span>Net 30d: <b class="'+(up30.net>=0?'good':'bad')+'">'+(up30.net>=0?'+':'−')+fmtINR(Math.abs(up30.net))+'</b></span>'+(compact?'<span>Cash: <b class="'+(up30.covered?'good':'warn')+'">'+fmtC(up30.liqCash)+'</b></span>':'')+'</div><div>'+rows+'</div>':'<p class="muted" style="margin-top:8px">No upcoming EMIs, Chits, FD maturities, or active recurring rules in the next 30 days.</p>')+'</div>';
+}
 function taxSummary(){
   var tNow=today(), yr=+tNow.slice(0,4), mo=+tNow.slice(5,7);
   var fyStart=mo>=4?yr:yr-1, fyLbl='FY '+fyStart+'–'+String(fyStart+1).slice(2);
@@ -2466,14 +2477,7 @@ function vOverview(){
     '<div class="g3 stat3" style="grid-template-columns:repeat(auto-fit,minmax(96px,1fr))"><div class="tile-link" role="button" tabindex="0" data-act="go-type" data-v="inc" title="View income in Cashflow"><p class="muted sm">Income</p><div class="mid">'+fmtC(ms.inc)+'</div></div><div class="tile-link" role="button" tabindex="0" data-act="go-type" data-v="exp" title="View spending in Cashflow"><p class="muted sm">Spending</p><div class="mid">'+fmtC(ms.exp)+'</div></div><div class="tile-link" role="button" tabindex="0" data-act="go-type" data-v="all" title="Open Cashflow"><p class="muted sm">Saved</p><div class="mid '+(ms.inc-ms.exp>=0?'good':'bad')+'">'+fmtC(ms.inc-ms.exp)+'</div></div></div>'+
     (cats.length?'<p class="muted sm" style="margin:16px 0 8px">Top spending · tap to filter</p>'+topSpendRows(cats,ms,prevMs,cmax,false):'<p class="muted" style="margin-top:14px">No spending logged this month.</p>')+'</div>'+
     '<div class="card ov-tips"><h2>Next steps</h2>'+(tips.length?tips.map(function(x){return '<a class="tip '+x.tone+'" href="'+x.href+'"><span class="ico">'+ic(x.icon)+'</span><span><b>'+esc(x.title)+'</b><span class="t">'+esc(x.text)+'</span></span></a>'}).join(''):'<p class="muted">Nothing needs attention right now. Keep logging and this list updates itself.</p>')+'</div></div>';
-  var up30=upcoming30Days(), t0Up=today();
-  var up30Rows=up30.events.slice(0,6).map(function(e){
-    var dDiff=daysBetweenISO(t0Up,e.d), dTag=e.overdue?'Overdue':dDiff===0?'Today':dDiff===1?'Tomorrow':'In '+dDiff+'d';
-    var actH=e.act?'<button type="button" class="btn ghost sm" data-act="'+esc(e.act)+'" data-id="'+esc(e.aid||'')+'">Log</button>':'';
-    return '<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line);gap:10px"><span class="cell" style="min-width:0;flex:1"><span class="ico sm" style="color:var('+(e.dir==='in'?'--good':'--c1')+')">'+ic(e.ico||'cal')+'</span><span class="min0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><a href="'+esc(e.href)+'" style="color:inherit;text-decoration:none">'+esc(e.title)+'</a></b><span class="muted sm">'+esc(fmtDate(e.d))+' · '+esc(dTag)+' · '+esc(e.sub)+'</span></span></span><span class="row" style="gap:8px;flex:none"><span class="mono '+(e.isTrf?'muted':e.dir==='in'?'good':'bad')+'">'+(e.dir==='in'?'+':'−')+fmtINR(e.amt)+'</span>'+actH+'</span></div>';
-  }).join('');
-  out+='<div class="card ov-up30"><div class="row" style="flex-wrap:wrap;gap:8px"><div><h2>Upcoming 30 days</h2><p class="muted sm">Scheduled EMIs, SIPs, recurring bills, Chits &amp; FD maturities</p></div>'+(up30.events.length?'<span class="pill '+(up30.covered?'good':'warn')+'">'+(up30.covered?'Liquid cash '+fmtC(up30.liqCash)+' covers bills':'Liquid cash '+fmtC(up30.liqCash)+' vs '+fmtC(up30.outTot)+' due')+'</span>':'')+'</div>'+
-    (up30.events.length?'<div class="nw-stats" style="margin:8px 0 6px"><span>Expected inflows: <b class="good">+'+fmtINR(up30.inTot)+'</b></span><span>Due outflows: <b class="bad">−'+fmtINR(up30.outTot)+'</b></span><span>Net 30d impact: <b class="'+(up30.net>=0?'good':'bad')+'">'+(up30.net>=0?'+':'−')+fmtINR(Math.abs(up30.net))+'</b></span></div><div>'+up30Rows+'</div>'+(up30.events.length>6?'<p class="muted sm" style="margin-top:8px">+'+(up30.events.length-6)+' more scheduled item'+(up30.events.length-6===1?'':'s')+' across Cashflow, Liabilities &amp; Tracker.</p>':''):'<p class="muted" style="margin-top:8px">No upcoming EMIs, Chits, FD maturities, or active recurring rules in the next 30 days.</p>')+'</div>';
+  out+=upcoming30CardHtml(true);
   out+='<div class="sec-div desk-only">Protection &amp; goals</div>';
   out+='<div class="g2 ov-g2"><div class="card ov-safety"><div class="row"><h2>Protection &amp; runway</h2><a class="sm" href="#health">Financial health</a></div>'+
     (h.score==null?'<p class="muted">Log some spending and income to score your protection.</p>':'<div class="row"><div class="mid">'+h.score+'<span class="muted sm"> / 100</span></div><span class="pill '+hb[0]+'">'+hb[1]+'</span></div>'+
@@ -3026,10 +3030,13 @@ function vCashflow(){
       return '<div class="rule-row"><span class="cell"><span class="ico sm" style="color:var('+col+')">'+ic(r.type==='trf'?'swap':catIcon(r.type,r.cat))+'</span><span><b>'+esc(r.note||r.cat)+'</b><span class="muted sm" style="display:block">'+(r.type==='inc'?'Income':r.type==='inv'?'Investment':r.type==='trf'?'Transfer':'Expense')+' · Day '+r.day+(a?' · '+esc(accName(a)):'')+(r.active===false?' · Paused':'')+'</span></span></span>'+
         '<div class="acts"><span class="mono sm" style="margin-right:6px">'+fmtINR(r.amt)+'</span><button type="button" class="btn ghost sm" data-act="tog-rec" data-id="'+esc(r.id)+'">'+(r.active===false?'Resume':'Pause')+'</button><button type="button" class="iconbtn del" data-act="del-rec" data-id="'+esc(r.id)+'" aria-label="Remove rule">'+ic('trash')+'</button></div></div>';
     }).join('')+'</div>':'<p class="muted sm">Save salary, rent, SIPs, or EMIs once and RupeeMate posts them automatically on their monthly date.</p>')+'</div>';
-  var overBCount=S.budgets.filter(function(b){return (ms.cats[b.cat]||0)>b.limit}).length;
-  var cfModeSeg='<div class="seg-sm" role="tablist" aria-label="Cashflow mode"><button type="button" role="tab" data-act="cf-tab" data-v="all" aria-pressed="'+(ui.cfTab!=='budgets')+'">Transactions</button><button type="button" role="tab" data-act="cf-tab" data-v="budgets" aria-pressed="'+(ui.cfTab==='budgets')+'">Budgets ('+S.budgets.length+')'+(overBCount?' · <span class="bad">'+overBCount+' over</span>':'')+'</button></div>';
+  var overBCount=S.budgets.filter(function(b){return (ms.cats[b.cat]||0)>b.limit}).length, upCnt=upcoming30Days().events.length;
+  var cfModeSeg='<div class="seg-sm" role="tablist" aria-label="Cashflow mode"><button type="button" role="tab" data-act="cf-tab" data-v="all" aria-pressed="'+(ui.cfTab!=='budgets'&&ui.cfTab!=='upcoming')+'">Transactions</button><button type="button" role="tab" data-act="cf-tab" data-v="budgets" aria-pressed="'+(ui.cfTab==='budgets')+'">Budgets ('+S.budgets.length+')'+(overBCount?' · <span class="bad">'+overBCount+' over</span>':'')+'</button><button type="button" role="tab" data-act="cf-tab" data-v="upcoming" aria-pressed="'+(ui.cfTab==='upcoming')+'">Upcoming ('+upCnt+')</button></div>';
   if(ui.cfTab==='budgets'){
-    return '<div class="stack-v"><div class="card mob-hero-accent" style="padding:12px 16px"><div class="row"><h2>Cashflow &amp; Budgets</h2>'+cfModeSeg+'</div></div>'+vBudgets()+'</div>';
+    return '<div class="stack-v"><div class="card mob-hero-accent" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap;gap:8px"><h2>Cashflow &amp; Budgets</h2>'+cfModeSeg+'</div></div>'+vBudgets()+'</div>';
+  }
+  if(ui.cfTab==='upcoming'){
+    return '<div class="stack-v"><div class="card mob-hero-accent" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap;gap:8px"><h2>Upcoming Cashflow &amp; Bills</h2>'+cfModeSeg+'</div></div>'+upcoming30CardHtml(false)+recHtml+'</div>';
   }
   return '<div class="stack-v">'+
   '<div class="card mob-hero-accent"><div class="row" style="margin-bottom:8px"><h2>Month</h2>'+cfModeSeg+'</div><div class="row"><div class="row"><div class="monthnav"><button class="btn ghost sm" data-act="m-prev" aria-label="Previous month">‹</button><b>'+esc(monthLabel(k))+'</b><button class="btn ghost sm" data-act="m-next" aria-label="Next month">›</button></div>'+(k!==curM?'<button class="btn ghost sm" data-act="m-now">Today</button>':'')+'<button type="button" class="btn ghost sm" data-act="open-stmt" title="Import CSV, XLSX, PDF statement or paste SMS">'+ic('upload')+'Import statement</button>'+plusBtn('open-txn','Add transaction')+'</div></div>'+
@@ -3412,9 +3419,10 @@ function route(){
   if(h==='holdings')h='assets';
   if(h==='safety')h='health';
   if(h==='allocation'){ui.view='assets';ui.clsView='';ui.assetTab='allocation';return}
-  if(h==='budgets'){ui.view='cashflow';ui.clsView='';ui.cfTab='budgets';return}
+  if(h==='budgets'||h==='cashflow/budgets'){ui.view='cashflow';ui.clsView='';ui.cfTab='budgets';return}
+  if(h==='upcoming'||h==='cashflow/upcoming'){ui.view='cashflow';ui.clsView='';ui.cfTab='upcoming';return}
   if(h==='assets')ui.assetTab='holdings';
-  if(h==='cashflow'&&ui.cfTab==='budgets')ui.cfTab='all';
+  if(h==='cashflow'&&(ui.cfTab==='budgets'||ui.cfTab==='upcoming'))ui.cfTab='all';
   if(h.indexOf('assets/')===0){
     var ck=h.slice(7);
     if(ADDABLE.indexOf(ck)>=0){ui.view='assets';ui.clsView=ck;return}
@@ -4895,6 +4903,7 @@ app.addEventListener('click',function(e){
   var act=b.dataset.act, id=b.dataset.id;
   var rm=function(list){S[list]=S[list].filter(function(x){return x.id!==id})};
   if(act==='cf-tab'){ui.cfTab=b.dataset.v||'all';render();return}
+  if(act==='go-upcoming'){location.hash='#cashflow/upcoming';return}
   if(act==='txn-f'){ui.txnF=b.dataset.v||'all';if(ui.txnF==='all'||ui.txnF!=='exp')ui.txnCat='';ui.txnLim=10;render();return}
   if(act==='txn-cat-clr'){ui.txnCat='';ui.txnLim=10;render();return}
   if(act==='txn-more'){var mv=b.dataset.v;ui.txnLim=mv==='all'?1e6:mv==='less'?10:(ui.txnLim||10)+(+mv||20);renderTxns();return}
