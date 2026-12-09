@@ -910,7 +910,7 @@ var MAINNAV=['overview','analytics','cashflow','budgets','assets','maturity','li
 var VIEWNAMES={overview:'Overview',analytics:'Analytics',accounts:'Accounts',assets:'Assets',maturity:'FD & Chit tracker',liabilities:'Liabilities',budgets:'Budgets',settings:'Settings',news:"What's new",cashflow:'Cashflow',lent:'Money lent',goals:'Goals',health:'Financial health',allocation:'Allocation'};
 
 var app=document.getElementById('app'), host=document.getElementById('sheet'), ctip=document.getElementById('ctip');
-var S, ui={view:'overview',month:'',sheet:null,collapsed:false,note:'',cfTab:'all',txnF:'all',txnCat:'',txnQ:'',txnLim:10,assetCls:'all',assetQ:'',clsView:'',clsRange:'1y',matTab:'all',matSchAll:{},lentF:'open',liabF:'active',schAll:{},nwMode:'nw',nwRange:'all',anRange:'6m',anTab:'spending',anAcc:'',anCat:'',prepay:0,priv:false},
+var S, ui={view:'overview',month:'',sheet:null,collapsed:false,note:'',cfTab:'all',txnF:'all',txnCat:'',txnQ:'',txnLim:10,assetCls:'all',assetQ:'',clsView:'',clsRange:'1y',matTab:'all',matSchAll:{},navSync:{busy:false,msg:'',at:''},lentF:'open',liabF:'active',schAll:{},nwMode:'nw',nwRange:'all',anRange:'6m',anTab:'spending',anAcc:'',anCat:'',prepay:0,priv:false},
   isAppMode=function(){return window.innerWidth<=1023||(window.innerWidth<=1200&&window.innerHeight>window.innerWidth)}, remoteDoc=null, saveT=null, flushing=false, statusTxt='Connecting…', loadedLocal=false, installPrompt=null;
 
 /* ---------- helpers ---------- */
@@ -1003,8 +1003,8 @@ function examples(){
   }
   s.assets=[
     {id:'exa1',name:'Direct stocks',cls:'eq',cur:'INR',val:420000,inv:350000,bd:yAgo(2)},
-    {id:'exa2',name:'Flexi-cap fund',cls:'mf',cur:'INR',val:640000,inv:520000,bd:yAgo(3)},
-    {id:'exa3',name:'ELSS fund',cls:'mf',cur:'INR',val:210000,inv:180000,bd:yAgo(2.5)},
+    {id:'exa2',name:'Flexi-cap fund',cls:'mf',cur:'INR',val:640000,inv:520000,bd:yAgo(3),mfMeta:{isin:'INF879O01027',schemeCode:'122639',folio:'10145892/14',units:6641.8,nav:96.36,navDate:'2026-12-04',autoNav:true}},
+    {id:'exa3',name:'ELSS fund',cls:'mf',cur:'INR',val:210000,inv:180000,bd:yAgo(2.5),mfMeta:{isin:'INF846K01EW2',schemeCode:'120503',folio:'91088432/07',units:1771.9,nav:118.52,navDate:'2026-12-04',autoNav:true}},
     {id:'exa4',name:'US index ETF',cls:'gl',cur:'USD',val:3200,inv:2600,bd:yAgo(1.5)},
     {id:'exa5',name:'PPF',cls:'ret',cur:'INR',val:510000,inv:420000,bd:yAgo(5)},
     {id:'exa6',name:'EPF',cls:'ret',cur:'INR',val:460000,inv:380000,bd:yAgo(4)},
@@ -2337,6 +2337,9 @@ function assetRowsHtml(list,showClass){
     }else if(isChitAsset(a)){
       var cc=chitCalc(a);
       if(cc.hasTerms)subTag='<span class="muted" style="display:block;font-size:11px;font-family:var(--font)"><a href="#maturity" style="color:inherit;text-decoration:none">'+cc.paidCount+'/'+cc.months+' paid · '+(cc.isPrized?'<span class="good" style="font-weight:600">Prized #'+cc.prizeMonth+'</span>':'+'+fmtC(cc.totalDiv)+' div')+'</a></span>';
+    }else if(a.cls==='mf'&&a.mfMeta&&(a.mfMeta.units>0||a.mfMeta.nav>0)){
+      var mm=a.mfMeta;
+      subTag='<span class="muted" style="display:block;font-size:11px;font-family:var(--font)">'+(mm.units>0?nf2.format(Math.round(mm.units*1000)/1000)+' u':'')+(mm.nav>0?(mm.units>0?' · ':'')+'NAV ₹'+nf2.format(mm.nav)+(mm.navDate?' ('+esc(dayLabel(mm.navDate))+')':''):'')+'</span>';
     }
     return '<tr><td><div class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><div><a href="#assets/'+esc(a.cls)+'" style="color:inherit;text-decoration:none;font-weight:500">'+esc(a.name)+'</a>'+subTag+'</div></div></td>'+(showClass?'<td><a href="#assets/'+esc(a.cls)+'" class="muted" style="text-decoration:none">'+esc(c.n)+'</a></td>':'')+'<td class="r mono">'+(a.inv>0?fmtVal(a.inv,a.cur):'–')+'</td><td class="r mono">'+fmtVal(a.val,a.cur)+'</td><td class="r mono '+tone+'">'+(r?(r.amt>=0?'+':'−')+fmtINR(Math.abs(r.amt)):'–')+'</td><td class="r mono '+tone+'">'+(r?sp(r.pct):'–')+'</td><td class="r mono">'+(a.bd?esc(fmtDate(a.bd)):'–')+'</td><td class="r mono">'+(r&&r.cagr!=null?sp(r.cagr):'–')+epfSub+'</td><td class="r"><div class="acts">'+assetRowActs(a.id)+'</div></td></tr>';
   }).join('');
@@ -2351,6 +2354,7 @@ function assetMobHtml(list,totalAmt){
     var extraMeta='';
     if(isFDAsset(a)){var fcM=fdCalc(a);if(fcM.hasTerms&&fcM.alert)extraMeta+='<span class="'+fcM.alert.level+'">'+esc(fcM.alert.text)+'</span>'}
     else if(isChitAsset(a)){var ccM=chitCalc(a);if(ccM.hasTerms)extraMeta+='<span>'+ccM.paidCount+'/'+ccM.months+' paid'+(ccM.isPrized?' · Prized #'+ccM.prizeMonth:'')+'</span>'}
+    else if(a.cls==='mf'&&a.mfMeta&&a.mfMeta.units>0){extraMeta+='<span>'+nf2.format(Math.round(a.mfMeta.units*100)/100)+' u'+(a.mfMeta.nav>0?' · NAV ₹'+nf2.format(a.mfMeta.nav):'')+'</span>'}
     var meta=(a.inv>0?'<span>Invested '+fmtVal(a.inv,a.cur)+'</span>':'<span>No invested cost</span>')+
       (r&&r.cagr!=null?'<span>'+sp(r.cagr)+' / yr</span>':'')+
       extraMeta+(lotsN>1?'<span>'+lotsN+' entries</span>':'')+(share>0?'<span>'+share.toFixed(0)+'% share</span>':'');
@@ -2480,9 +2484,11 @@ function vAssetClass(clsK){
     var othChits=cAssets.filter(isChitAsset);
     if(othChits.length)schSection='<div class="card"><div class="row"><h2>Chit Fund Schedules &amp; Dividends ('+othChits.length+')</h2><a class="btn ghost sm" href="#maturity">Full Chit Tracker ›</a></div><div class="stack-v">'+othChits.map(chitCardHtml).join('')+'</div></div>';
   }
+  var hasMfSync=(clsK==='mf'&&cAssets.some(function(a){return a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&(a.mfMeta.units>0)}));
   return '<div class="stack-v">'+
   '<div class="card mob-hero-accent"><div class="row"><div class="cell"><a class="btn ghost sm" href="#assets">‹ All assets</a><span class="ico" style="color:var('+c.c+')">'+ic(c.i)+'</span><div><h2>Asset category</h2><h3 style="margin-top:2px">'+esc(c.n)+'</h3></div></div>'+
-  '<div class="row" style="gap:8px">'+(clsK==='ret'?'<button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'Import EPF passbook</button>':'')+(clsK==='debt'||clsK==='oth'?'<a class="btn ghost sm" href="#maturity">'+ic('cal')+'Schedule tracker</a>':'')+(cAssets.length?'<button type="button" class="btn ghost sm" data-act="open-topup" data-id="'+esc(cAssets[0].id)+'">'+ic('plus')+'Add contribution</button>':'')+'<button type="button" class="btn sm" data-act="open-asset-cls" data-v="'+esc(clsK)+'">'+ic('plus')+'New '+esc(c.n.toLowerCase())+'</button></div></div>'+
+  '<div class="row" style="gap:8px">'+(clsK==='ret'?'<button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'Import EPF passbook</button>':'')+(clsK==='mf'?'<button type="button" class="btn ghost sm" data-act="open-cas">'+ic('upload')+'Import CAS PDF</button>':'')+(hasMfSync?'<button type="button" class="btn ghost sm" data-act="refresh-navs"'+(ui.navSync&&ui.navSync.busy?' disabled':'')+'>'+ic('repeat')+(ui.navSync&&ui.navSync.busy?'Refreshing NAVs…':'Refresh NAVs')+'</button>':'')+(clsK==='debt'||clsK==='oth'?'<a class="btn ghost sm" href="#maturity">'+ic('cal')+'Schedule tracker</a>':'')+(cAssets.length?'<button type="button" class="btn ghost sm" data-act="open-topup" data-id="'+esc(cAssets[0].id)+'">'+ic('plus')+'Add contribution</button>':'')+'<button type="button" class="btn sm" data-act="open-asset-cls" data-v="'+esc(clsK)+'">'+ic('plus')+'New '+esc(c.n.toLowerCase())+'</button></div></div>'+
+  (clsK==='mf'&&ui.navSync&&ui.navSync.msg?'<p class="sm muted" style="margin-top:8px" role="status">'+esc(ui.navSync.msg)+'</p>':'')+
   '<div class="an-kpis" style="margin-top:12px">'+
     '<div class="card an-kpi" style="padding:12px 14px"><h2>Invested</h2><div class="mid">'+(pf.n?fmtINR(pf.inv):'–')+'</div><p class="muted sm">'+cAssets.length+' holding'+(cAssets.length===1?'':'s')+'</p></div>'+
     '<div class="card an-kpi" style="padding:12px 14px"><h2>Current value</h2><div class="mid">'+fmtINR(ta)+'</div><p class="muted sm">'+fmtC(ta)+'</p></div>'+
@@ -2535,7 +2541,7 @@ function vAssets(){
   '<div class="card"><h2>Current value</h2><div class="mid" style="margin-top:12px">'+fmtINR(ta)+'</div><p class="muted sm">'+S.assets.length+' holdings, '+fmtC(ta)+'</p></div>'+
   '<div class="card mob-span-hl '+tone+'"><h2>Returns (XIRR)</h2><div class="mid '+tone+'" style="margin-top:12px">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</div><p class="sm mono '+tone+'">'+(pf.pct==null?'Add invested amounts':sp(pf.pct)+(pf.cagr!=null?' · '+sp(pf.cagr)+'/yr':''))+'</p></div></div>'+
   (S.assets.length?'<div class="card"><h2>Portfolio performance over time</h2>'+periodTilesHtml(S.assets)+'</div>':'')+
-  '<div class="card"><div class="row"><h2>Holdings</h2><div class="row" style="gap:8px"><a class="btn ghost sm" href="#maturity">'+ic('cal')+'FD &amp; Chits'+(function(){var maA=maturityAlerts();return maA.urgentCount?' <span class="pill '+(maA.matured.length?'bad':'warn')+'" style="padding:1px 6px;font-size:10.5px">'+maA.urgentCount+'</span>':''})()+'</a><button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'EPF passbook</button>'+(S.assets.length?'<button class="btn ghost sm" data-act="open-reconcile">'+ic('editAll')+'Update values</button>':'')+plusBtn('open-asset','Add asset')+'</div></div>'+filterBar+
+  '<div class="card"><div class="row"><h2>Holdings</h2><div class="row" style="gap:8px"><a class="btn ghost sm" href="#maturity">'+ic('cal')+'FD &amp; Chits'+(function(){var maA=maturityAlerts();return maA.urgentCount?' <span class="pill '+(maA.matured.length?'bad':'warn')+'" style="padding:1px 6px;font-size:10.5px">'+maA.urgentCount+'</span>':''})()+'</a>'+(S.assets.some(function(a){return a.cls==='mf'&&a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&(a.mfMeta.units>0)})?'<button type="button" class="btn ghost sm" data-act="refresh-navs"'+(ui.navSync&&ui.navSync.busy?' disabled':'')+'>'+ic('repeat')+(ui.navSync&&ui.navSync.busy?'Syncing NAVs…':'Refresh NAVs')+'</button>':'')+'<button type="button" class="btn ghost sm" data-act="open-cas">'+ic('upload')+'CAS PDF</button><button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'EPF passbook</button>'+(S.assets.length?'<button class="btn ghost sm" data-act="open-reconcile">'+ic('editAll')+'Update values</button>':'')+plusBtn('open-asset','Add asset')+'</div></div>'+(ui.navSync&&ui.navSync.msg?'<p class="sm muted" style="margin:-4px 0 8px" role="status">'+esc(ui.navSync.msg)+'</p>':'')+filterBar+
   '<div class="scroll desk-only"><table class="tbl" style="min-width:760px"><thead><tr><th style="width:16%">Name</th><th style="width:12%">Class</th><th class="r" style="width:10%">Invested</th><th class="r" style="width:10%">Current</th><th class="r" style="width:11%">Return (₹)</th><th class="r" style="width:8%">Return %</th><th class="r" style="width:9%">Bought on</th><th class="r" style="width:8%">Per year</th><th style="width:16%"></th></tr></thead><tbody id="assets-desk-body">'+(ar||'<tr><td colspan="9" class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</td></tr>')+'</tbody>'+(ar?'<tfoot><tr><td colspan="2">Total (tracked holdings)</td><td class="r mono">'+fmtINR(pf.inv)+'</td><td class="r mono">'+fmtINR(pf.cur)+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':sp(pf.pct))+'</td><td></td><td class="r mono">'+(pf.cagr==null?'–':sp(pf.cagr))+'</td><td></td></tr></tfoot>':'')+'</table></div>'+
   '<div class="mob-block mob-list" id="assets-mob-body">'+(mar||'<p class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</p>')+'</div>'+
   '<p class="muted sm" style="margin-top:10px">Tap any holding name or category tile below to view monthly growth &amp; dated contributions. Foreign holdings convert at your <a href="#settings">exchange rates</a>. Bank cash lives in <a href="#accounts">Accounts</a>.</p></div>'+
@@ -3198,7 +3204,7 @@ function openSheet(kind,preset,edit){
     S.accounts.forEach(function(a){d.c[a.id]=String(Math.round(accBal(a)))});
   }
   if(kind==='asset'){
-    var aBase={cls:'',name:'',cur:'INR',inv:'',val:'',bd:'',acc:'',fdOn:false,fdKind:'fd',fdRate:'',fdTenure:'12',fdComp:'4',fdMatDate:'',fdInst:'',fdPaid:'',fdPayout:'cum',fdAuto:true,chitOn:false,chitVal:'',chitMonths:'20',chitBase:'',chitPaidM:'0',chitPrized:false,chitPrizeMonth:'',chitPrizeAmt:'',chitPrizeDate:''};
+    var aBase={cls:'',name:'',cur:'INR',inv:'',val:'',bd:'',acc:'',fdOn:false,fdKind:'fd',fdRate:'',fdTenure:'12',fdComp:'4',fdMatDate:'',fdInst:'',fdPaid:'',fdPayout:'cum',fdAuto:true,chitOn:false,chitVal:'',chitMonths:'20',chitBase:'',chitPaidM:'0',chitPrized:false,chitPrizeMonth:'',chitPrizeAmt:'',chitPrizeDate:'',mfIsin:'',mfCode:'',mfFolio:'',mfUnits:'',mfNav:'',mfNavDate:'',mfAuto:true};
     if(preset==='fd'||preset==='rd'||preset==='debt'){
       d=Object.assign(aBase,{cls:'debt',name:preset==='rd'?'Recurring deposit':preset==='fd'?'Fixed deposit':'',fdOn:true,fdKind:preset==='rd'?'rd':'fd'});
       step=2;
@@ -3209,6 +3215,9 @@ function openSheet(kind,preset,edit){
       d=Object.assign(aBase,{cls:preset,cur:preset==='gl'?'USD':'INR'});
       step=2;
     }else d=aBase;
+  }
+  if(kind==='cas'){
+    d={mode:'file',txt:'',mergeMode:true,parsed:null,info:'',needPw:false,pw:'',busy:false,rawBuf:null,fname:''};
   }
   if(kind==='chitpay'){
     var caPs=String(preset||'').split('|'), caId=caPs[0], caReqM=+caPs[1]||0, caForcePrize=(caPs[2]==='prize');
@@ -3257,10 +3266,11 @@ function openSheet(kind,preset,edit){
     var r0=S[LISTOF[kind]].filter(function(x){return x.id===edit})[0];
     if(!r0)return;
     if(kind==='asset'){
-      var fmE=r0.fdMeta||{}, cmE=r0.chitMeta||{};
+      var fmE=r0.fdMeta||{}, cmE=r0.chitMeta||{}, mmE=r0.mfMeta||{};
       d={cls:r0.cls,name:r0.name,cur:r0.cur,inv:r0.inv>0?String(r0.inv):'',val:String(r0.val),bd:r0.bd||'',acc:'',
         fdOn:!!(r0.fdMeta||(r0.cls==='debt'&&isFDAsset(r0))),fdKind:fmE.kind||(/recurring|\brd\b/i.test(r0.name)?'rd':'fd'),fdRate:fmE.rate>0?String(fmE.rate):'',fdTenure:fmE.tenure>0?String(fmE.tenure):'12',fdComp:String(fmE.comp||4),fdMatDate:fmE.matDate||'',fdInst:fmE.inst>0?String(fmE.inst):'',fdPaid:fmE.paid>0?String(fmE.paid):'',fdPayout:fmE.payout||'cum',fdAuto:fmE.autoAccrue!==false,
-        chitOn:!!(r0.chitMeta||(r0.cls==='oth'&&isChitAsset(r0))),chitVal:cmE.chitVal>0?String(cmE.chitVal):'',chitMonths:String(cmE.months||20),chitBase:cmE.baseInst>0?String(cmE.baseInst):'',chitPaidM:String(cmE.paidM||0),chitPrized:!!cmE.prized,chitPrizeMonth:cmE.prizeMonth>0?String(cmE.prizeMonth):'',chitPrizeAmt:cmE.prizeAmt>0?String(cmE.prizeAmt):'',chitPrizeDate:cmE.prizeDate||''};
+        chitOn:!!(r0.chitMeta||(r0.cls==='oth'&&isChitAsset(r0))),chitVal:cmE.chitVal>0?String(cmE.chitVal):'',chitMonths:String(cmE.months||20),chitBase:cmE.baseInst>0?String(cmE.baseInst):'',chitPaidM:String(cmE.paidM||0),chitPrized:!!cmE.prized,chitPrizeMonth:cmE.prizeMonth>0?String(cmE.prizeMonth):'',chitPrizeAmt:cmE.prizeAmt>0?String(cmE.prizeAmt):'',chitPrizeDate:cmE.prizeDate||'',
+        mfIsin:mmE.isin||'',mfCode:mmE.schemeCode||'',mfFolio:mmE.folio||'',mfUnits:mmE.units>0?String(mmE.units):'',mfNav:mmE.nav>0?String(mmE.nav):'',mfNavDate:mmE.navDate||'',mfAuto:mmE.autoNav!==false};
       step=2;
     }
     else if(kind==='liab'){d={type:r0.type||'oth',name:r0.name,orig:r0.orig>0?String(r0.orig):String(r0.val),val:String(r0.val),emi:String(r0.emi||0),rate:r0.rate>0?String(r0.rate):'',start:r0.start||'',tenure:r0.tenure>0?String(r0.tenure):'',paid:String(r0.paid||0),acc:r0.acc||'',creditDisb:false,goldG:r0.goldG>0?String(r0.goldG):''};step=2}
@@ -3317,6 +3327,8 @@ function cmdItems(q){
     ['reconcile','Update values (Monthly check-in)','Update holdings & bank balances together','editAll','--accent'],
     ['recur','Add recurring monthly rule','Auto-post salary, rent, SIPs, EMIs','repeat','--c2'],
     ['asset','Add asset','Stocks, mutual fund, gold, FD','trend','--c7'],
+    ['cas','Import MF CAS PDF','CAMS / KFintech folios, ISINs, units & SIPs','upload','--c2'],
+    ['epf','Import EPF passbook','Consolidate multiple EPFO PDF/CSV files','lock','--c9'],
     ['asset|fd','Add FD / RD deposit','Track auto-accrued interest & maturity alert','bank','--c4'],
     ['asset|chit','Add Chit fund','Track installments, auction dividends & prize month','coin','--c5'],
     ['acct','Add account','Bank, card, wallet, demat','bank','--c3'],
@@ -3325,6 +3337,7 @@ function cmdItems(q){
     ['budget','Set budget','Monthly category limit','pie','--c2'],
     ['goal','Add goal','Savings target & SIP planner','target','--c9']
   ].forEach(function(a){all.push({k:'add',v:a[0],title:a[1],sub:a[2],ic:a[3],col:a[4],r:'Action'})});
+  all.push({k:'act',v:'refresh-navs',title:'Refresh Mutual Fund NAVs',sub:'Sync live AMFI NAVs by ISIN / Scheme code',ic:'repeat',col:'--c2',r:'Sync'});
   all.push({k:'act',v:'priv-toggle',title:(ui.priv?'Show rupee amounts':'Hide rupee amounts (Privacy mode)'),sub:'Shortcut: Shift+H',ic:(ui.priv?'eye':'eyeOff'),col:'--ink-2',r:'Privacy'});
   all.push({k:'act',v:'exp-csv-flows',title:'Export Transactions CSV',sub:'Download cashflow history for Excel',ic:'download',col:'--c1',r:'Export'});
   all.push({k:'act',v:'exp-csv-nw',title:'Export Holdings & Net Worth CSV',sub:'Download assets, accounts & loans',ic:'download',col:'--c7',r:'Export'});
@@ -3406,6 +3419,15 @@ function assetSheetPreviewHtml(d){
     var matD=(d.bd?addMonthsISO(normISODate(d.bd),cMos-1):'');
     return '<div class="res" style="grid-template-columns:1fr 1fr"><div><span>Base monthly inst.</span><b>'+fmtINR(cBase)+'/mo</b></div><div><span>Progress</span><b>'+cPaidM+' / '+cMos+' mos</b></div><div><span>Est. dividend earned</span><b class="good">'+(cPaidM>0?'+'+fmtINR(cDiv):'–')+'</b></div><div><span>Status</span><b>'+(d.chitPrized?'Prized Mo #'+(d.chitPrizeMonth||'–'):'Running'+(matD?' · Ends '+esc(fmtDate(matD)):''))+'</b></div></div>';
   }
+  if(d.cls==='mf'){
+    var muN=Math.max(0,num(d.mfUnits)), mnavN=Math.max(0,num(d.mfNav));
+    if(muN>0&&mnavN>0){
+      var mCalc=Math.round(muN*mnavN);
+      return '<div class="res" style="grid-template-columns:1fr 1fr"><div><span>Units × NAV value</span><b class="good">'+fmtINR(mCalc)+'</b></div><div><span>Units held</span><b>'+nf2.format(muN)+' u @ ₹'+nf2.format(mnavN)+'</b></div></div>'+
+        '<div style="margin-top:8px"><button type="button" class="chip" data-sa="use-mf-nav" data-v="'+mCalc+'">Fill calculated value ('+fmtINR(mCalc)+')</button></div>';
+    }
+    return '<p class="sm muted">Enter ISIN (e.g. INF879O01027) and units to enable live AMFI NAV refresh.</p>';
+  }
   return '';
 }
 function sheetBody(){
@@ -3480,15 +3502,22 @@ function sheetBody(){
           (d.chitPrized?'<div class="two"><label>Prized month (#)<input class="in num" data-s="chitPrizeMonth" inputmode="numeric" placeholder="e.g. 8" value="'+esc(d.chitPrizeMonth)+'"></label><label>Prize payout received (₹)<input class="in num" data-s="chitPrizeAmt" inputmode="decimal" placeholder="0" value="'+esc(d.chitPrizeAmt)+'"></label></div>':'')+
           '<div id="asset-mat-prev">'+assetSheetPreviewHtml(d)+'</div>'):'<p class="sm muted">Turn on if this holding is a Chit Fund to track installments, auction dividends &amp; prized status.</p>')+'</div>';
       }
+      var mfBox='';
+      if(d.cls==='mf'){
+        mfBox='<div class="sim-box" style="margin-top:12px"><div class="row"><b>Live AMFI NAV &amp; CAS Unit Tracking</b><button type="button" class="chip" data-sa="mf-auto" aria-pressed="'+(d.mfAuto!==false)+'">'+ic('repeat')+' Auto NAV sync</button></div>'+
+          '<div class="two"><label>ISIN (for live NAV)<input class="in" data-s="mfIsin" placeholder="e.g. INF879O01027" value="'+esc(d.mfIsin||'')+'"></label><label>Units held<input class="in num" data-s="mfUnits" inputmode="decimal" placeholder="0.000" value="'+esc(d.mfUnits||'')+'"></label></div>'+
+          '<div class="two"><label>Latest NAV (₹)<input class="in num" data-s="mfNav" inputmode="decimal" placeholder="Auto on Refresh NAV" value="'+esc(d.mfNav||'')+'"></label><label>Folio / AMFI code (optional)<input class="in" data-s="mfFolio" placeholder="e.g. 10145892/14" value="'+esc(d.mfFolio||d.mfCode||'')+'"></label></div>'+
+          '<div id="asset-mat-prev">'+assetSheetPreviewHtml(d)+'</div></div>';
+      }
       body='<button type="button" class="back" data-sa="back">‹ Change class</button><div class="sel"><span class="ico" style="color:var('+c.c+')">'+ic(c.i)+'</span><b>'+esc(c.n)+'</b></div>'+
       '<div class="lab">Quick pick</div><div class="chips">'+(NAMECHIPS[d.cls]||[]).map(function(n){return '<button type="button" class="chip" data-sa="chip" data-v="'+esc(n)+'" aria-pressed="'+(d.name===n)+'">'+esc(n)+'</button>'}).join('')+'</div>'+
       '<div class="fields" style="margin-top:14px"><label>Name<input class="in" data-s="name" id="s-name" value="'+esc(d.name)+'" placeholder="Name this holding"></label>'+
       '<div class="two"><label>Currency<select class="in" data-s="cur">'+CUROPTS.map(function(o){return '<option'+(o[0]===d.cur?' selected':'')+'>'+o[0]+'</option>'}).join('')+'</select></label><label>'+(d.cls==='debt'&&d.fdOn&&d.fdKind!=='rd'?'Principal deposited':'Invested amount')+'<input class="in num" data-s="inv" inputmode="decimal" placeholder="0" value="'+esc(d.inv)+'"></label></div>'+
-      '<div class="two"><label>Current value<input class="in num" data-s="val" id="s-val" inputmode="decimal" placeholder="'+(d.cls==='debt'&&d.fdOn?'Auto from accrued':'0')+'" value="'+esc(d.val)+'"></label><label>'+(d.fdOn||d.chitOn?'Start / Bought date':'Bought on (optional)')+'<input class="in" type="date" data-s="bd" value="'+esc(d.bd)+'"></label></div>'+
+      '<div class="two"><label>Current value<input class="in num" data-s="val" id="s-val" inputmode="decimal" placeholder="'+(d.cls==='debt'&&d.fdOn?'Auto from accrued':d.cls==='mf'?'Auto from Units × NAV':'0')+'" value="'+esc(d.val)+'"></label><label>'+(d.fdOn||d.chitOn?'Start / Bought date':'Bought on (optional)')+'<input class="in" type="date" data-s="bd" value="'+esc(d.bd)+'"></label></div>'+
       (!s.edit?'<label>Deduct invested amount from account<select class="in" data-s="acc">'+aAccOpts+'</select><span class="muted sm">For Mutual Funds, Equity, Gold or Chit Funds bought from your bank/demat, choose the funding account so balances &amp; Monthly Invested stay exact. Leave unchanged for EPF / NPS / historical holdings.</span></label>':'')+
-      fdBox+chitBox+
+      fdBox+chitBox+mfBox+
       '</div>'+
-      '<p class="muted sm" style="margin-top:8px">Invested and current value give you the return. Add the bought-on date to also see the yearly return. Leave Current value blank on FDs/RDs to auto-fill accrued value.</p>';
+      '<p class="muted sm" style="margin-top:8px">Invested and current value give you the return. Add the bought-on date to also see the yearly return. Leave Current value blank on FDs/RDs or NAV-linked MFs to auto-fill.</p>';
     }
   }else if(k==='chitpay'){
     var caS=S.assets.filter(function(x){return x.id===d.id})[0];
@@ -3634,6 +3663,15 @@ function sheetBody(){
       (d.kind==='buy'?'<label style="margin-top:12px">Deduct from account (optional)<select class="in" data-s="acc">'+tAccs+'</select><span class="muted sm">Selecting an account deducts from its balance and records an Investment entry in Cashflow.</span></label>':
         '<p class="muted sm" style="margin-top:10px">'+(d.kind==='int'?'Adds interest/bonus growth to Current Value without changing invested principal or bank cash.':'Updates this holding’s Current Value checkpoint for 1M / 3M / 1Y growth tracking.')+'</p>')+
       '<div style="margin-top:12px"><input class="in" data-s="note" placeholder="Note (e.g. Monthly SIP, Chit #6, FY interest)" value="'+esc(d.note)+'" aria-label="Note"></div>';
+  }else if(k==='cas'){
+    title='Import Mutual Fund CAS PDF';
+    var cp=d.parsed;
+    body='<div class="seg" role="group"><button type="button" data-sa="cas-mode" data-v="file" aria-pressed="'+(d.mode!=='txt')+'">Upload CAMS / KFintech CAS PDF</button><button type="button" data-sa="cas-mode" data-v="txt" aria-pressed="'+(d.mode==='txt')+'">Paste CAS Text</button></div>'+
+      '<div class="lab" style="margin-top:12px">Import behavior</div><div class="seg" role="group"><button type="button" data-sa="cas-merge" data-v="1" aria-pressed="'+!!d.mergeMode+'">Merge &amp; update matching MFs</button><button type="button" data-sa="cas-merge" data-v="0" aria-pressed="'+(!d.mergeMode)+'">Add all as new</button></div>'+
+      (d.mode==='txt'?'<div style="margin-top:12px"><label>Paste CAMS / KFintech / MFCentral CAS text<textarea class="in" style="min-height:110px;font-size:12.5px" data-s="txt" placeholder="Folio No: 12345678 / 90&#10;Parag Parikh Flexi Cap Fund - Direct Plan - Growth - ISIN: INF879O01027&#10;10-Jan-2026 Systematic Investment 5,000.00 52.100 95.970 52.100&#10;Closing Unit Balance: 52.100 Total Cost Value: 5,000.00 Market Value on 08-Dec-2026: INR 5,020.12 NAV on 08-Dec-2026: INR 96.36">'+esc(d.txt||'')+'</textarea></label><div style="margin-top:8px"><button type="button" class="btn sm" data-sa="cas-parse-txt">Detect MF folios</button></div></div>':
+      '<div class="stmt-drop" style="margin-top:12px"><span class="ico" style="color:var(--accent);background:var(--accent-soft);border-color:transparent">'+ic('bars')+'</span><b>'+(d.fname?esc(d.fname):'Select CAMS / KFintech Consolidated Account Statement (PDF)')+'</b><span class="muted sm">Parses all MF folios, ISINs, SIP transactions, unit balances &amp; cost basis in your browser.</span><button type="button" class="btn sm" data-sa="stmt-pick"'+(d.busy?' disabled':'')+'>'+(d.busy?'Reading CAS…':(d.fname?'Choose another PDF':'Choose CAS PDF'))+'</button>'+
+      (d.needPw?'<div class="two" style="width:100%;margin-top:6px"><input class="in" type="password" data-s="pw" placeholder="CAS PDF password" value="'+esc(d.pw||'')+'"><button type="button" class="btn sm" data-sa="stmt-unlock">Unlock PDF</button></div>':'')+'</div>')+
+      (d.info?'<p class="sm muted" style="margin-top:8px">'+esc(d.info)+'</p>':'')+casPreviewHtml(d);
   }else if(k==='epf'){
     title='Import EPF passbooks';
     var eOpts='<option value="">Create new "EPF" holding (EPF / PPF / NPS)</option>'+S.assets.filter(function(a){return a.cls==='ret'}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.assetId?' selected':'')+'>'+esc(a.name)+' ('+fmtC(a.val)+')</option>'}).join('');
@@ -3704,8 +3742,9 @@ function sheetBody(){
     return {title:'Delete entry',html:'<p style="margin:10px 0 16px">Delete <b>'+esc(d.label)+'</b>? This cannot be undone.</p><div class="two"><button type="button" class="btn ghost big" data-sa="close">Cancel</button><button type="button" class="btn danger big" data-sa="save">Delete</button></div>'};
   }
   var pickedCnt=k==='stmt'?(d.rows||[]).filter(function(r){return r.ok}).length:0;
-  var needsSave=(['txn','goal','lent','pay','payemi','budget','recur','reconcile','topup','chitpay','fdsettle'].indexOf(k)>=0||s.step===2||(k==='stmt'&&(d.rows||[]).length>0)||(k==='epf'&&!!d.parsed));
-  var saveLbl=s.edit?'Save changes':k==='epf'?'Import EPF to holding':k==='topup'?'Save entry':k==='chitpay'?'Save installment':k==='fdsettle'?(d.mode==='renew'?'Renew deposit':'Confirm settlement'):k==='stmt'?('Import '+pickedCnt+' transaction'+(pickedCnt===1?'':'s')):k==='payemi'?(((S.liabs.filter(function(x){return x.id===d.id})[0]||{}).type==='gold')?'Confirm payment':'Confirm & Pay EMI'):k==='reconcile'?'Save all updates':k==='recur'?'Save recurring rule':k==='txn'?(d.type==='inc'?'Save income':d.type==='inv'?'Save investment':d.type==='trf'?'Save transfer':'Save expense'):'Save';
+  var casCnt=k==='cas'&&d.parsed&&d.parsed.folios?d.parsed.folios.filter(function(f){return f.ok}).length:0;
+  var needsSave=(['txn','goal','lent','pay','payemi','budget','recur','reconcile','topup','chitpay','fdsettle'].indexOf(k)>=0||s.step===2||(k==='stmt'&&(d.rows||[]).length>0)||(k==='epf'&&!!d.parsed)||(k==='cas'&&casCnt>0));
+  var saveLbl=s.edit?'Save changes':k==='epf'?'Import EPF to holding':k==='cas'?('Import '+casCnt+' MF folio'+(casCnt===1?'':'s')):k==='topup'?'Save entry':k==='chitpay'?'Save installment':k==='fdsettle'?(d.mode==='renew'?'Renew deposit':'Confirm settlement'):k==='stmt'?('Import '+pickedCnt+' transaction'+(pickedCnt===1?'':'s')):k==='payemi'?(((S.liabs.filter(function(x){return x.id===d.id})[0]||{}).type==='gold')?'Confirm payment':'Confirm & Pay EMI'):k==='reconcile'?'Save all updates':k==='recur'?'Save recurring rule':k==='txn'?(d.type==='inc'?'Save income':d.type==='inv'?'Save investment':d.type==='trf'?'Save transfer':'Save expense'):'Save';
   var delBtn=s.edit?'<button type="button" class="iconbtn del" style="width:44px;height:44px;border-radius:12px;flex:none" data-sa="sheet-del" aria-label="Delete" title="Delete">'+ic('trash')+'</button>':'';
   return {title:title,html:body+(needsSave?'<div class="sfoot">'+(s.err?'<p class="err" role="alert">'+esc(s.err)+'</p>':'')+'<div class="sfoot-row">'+delBtn+'<button type="button" class="btn big" data-sa="save">'+saveLbl+'</button></div></div>':(s.err?'<p class="err" role="alert">'+esc(s.err)+'</p>':''))};
 }
@@ -3843,6 +3882,44 @@ function saveSheet0(){
       ta.hist=ta.hist.filter(function(h){return h.d!==tDt});
       ta.hist.push({d:tDt,val:ta.val});
     }
+  }else if(k==='cas'){
+    var cp=d.parsed, pickedCas=cp&&cp.folios?cp.folios.filter(function(f){return f.ok}):[];
+    if(!pickedCas.length){s.err='Upload or paste a CAMS / KFintech CAS with at least one selected folio.';return renderSheet()}
+    var impN=0, updN=0, dtC=today();
+    pickedCas.forEach(function(f){
+      var exMf=null;
+      if(d.mergeMode){
+        exMf=S.assets.filter(function(a){
+          if(a.cls!=='mf')return false;
+          var mm=a.mfMeta||{};
+          if(f.isin&&mm.isin===f.isin&&(!f.folio||!mm.folio||mm.folio===f.folio))return true;
+          return String(a.name||'').toLowerCase().trim()===String(f.name||'').toLowerCase().trim();
+        })[0]||null;
+      }
+      var nextMm={isin:f.isin||'',schemeCode:(exMf&&exMf.mfMeta&&exMf.mfMeta.schemeCode)||'',folio:f.folio||'',units:f.units||0,nav:f.nav||0,navDate:f.navDate||dtC,autoNav:true};
+      var bdCas=f.earliest||dtC;
+      var newLots=(f.lots||[]).map(function(l){return Object.assign({},l)});
+      if(exMf){
+        if(!Array.isArray(exMf.lots))exMf.lots=[];
+        var seenL={};
+        exMf.lots.forEach(function(l){seenL[l.d+'|'+l.kind+'|'+l.amt]=1});
+        newLots.forEach(function(l){var lk=l.d+'|'+l.kind+'|'+l.amt;if(!seenL[lk]){exMf.lots.push(l);seenL[lk]=1}});
+        exMf.lots.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0});
+        exMf.inv=f.costBasis>0?f.costBasis:(exMf.inv||0);
+        exMf.val=f.marketVal>=0?f.marketVal:(exMf.val||0);
+        if(bdCas&&(!exMf.bd||bdCas<exMf.bd))exMf.bd=bdCas;
+        exMf.mfMeta=nextMm;
+        if(!Array.isArray(exMf.hist))exMf.hist=[];
+        exMf.hist=exMf.hist.filter(function(h){return h.d!==dtC});
+        exMf.hist.push({d:dtC,val:exMf.val});
+        updN++;
+      }else{
+        S.assets.push({id:uid(),name:f.name,cls:'mf',cur:'INR',val:f.marketVal||0,inv:f.costBasis||0,bd:bdCas,lots:newLots,hist:[{d:dtC,val:f.marketVal||0}],mfMeta:nextMm});
+        impN++;
+      }
+    });
+    ui.clsView='mf'; ui.view='assets'; location.hash='#assets/mf';
+    ui.note='Imported '+impN+' new & updated '+updN+' MF folio(s) from CAS.';
   }else if(k==='epf'){
     var epfH=d.assetId?S.assets.filter(function(x){return x.id===d.assetId})[0]:null;
     var hasStaged=(d.files&&d.files.length>0)||!!(d.mode==='txt'&&d.parsed&&(d.parsed.lots.length||d.parsed.intRows.length));
@@ -3863,7 +3940,7 @@ function saveSheet0(){
     var n=String(d.name||'').trim();
     if(!n){s.err='Give the holding a name, or tap a quick pick.';return renderSheet()}
     var av=Math.max(0,num(d.val)), ai=Math.max(0,num(d.inv)), acur=d.cur||'INR';
-    var nextFdMeta=null, nextChitMeta=null;
+    var nextFdMeta=null, nextChitMeta=null, nextMfMeta=null;
     if(d.cls==='debt'&&d.fdOn){
       var fRate=Math.max(0,num(d.fdRate)), fTen=Math.max(0,Math.round(num(d.fdTenure))), fInst=Math.max(0,num(d.fdInst)), fPaid=Math.max(0,Math.round(num(d.fdPaid))), fComp=Math.max(1,Number(d.fdComp)||4);
       var fMatD=d.fdMatDate||(d.bd&&fTen>0?addMonthsISO(normISODate(d.bd),fTen):'');
@@ -3883,12 +3960,21 @@ function saveSheet0(){
       if(!String(d.val||'').trim()&&!(av>0))av=d.chitPrized?0:(cPaidM*cBase);
       var exCh=(ed?S.assets.filter(function(x){return x.id===ed})[0]:null), exEntries=(exCh&&exCh.chitMeta&&Array.isArray(exCh.chitMeta.entries))?exCh.chitMeta.entries:[];
       nextChitMeta={chitVal:cVal,months:cMos,baseInst:cBase,paidM:cPaidM,prized:!!d.chitPrized,prizeMonth:d.chitPrized?Math.max(0,Math.round(num(d.chitPrizeMonth))):0,prizeAmt:d.chitPrized?Math.max(0,num(d.chitPrizeAmt)):0,prizeDate:d.chitPrized?(d.chitPrizeDate||''):'',entries:exEntries};
+    }else if(d.cls==='mf'){
+      var mIsin=String(d.mfIsin||'').trim().toUpperCase(), mFolRaw=String(d.mfFolio||'').trim();
+      var mCode=/^\d{4,7}$/.test(mFolRaw)?mFolRaw:(d.mfCode||'');
+      var mUnits=Math.max(0,num(d.mfUnits)), mNav=Math.max(0,num(d.mfNav));
+      if(mIsin||mCode||mFolRaw||mUnits>0||mNav>0){
+        nextMfMeta={isin:mIsin,schemeCode:mCode,folio:/^\d{4,7}$/.test(mFolRaw)?'':mFolRaw,units:mUnits,nav:mNav,navDate:d.mfNavDate||'',autoNav:d.mfAuto!==false};
+        if(!(av>0)&&mUnits>0&&mNav>0)av=Math.round(mUnits*mNav);
+      }
     }
     if(!ed){
       var aid=uid(), aiInr=Math.round(inr(ai,acur)), lidA=uid();
       var newA={id:aid,name:n,cls:d.cls,cur:acur,val:av,inv:ai,bd:d.bd||'',lots:ai>0?[{id:lidA,d:d.bd||today(),kind:'buy',amt:aiInr,acc:d.acc||'',note:'Initial investment'}]:[],hist:av>0?[{d:d.bd||today(),val:av}]:[]};
       if(nextFdMeta)newA.fdMeta=nextFdMeta;
       if(nextChitMeta)newA.chitMeta=nextChitMeta;
+      if(nextMfMeta)newA.mfMeta=nextMfMeta;
       S.assets.push(newA);
       if(d.acc&&aiInr>0)S.flows.push({id:uid(),d:d.bd||today(),type:'inv',cat:nextChitMeta?'Chit fund':clsToInvCat(d.cls),note:'Invested · '+n,amt:aiInr,acc:d.acc,toAcc:'',assetId:aid,lotId:lidA});
     }else{
@@ -3902,6 +3988,7 @@ function saveSheet0(){
         Object.assign(exA,{name:n,cls:d.cls,cur:acur,val:av,inv:ai,bd:d.bd||''});
         if(nextFdMeta){nextFdMeta.maturedHandled=prevHandled&&(nextFdMeta.matDate<=(today()));exA.fdMeta=nextFdMeta}else if(exA.fdMeta)delete exA.fdMeta;
         if(nextChitMeta)exA.chitMeta=nextChitMeta;else if(exA.chitMeta)delete exA.chitMeta;
+        if(nextMfMeta)exA.mfMeta=nextMfMeta;else if(exA.mfMeta)delete exA.mfMeta;
         if(Math.round(av)!==prevAv||!exA.hist){if(!Array.isArray(exA.hist))exA.hist=[];exA.hist=exA.hist.filter(function(h){return h.d!==today()});exA.hist.push({d:today(),val:av})}
       }
     }
@@ -4064,7 +4151,7 @@ host.addEventListener('click',function(e){
     if(ck==='go'){closeSheet();if(location.hash!=='#'+v)location.hash='#'+v;else{route();render();window.scrollTo(0,0)}}
     else if(ck==='add'){closeSheet();var avP=v.split('|');openSheet(avP[0],avP[1]||'')}
     else if(ck==='theme'){closeSheet();setTheme(v)}
-    else if(ck==='act'){closeSheet();if(v==='priv-toggle')togglePriv();else if(v==='exp-csv-flows')exportFlowsCSV();else if(v==='exp-csv-nw')exportHoldingsCSV()}
+    else if(ck==='act'){closeSheet();if(v==='priv-toggle')togglePriv();else if(v==='exp-csv-flows')exportFlowsCSV();else if(v==='exp-csv-nw')exportHoldingsCSV();else if(v==='refresh-navs')syncMFNavs(false)}
     return;
   }
   if(a==='menu-theme'){setTheme(v);renderSheet();return}
@@ -4086,6 +4173,16 @@ host.addEventListener('click',function(e){
   else if(a==='fd-kind'){d.fdKind=v||'fd'}
   else if(a==='fd-auto'){d.fdAuto=(d.fdAuto===false)}
   else if(a==='use-fd-accrued'){d.val=v}
+  else if(a==='use-mf-nav'){d.val=v}
+  else if(a==='mf-auto'){d.mfAuto=(d.mfAuto===false)}
+  else if(a==='cas-mode'){d.mode=v;renderSheet();return}
+  else if(a==='cas-merge'){d.mergeMode=(v==='1');renderSheet();return}
+  else if(a==='cas-parse-txt'){
+    var cpR=parseCASLines(String(d.txt||'').split(/\r?\n/),'Pasted CAS text');
+    d.parsed=cpR;
+    d.info=(cpR&&cpR.folios&&cpR.folios.length)?('Parsed '+cpR.folios.length+' Mutual Fund folio(s) from pasted text.'):'Could not detect CAMS/KFintech folios. Ensure ISIN (INF...) and scheme/unit lines appear.';
+    renderSheet();return;
+  }
   else if(a==='chit-on'){d.chitOn=!d.chitOn}
   else if(a==='chit-prized'){d.chitPrized=!d.chitPrized}
   else if(a==='chitpay-prized'){d.prized=!d.prized}
@@ -4132,6 +4229,7 @@ host.addEventListener('click',function(e){
   else if(a==='stmt-batch'){if(d.rows)d.rows.forEach(function(r){if(!r.ok)return;if(v==='excl'){r.type='excl'}else if(v==='inv'){r.type='inv';r.cat=guessCat(r.note||'','inv')}else if(v==='restore'){r.type=r.dir==='inc'?'inc':'exp';r.cat=guessCat(r.note||'',r.type)}});renderSheet();return}
   else if(a==='stmt-unlock'){
     if(s.kind==='epf'&&d.pendingPwFile){var pf0=d.pendingPwFile;d.pendingPwFile=null;processEPFQueue([pf0].concat(d.pwQueue||[]),d.pw||'')}
+    else if(s.kind==='cas'&&d.rawBuf)processCASQueue(d.rawBuf,d.fname||'CAS.pdf',d.pw||'');
     else if(d.rawBuf)handleStmtBuffer(d.fname||'statement.pdf',d.rawBuf,d.pw||'');
     return;
   }
@@ -4140,6 +4238,11 @@ host.addEventListener('click',function(e){
 });
 host.addEventListener('change',function(e){
   if(!ui.sheet||!e.target)return;
+  if(ui.sheet.kind==='cas'&&e.target.dataset.ci!=null){
+    var cf=ui.sheet.d.parsed&&ui.sheet.d.parsed.folios&&ui.sheet.d.parsed.folios[+e.target.dataset.ci];
+    if(cf)cf.ok=!!e.target.checked;
+    renderSheet();return;
+  }
   if(ui.sheet.kind==='topup'&&e.target.dataset.s==='id'){syncSheet();renderSheet();return}
   if(ui.sheet.kind==='asset'&&ui.sheet.step===2&&e.target.dataset.s){
     syncSheet();
@@ -4457,6 +4560,8 @@ app.addEventListener('click',function(e){
   if(act==='mat-schall'){ui.matSchAll=ui.matSchAll||{};ui.matSchAll[id]=!ui.matSchAll[id];render();return}
   if(act==='sync-mat'){var mChg=syncMaturityAssets();if(mChg)update();else render();return}
   if(act==='open-epf'){openSheet('epf',id||'');return}
+  if(act==='open-cas'){openSheet('cas',id||'');return}
+  if(act==='refresh-navs'){syncMFNavs(false);return}
   if(act==='open-liab'){openSheet('liab');return}
   if(act==='open-stmt'){openSheet('stmt');return}
   if(act==='open-payemi'){openSheet('payemi',id);return}
@@ -5496,10 +5601,227 @@ function processEPFQueue(queue,pw){
     }
   },function(e){if(ui.sheet&&ui.sheet.kind==='epf'){d.info=e.message||'File read error';processEPFQueue(rest,pw)}});
 }
+function parseCASLines(lines,fname){
+  var raw=(lines||[]).map(function(s){return String(s||'').replace(/\s+/g,' ').trim()}).filter(Boolean);
+  var folios=[], cur=null, pendingFolio='', pendingPan='', pendingReg='';
+  function cleanName(s){
+    return String(s||'').replace(/\bISIN\s*:?\s*INF[A-Z0-9]{9}\b/ig,'')
+      .replace(/\(?\s*(Advisor|Registrar|Non-Demat|Demat|ARN[-\s]*\d+)[^)]*\)?/ig,'')
+      .replace(/^[^-\n]*\bMutual\s+Fund\s*-\s*/i,'')
+      .replace(/\b[A-Z0-9]{1,8}\d+[A-Z0-9]*-\s*/g,'')
+      .replace(/\s*[-–|:]+\s*$/,'').replace(/\s+/g,' ').trim();
+  }
+  function parseAmtTok(tok){
+    var s=String(tok||'').trim(), neg=/^\(.*\)$/.test(s)||s[0]==='-';
+    var v=parseFloat(s.replace(/[(),₹Rs\s]/gi,''));
+    return isFinite(v)?(neg?-Math.abs(v):v):NaN;
+  }
+  function pushScheme(folioNo,isin,name){
+    var key=(isin||'NOISIN')+'|'+(folioNo||'');
+    for(var i=folios.length-1;i>=0;i--){
+      if(folios[i].key===key){cur=folios[i];if(name&&folios[i].name.length<name.length)folios[i].name=name;return cur}
+    }
+    cur={key:key,isin:isin||'',folio:folioNo||'',name:name||'Mutual fund',reg:pendingReg||'',openUnits:null,closingUnits:null,costBasis:null,marketVal:null,nav:null,navDate:'',lots:[],calcUnits:0,calcBuys:0,calcSells:0};
+    folios.push(cur);
+    return cur;
+  }
+  var TX_DATE_RE=/^(\d{1,2}[-\/](?:[A-Za-z]{3,9}|\d{1,2})[-\/]\d{2,4})\b/;
+  var TOK_RE=/\(?\s*-?\d[\d,]*(?:\.\d+)?\s*\)?/g;
+  raw.forEach(function(ln){
+    if(/Registrar\s*:\s*(CAMS|KFINTECH|KARVY)/i.test(ln)){var rm=ln.match(/Registrar\s*:\s*(CAMS|KFINTECH|KARVY)/i);if(rm){pendingReg=rm[1].toUpperCase();if(cur&&!cur.reg)cur.reg=pendingReg}}
+    var fm=ln.match(/Folio\s*(?:No\.?|Number)?\s*[:\-]?\s*([A-Z0-9\/ ]{4,26}?)(?=\s+(?:PAN|KYC|PANKYC|Mobile|Email|ISIN|Nominee)\b|$)/i);
+    if(fm){pendingFolio=fm[1].replace(/\s+/g,' ').trim()}
+    var isinM=ln.match(/\b(INF[A-Z0-9]{9})\b/i);
+    if(isinM&&!TX_DATE_RE.test(ln)){
+      var isin=isinM[1].toUpperCase();
+      var nm=cleanName(ln);
+      var numToks=ln.match(TOK_RE)||[];
+      var hasSummaryCols=(numToks.length>=3&&!/\bISIN\b/i.test(ln.slice(0,ln.indexOf(isin))))||(numToks.length>=4&&/\b(growth|idcw|direct|regular|plan|fund|etf)\b/i.test(nm));
+      pushScheme(pendingFolio,isin,nm);
+      if(hasSummaryCols&&numToks.length>=3){
+        var vals=numToks.map(parseAmtTok).filter(function(v){return isFinite(v)});
+        if(vals.length>=4){
+          var u=vals[vals.length-4], c=vals[vals.length-3], n=vals[vals.length-2], mv=vals[vals.length-1];
+          if(u>=0&&n>0&&mv>=0){cur.closingUnits=u;cur.costBasis=c;cur.nav=n;cur.marketVal=mv}
+        }else if(vals.length===3){
+          var u3=vals[0], n3=vals[1], mv3=vals[2];
+          if(u3>=0&&mv3>=0){cur.closingUnits=u3;cur.nav=n3;cur.marketVal=mv3}
+        }
+      }
+      return;
+    }
+    if(/^[A-Z0-9]{2,10}-[A-Za-z].*\b(Fund|Plan|Growth|IDCW|Dividend|ETF)\b/i.test(ln)&&!/\b(?:Statement|Consolidated|Page)\b/i.test(ln)){
+      pushScheme(pendingFolio,'',cleanName(ln));
+      return;
+    }
+    if(!cur)return;
+    var obM=ln.match(/Opening\s+Unit\s+Balance\s*:?\s*([\d,]+(?:\.\d+)?)/i);
+    if(obM){var obu=parseFloat(obM[1].replace(/,/g,''));if(isFinite(obu)&&cur.openUnits==null){cur.openUnits=obu;cur.calcUnits+=obu}return}
+    var cbM=ln.match(/Closing\s+Unit\s+Balance\s*:?\s*([\d,]+(?:\.\d+)?)/i);
+    if(cbM){var cbu=parseFloat(cbM[1].replace(/,/g,''));if(isFinite(cbu))cur.closingUnits=cbu}
+    var costM=ln.match(/(?:Total\s+)?Cost\s+Value\s*:?\s*(?:INR|Rs\.?|₹)?\s*([\d,]+(?:\.\d+)?)/i);
+    if(costM){var cv=parseFloat(costM[1].replace(/,/g,''));if(isFinite(cv))cur.costBasis=cv}
+    var navM=ln.match(/NAV\s+on\s+([0-9]{1,2}[-\/][A-Za-z0-9]{2,9}[-\/][0-9]{2,4})\s*:?\s*(?:INR|Rs\.?|₹)?\s*([\d,]+(?:\.\d+)?)/i);
+    if(navM){var nv=parseFloat(navM[2].replace(/,/g,'')), nd=parseFlexDate(navM[1]);if(isFinite(nv)&&nv>0)cur.nav=nv;if(nd)cur.navDate=nd}
+    var mvM=ln.match(/(?:Market\s+Value|Valuation)(?:\s+on\s+([0-9]{1,2}[-\/][A-Za-z0-9]{2,9}[-\/][0-9]{2,4}))?\s*:?\s*(?:INR|Rs\.?|₹)?\s*([\d,]+(?:\.\d+)?)/i);
+    if(mvM){var mvv=parseFloat(mvM[2].replace(/,/g,'')), mvd=mvM[1]?parseFlexDate(mvM[1]):'';if(isFinite(mvv))cur.marketVal=mvv;if(mvd&&!cur.navDate)cur.navDate=mvd}
+    if(cbM||costM||navM||mvM)return;
+    if(/\*\*\*.*?(stamp\s*duty|stt\b|exit\s*load|tds|nominee|address|kyc|sip\s*registered)/i.test(ln)||/\bStamp\s+Duty\b/i.test(ln))return;
+    var dm=ln.match(TX_DATE_RE);
+    if(!dm)return;
+    var dt=parseFlexDate(dm[1]);
+    if(!dt)return;
+    var rest=ln.slice(dm[0].length).trim();
+    var firstNumIdx=rest.search(/\(?\s*-?\d[\d,]+\.\d+\s*\)?/);
+    var desc=(firstNumIdx>0?rest.slice(0,firstNumIdx):rest.replace(TOK_RE,'')).replace(/\s+/g,' ').trim();
+    var numPart=firstNumIdx>=0?rest.slice(firstNumIdx):rest;
+    var nToks=(numPart.match(/\(?\s*-?\d[\d,]*\.\d+\s*\)?/g)||[]);
+    if(!nToks.length)nToks=(numPart.match(TOK_RE)||[]);
+    var nums=nToks.map(parseAmtTok).filter(function(v){return isFinite(v)});
+    if(nums.length<2)return;
+    var amtRaw=0, uRaw=0, navRaw=0, balRaw=null;
+    if(nums.length>=4){amtRaw=nums[nums.length-4];uRaw=nums[nums.length-3];navRaw=nums[nums.length-2];balRaw=nums[nums.length-1]}
+    else if(nums.length===3){amtRaw=nums[0];uRaw=nums[1];balRaw=nums[2]}
+    else{amtRaw=nums[0];uRaw=nums[1]}
+    if(Math.abs(amtRaw)<1)return;
+    var isSell=(amtRaw<0||uRaw<0||/redemption|switch\s*out|stp\s*out|sell|withdrawal|\bswp\b/i.test(desc));
+    var isDiv=(!isSell&&uRaw===0&&/dividend|idcw/i.test(desc)&&!/reinvest/i.test(desc));
+    var kind=isSell?'sell':isDiv?'div':'buy';
+    var absAmt=Math.round(Math.abs(amtRaw)), absU=Math.round(Math.abs(uRaw)*10000)/10000;
+    if(kind==='buy'){cur.calcUnits+=absU;cur.calcBuys+=absAmt}
+    else if(kind==='sell'){cur.calcUnits=Math.max(0,cur.calcUnits-absU);cur.calcSells+=absAmt}
+    var nTag=(desc||'MF Transaction')+(cur.folio?' · Folio '+cur.folio:'');
+    cur.lots.push({id:uid(),d:dt,kind:kind,amt:absAmt,units:absU,nav:Math.abs(navRaw)||0,acc:'',note:nTag});
+  });
+  var out=[];
+  folios.forEach(function(h){
+    var units=h.closingUnits!=null?h.closingUnits:Math.round(h.calcUnits*10000)/10000;
+    var nav=h.nav||0, val=h.marketVal!=null?Math.round(h.marketVal):(units>0&&nav>0?Math.round(units*nav):Math.max(0,h.calcBuys-h.calcSells));
+    var cost=h.costBasis!=null?Math.round(h.costBasis):Math.max(0,h.calcBuys-h.calcSells);
+    if(!(units>0||val>0||cost>0||h.lots.length||(h.isin&&h.closingUnits!=null)))return;
+    h.lots.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+    var seen={}, uniqLots=[];
+    h.lots.forEach(function(l){
+      var lk=l.d+'|'+l.kind+'|'+l.amt+'|'+(l.units||0);
+      if(seen[lk])return;seen[lk]=1;uniqLots.push(l);
+    });
+    var active=(units>0.001||val>0);
+    out.push({ok:active,active:active,key:h.key,isin:h.isin,folio:h.folio,name:h.name,reg:h.reg,units:units,nav:nav,navDate:h.navDate||'',costBasis:cost,marketVal:val,lots:uniqLots,earliest:uniqLots.length?uniqLots[0].d:''});
+  });
+  return {fname:fname||'CAS.pdf',folios:out,_pdfLines:raw.length,_sample:raw.slice(0,3).join(' | ').slice(0,120)};
+}
+function casPreviewHtml(d){
+  if(!d||!d.parsed||!d.parsed.folios||!d.parsed.folios.length)return '';
+  var fs=d.parsed.folios, picked=fs.filter(function(f){return f.ok});
+  var totCost=picked.reduce(function(s,f){return s+f.costBasis},0), totVal=picked.reduce(function(s,f){return s+f.marketVal},0);
+  var gain=totVal-totCost, tone=gain>=0?'good':'bad';
+  var sum='<div class="epf-sum"><div><span>Folios selected</span><b>'+picked.length+' / '+fs.length+'</b></div><div><span>Total cost basis</span><b>'+fmtINR(totCost)+'</b></div><div><span>Market value</span><b>'+fmtINR(totVal)+'</b></div><div><span>Net gain</span><b class="'+tone+'">'+(gain>=0?'+':'−')+fmtINR(Math.abs(gain))+'</b></div></div>';
+  var rows='<div class="stmt-list" style="margin-top:8px">'+fs.map(function(f,idx){
+    var fg=f.marketVal-f.costBasis, ft=fg>=0?'good':'bad';
+    return '<div class="stmt-row'+(f.active?'':' dup')+'" style="grid-template-columns:22px minmax(0,1fr) auto"><input type="checkbox" data-ci="'+idx+'"'+(f.ok?' checked':'')+' aria-label="Select '+esc(f.name)+'"><div class="min0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(f.name)+'</b><span class="muted sm">'+(f.folio?'Folio '+esc(f.folio)+' · ':'')+(f.isin?esc(f.isin)+' · ':'')+(f.units>0?f.units.toFixed(3)+' u':'0 u')+(f.nav>0?' · NAV ₹'+f.nav.toFixed(2):'')+(f.lots.length?' · '+f.lots.length+' txns':'')+'</span></div><div class="r mono"><b>'+fmtINR(f.marketVal)+'</b><span class="sm '+ft+'" style="display:block">Cost '+fmtINR(f.costBasis)+'</span></div></div>';
+  }).join('')+'</div>';
+  return sum+rows;
+}
+function processCASQueue(buf,name,pw){
+  if(!ui.sheet||ui.sheet.kind!=='cas')return;
+  var d=ui.sheet.d, ext=String(name||'cas.pdf').split('.').pop().toLowerCase();
+  d.fname=name; d.rawBuf=buf; d.busy=true; d.needPw=false; d.info='Reading '+name+'…'; renderSheet();
+  var finish=function(res){
+    if(!ui.sheet||ui.sheet.kind!=='cas')return;
+    d.busy=false; d.parsed=res;
+    if(res&&res.folios&&res.folios.length){
+      d.info='Parsed '+res.folios.length+' Mutual Fund folio(s) from '+name+'. Review and click Import.';
+    }else if(ext==='pdf'&&res&&res._pdfLines===0){
+      d.info='No readable text found in '+name+' (scanned/image-only PDF). Copy CAS text and use Paste CAS Text.';
+    }else if(res&&res._sample){
+      d.info='No CAMS/KFintech folios detected in '+name+'. Ensure Detailed/Summary CAS with ISIN & Folio lines.';
+    }else{
+      d.info='Could not detect MF folios in '+name+'.';
+    }
+    renderSheet();
+  };
+  var onErr=function(err){
+    if(!ui.sheet||ui.sheet.kind!=='cas')return;
+    d.busy=false;
+    if(ext==='pdf'&&err&&(err.name==='PasswordException'||String(err.message||'').toLowerCase().indexOf('password')>=0)){
+      d.needPw=true;
+      d.info=err.code===2?'Incorrect PDF password. Try again.':'CAS PDF is password-protected (usually PAN or your CAS password). Enter it above.';
+    }else d.info=(err&&err.message)||'Could not read CAS PDF.';
+    renderSheet();
+  };
+  if(ext==='pdf')readPDFTextLines(buf,pw).then(function(lns){finish(parseCASLines(lns,name))},onErr);
+  else{
+    try{var txt=new TextDecoder('utf-8').decode(new Uint8Array(buf));finish(parseCASLines(txt.split(/\r?\n/),name))}
+    catch(e){onErr(e)}
+  }
+}
+function syncMFNavs(silent){
+  var mfs=(S&&S.assets||[]).filter(function(a){return a.cls==='mf'&&a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&(a.mfMeta.units>0)&&a.mfMeta.autoNav!==false});
+  if(!mfs.length){
+    if(!silent){ui.navSync={busy:false,msg:'Add an ISIN & units to a Mutual Fund (or import a CAS PDF) to sync live NAVs.',at:today()};render()}
+    return Promise.resolve(0);
+  }
+  if(!silent){ui.navSync={busy:true,msg:'Fetching live AMFI NAVs…',at:''};render()}
+  var isins=[], codes=[];
+  mfs.forEach(function(a){
+    var ix=String(a.mfMeta.isin||'').trim().toUpperCase(), sc=String(a.mfMeta.schemeCode||'').trim();
+    if(ix&&isins.indexOf(ix)<0)isins.push(ix);
+    if(sc&&codes.indexOf(sc)<0)codes.push(sc);
+  });
+  var byIsin={}, byCode={};
+  var edgeTry=fetch('/mf-nav.json?isins='+encodeURIComponent(isins.join(','))+'&codes='+encodeURIComponent(codes.join(',')))
+    .then(function(r){if(!r.ok)throw new Error('edge');return r.json()})
+    .then(function(j){if(j&&j.ok){Object.assign(byIsin,j.byIsin||{});Object.assign(byCode,j.byCode||{})}})
+    .catch(function(){});
+  return edgeTry.then(function(){
+    var remJobs=[];
+    mfs.forEach(function(a){
+      var ix=String(a.mfMeta.isin||'').trim().toUpperCase(), sc=String(a.mfMeta.schemeCode||'').trim();
+      if((ix&&byIsin[ix])||(sc&&byCode[sc]))return;
+      if(ix){
+        remJobs.push(fetch('https://mf.captnemo.in/nav/'+encodeURIComponent(ix))
+          .then(function(r){if(!r.ok)throw new Error('404');return r.json()})
+          .then(function(j){if(j&&isFinite(Number(j.nav))&&Number(j.nav)>0)byIsin[ix]={isin:ix,nav:Number(j.nav),date:j.date||''}})
+          .catch(function(){}));
+      }else if(sc){
+        remJobs.push(fetch('https://api.mfapi.in/mf/'+encodeURIComponent(sc)+'/latest')
+          .then(function(r){if(!r.ok)throw new Error('404');return r.json()})
+          .then(function(j){var d0=j&&j.data&&j.data[0];if(d0&&isFinite(parseFloat(d0.nav)))byCode[sc]={code:sc,nav:parseFloat(d0.nav),date:d0.date||''}})
+          .catch(function(){}));
+      }
+    });
+    return Promise.all(remJobs);
+  }).then(function(){
+    var updated=0, dt=today(), lastDt='';
+    mfs.forEach(function(a){
+      var ix=String(a.mfMeta.isin||'').trim().toUpperCase(), sc=String(a.mfMeta.schemeCode||'').trim();
+      var hit=(ix&&byIsin[ix])||(sc&&byCode[sc]);
+      if(!hit||!(hit.nav>0))return;
+      var newNav=Math.round(hit.nav*10000)/10000;
+      var nd=hit.date?(parseFlexDate(hit.date)||(/^\d{4}-\d{2}-\d{2}$/.test(hit.date)?hit.date:dt)):dt;
+      if(nd>lastDt)lastDt=nd;
+      var nv=Math.round(a.mfMeta.units*newNav);
+      if(nv!==Math.round(a.val||0)||newNav!==a.mfMeta.nav){
+        a.mfMeta.nav=newNav; a.mfMeta.navDate=nd;
+        a.val=nv;
+        if(!Array.isArray(a.hist))a.hist=[];
+        a.hist=a.hist.filter(function(h){return h.d!==dt});
+        a.hist.push({d:dt,val:nv});
+        updated++;
+      }else if(nd&&nd!==a.mfMeta.navDate){a.mfMeta.navDate=nd}
+    });
+    var msg=updated>0?('Updated '+updated+' MF NAV'+(updated===1?'':'s')+(lastDt?' ('+fmtDate(lastDt)+')':'')):(Object.keys(byIsin).length||Object.keys(byCode).length?'All MF NAVs are already up to date'+(lastDt?' ('+fmtDate(lastDt)+')':''):'Could not reach live NAV feed right now.');
+    ui.navSync={busy:false,msg:msg,at:lastDt||dt};
+    if(updated>0&&!S.examples)commit(true);
+    render();
+    return updated;
+  });
+}
 function handleStmtBuffer(name,buf,pw){
-  if(!ui.sheet||(ui.sheet.kind!=='stmt'&&ui.sheet.kind!=='epf'))return;
+  if(!ui.sheet||(ui.sheet.kind!=='stmt'&&ui.sheet.kind!=='epf'&&ui.sheet.kind!=='cas'))return;
   var kind=ui.sheet.kind, d=ui.sheet.d, ext=String(name||'').split('.').pop().toLowerCase();
   if(kind==='epf'){processEPFQueue([{name:name,buf:buf}],pw);return}
+  if(kind==='cas'){processCASQueue(buf,name,pw);return}
   d.fname=name; d.rawBuf=buf; d.busy=true; d.needPw=false; d.info='Reading '+name+'…'; renderSheet();
   var finish=function(res,errMsg){
     if(!ui.sheet||ui.sheet.kind!==kind)return;
@@ -5545,7 +5867,7 @@ if(stmtFileEl)stmtFileEl.addEventListener('change',function(){
     return;
   }
   var f=files[0], r=new FileReader();
-  r.onload=function(){handleStmtBuffer(f.name,r.result,'')};
+  r.onload=function(){if(ui.sheet&&ui.sheet.kind==='cas')processCASQueue(r.result,f.name,ui.sheet.d.pw||'');else handleStmtBuffer(f.name,r.result,'')};
   r.readAsArrayBuffer(f);
   this.value='';
 });
