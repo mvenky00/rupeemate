@@ -594,7 +594,9 @@ button,a{-webkit-tap-highlight-color:transparent}
   .ov-goals{order:7}
   .ov-safety{order:8}
   .ov-tips{order:9}
-  .ov-drive{order:10}
+  .ov-mat-alert{order:10}
+  .ov-up30{order:11}
+  .ov-drive{order:12}
   .big{font-size:clamp(28px,7.6vw,36px);line-height:1.08}
   .mid{font-size:19px;line-height:1.15}
   .card{padding:17px 16px}
@@ -913,7 +915,7 @@ var BANKS=[
 var BROKERS=['Zerodha','Groww','Upstox','Angel One','ICICI Direct','HDFC Securities','Kotak Securities','Axis Direct','5paisa','Dhan','Sharekhan','Motilal Oswal','Other broker'];
 var WALLETS=['Paytm','PhonePe','Google Pay','Amazon Pay','MobiKwik','FreeCharge','Other wallet'];
 var CUR={INR:'₹',USD:'$',EUR:'€',GBP:'£'};
-var APP_VER='v57';
+var APP_VER='v58';
 var VIEWS=['overview','analytics','cashflow','budgets','assets','maturity','liabilities','accounts','lent','health','goals','tax','allocation','settings','news'];
 var MAINNAV=['overview','analytics','cashflow','assets','maturity','liabilities','accounts','lent'], PLANNAV=['health','goals','tax'], FOOTNAV=['settings'];
 var VIEWNAMES={overview:'Overview',analytics:'Analytics',accounts:'Accounts',assets:'Assets',maturity:'FD & Chit tracker',liabilities:'Liabilities',budgets:'Budgets (in Cashflow)',settings:'Settings',news:"What's new",cashflow:'Cashflow',lent:'Money lent',goals:'Goals',health:'Financial health',tax:'Tax & LTCG',allocation:'Allocation & Rebalance'};
@@ -2442,7 +2444,7 @@ function vOverview(){
     ovMa.matured.forEach(function(x){ovAlParts.push('<b>'+esc(x.a.name)+'</b> matured ('+fmtVal(Math.round(x.fc.maturityVal),x.a.cur)+')')});
     ovMa.soon.forEach(function(x){ovAlParts.push('<b>'+esc(x.a.name)+'</b> matures '+esc(fmtDate(x.fc.matDate))+' ('+x.fc.daysLeft+'d)')});
     ovMa.chitDue.forEach(function(x){ovAlParts.push('<b>'+esc(x.a.name)+'</b> #'+x.cc.nextMonth+' due ('+fmtDate(x.cc.nextDueDate)+')')});
-    out+='<div class="anx-note" style="justify-content:space-between;flex-wrap:wrap;border-color:color-mix(in srgb,var(--warn) 45%,var(--line))"><span class="cell">'+ic('cal')+'<span><span class="pill '+(ovMa.matured.length?'bad':'warn')+'" style="margin-right:8px">'+ovMa.urgentCount+' Maturity alert'+(ovMa.urgentCount===1?'':'s')+'</span>'+ovAlParts.slice(0,2).join(' · ')+(ovAlParts.length>2?' · +'+(ovAlParts.length-2)+' more':'')+'</span></span><a class="btn ghost sm" href="#maturity">Open FD &amp; Chit tracker ›</a></div>';
+    out+='<div class="anx-note ov-mat-alert" style="justify-content:space-between;flex-wrap:wrap;border-color:color-mix(in srgb,var(--warn) 45%,var(--line))"><span class="cell">'+ic('cal')+'<span><span class="pill '+(ovMa.matured.length?'bad':'warn')+'" style="margin-right:8px">'+ovMa.urgentCount+' Maturity alert'+(ovMa.urgentCount===1?'':'s')+'</span>'+ovAlParts.slice(0,2).join(' · ')+(ovAlParts.length>2?' · +'+(ovAlParts.length-2)+' more':'')+'</span></span><a class="btn ghost sm" href="#maturity">Open FD &amp; Chit tracker ›</a></div>';
   }
   out+='<div class="sec-div desk-only">Key metrics</div>';
   out+='<div class="kpi5 ov-kpi">'+
@@ -2470,7 +2472,7 @@ function vOverview(){
     var actH=e.act?'<button type="button" class="btn ghost sm" data-act="'+esc(e.act)+'" data-id="'+esc(e.aid||'')+'">Log</button>':'';
     return '<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line);gap:10px"><span class="cell" style="min-width:0;flex:1"><span class="ico sm" style="color:var('+(e.dir==='in'?'--good':'--c1')+')">'+ic(e.ico||'cal')+'</span><span class="min0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><a href="'+esc(e.href)+'" style="color:inherit;text-decoration:none">'+esc(e.title)+'</a></b><span class="muted sm">'+esc(fmtDate(e.d))+' · '+esc(dTag)+' · '+esc(e.sub)+'</span></span></span><span class="row" style="gap:8px;flex:none"><span class="mono '+(e.isTrf?'muted':e.dir==='in'?'good':'bad')+'">'+(e.dir==='in'?'+':'−')+fmtINR(e.amt)+'</span>'+actH+'</span></div>';
   }).join('');
-  out+='<div class="card"><div class="row"><div><h2>Upcoming 30 days</h2><p class="muted sm">Scheduled EMIs, SIPs, recurring bills, Chits &amp; FD maturities</p></div>'+(up30.events.length?'<span class="pill '+(up30.covered?'good':'warn')+'">'+(up30.covered?'Liquid cash '+fmtC(up30.liqCash)+' covers bills':'Liquid cash '+fmtC(up30.liqCash)+' vs '+fmtC(up30.outTot)+' due')+'</span>':'')+'</div>'+
+  out+='<div class="card ov-up30"><div class="row" style="flex-wrap:wrap;gap:8px"><div><h2>Upcoming 30 days</h2><p class="muted sm">Scheduled EMIs, SIPs, recurring bills, Chits &amp; FD maturities</p></div>'+(up30.events.length?'<span class="pill '+(up30.covered?'good':'warn')+'">'+(up30.covered?'Liquid cash '+fmtC(up30.liqCash)+' covers bills':'Liquid cash '+fmtC(up30.liqCash)+' vs '+fmtC(up30.outTot)+' due')+'</span>':'')+'</div>'+
     (up30.events.length?'<div class="nw-stats" style="margin:8px 0 6px"><span>Expected inflows: <b class="good">+'+fmtINR(up30.inTot)+'</b></span><span>Due outflows: <b class="bad">−'+fmtINR(up30.outTot)+'</b></span><span>Net 30d impact: <b class="'+(up30.net>=0?'good':'bad')+'">'+(up30.net>=0?'+':'−')+fmtINR(Math.abs(up30.net))+'</b></span></div><div>'+up30Rows+'</div>'+(up30.events.length>6?'<p class="muted sm" style="margin-top:8px">+'+(up30.events.length-6)+' more scheduled item'+(up30.events.length-6===1?'':'s')+' across Cashflow, Liabilities &amp; Tracker.</p>':''):'<p class="muted" style="margin-top:8px">No upcoming EMIs, Chits, FD maturities, or active recurring rules in the next 30 days.</p>')+'</div>';
   out+='<div class="sec-div desk-only">Protection &amp; goals</div>';
   out+='<div class="g2 ov-g2"><div class="card ov-safety"><div class="row"><h2>Protection &amp; runway</h2><a class="sm" href="#health">Financial health</a></div>'+
