@@ -1,6 +1,9 @@
 let amfiCache: { ts: number; text: string } | null = null;
 const CACHE_MS = 30 * 60 * 1000;
-const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; RupeeMate/1.0)' };
+const UA = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  Accept: 'application/json,text/plain,*/*',
+};
 
 async function getAMFIText(): Promise<string> {
   if (amfiCache && Date.now() - amfiCache.ts < CACHE_MS) return amfiCache.text;
@@ -63,28 +66,36 @@ async function lookupAMFI(wantIsin: Set<string>, wantCode: Set<string>) {
 }
 
 async function fetchYahooQuote(sym: string) {
-  try {
-    const r = await fetch(
-      'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=5d&interval=1d',
-      { headers: UA }
-    );
-    if (!r.ok) return null;
-    const j = await r.json();
-    const meta = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta;
-    if (!meta || !(meta.regularMarketPrice > 0)) return null;
-    const ts = meta.regularMarketTime ? new Date(meta.regularMarketTime * 1000).toISOString().slice(0, 10) : '';
-    return {
-      symbol: meta.symbol || sym,
-      price: Number(meta.regularMarketPrice),
-      prevClose: Number(meta.chartPreviousClose || meta.previousClose || 0),
-      currency: meta.currency || (sym.endsWith('.NS') || sym.endsWith('.BO') ? 'INR' : 'USD'),
-      exchange: meta.fullExchangeName || meta.exchangeName || '',
-      name: meta.shortName || meta.longName || sym,
-      date: ts,
-    };
-  } catch (_) {
-    return null;
+  for (const host of ['query1.finance.yahoo.com', 'query2.finance.yahoo.com']) {
+    try {
+      const r = await fetch(
+        'https://' + host + '/v8/finance/chart/' + encodeURIComponent(sym) + '?range=5d&interval=1d',
+        { headers: UA }
+      );
+      if (!r.ok) continue;
+      const j = await r.json();
+      const res0 = j && j.chart && j.chart.result && j.chart.result[0];
+      const meta = res0 && res0.meta;
+      const closes = (res0 && res0.indicators && res0.indicators.quote && res0.indicators.quote[0] && res0.indicators.quote[0].close) || [];
+      let lastClose = 0;
+      for (let i = closes.length - 1; i >= 0; i--) {
+        if (closes[i] > 0) { lastClose = Number(closes[i]); break; }
+      }
+      const price = Number((meta && meta.regularMarketPrice) || lastClose || (meta && meta.chartPreviousClose) || 0);
+      if (!(price > 0)) continue;
+      const ts = meta && meta.regularMarketTime ? new Date(meta.regularMarketTime * 1000).toISOString().slice(0, 10) : '';
+      return {
+        symbol: (meta && meta.symbol) || sym,
+        price,
+        prevClose: Number((meta && (meta.chartPreviousClose || meta.previousClose)) || 0),
+        currency: (meta && meta.currency) || (sym.endsWith('.NS') || sym.endsWith('.BO') ? 'INR' : 'USD'),
+        exchange: (meta && (meta.fullExchangeName || meta.exchangeName)) || '',
+        name: (meta && (meta.shortName || meta.longName)) || sym,
+        date: ts,
+      };
+    } catch (_) {}
   }
+  return null;
 }
 
 export default async function market(request: Request): Promise<Response | void> {
@@ -123,10 +134,16 @@ export default async function market(request: Request): Promise<Response | void>
         return Response.json({ ok: true, items }, { headers: { 'Cache-Control': 'public, max-age=3600' } });
       }
 
-      const r = await fetch(
+      let r = await fetch(
         'https://query1.finance.yahoo.com/v1/finance/search?q=' + encodeURIComponent(q) + '&quotesCount=18&newsCount=0',
         { headers: UA }
       );
+      if (!r.ok) {
+        r = await fetch(
+          'https://query2.finance.yahoo.com/v1/finance/search?q=' + encodeURIComponent(q) + '&quotesCount=18&newsCount=0',
+          { headers: UA }
+        );
+      }
       const j = r.ok ? await r.json() : {};
       let quotes = ((j && j.quotes) || []).filter((x: { symbol?: string; quoteType?: string }) => x.symbol && x.quoteType !== 'CURRENCY');
       if (kind === 'eq' || kind === 'gold') {
