@@ -29,7 +29,7 @@ window.APP_TAGLINE='Every rupee, with a purpose';
   --accent:#0e6f50; --accent-soft:#e3f3ec;
   --good:#0e7a53; --good-soft:#dcf5ea; --warn:#b56500; --warn-soft:#fef1d6; --bad:#cc332b; --bad-soft:#fde8e6;
   --c1:#0e6f50; --c2:#2563eb; --c3:#0d9488; --c4:#5b6b65; --c5:#d97706; --c6:#b45309; --c7:#10b981; --c8:#db2777; --c9:#65a30d; --c10:#854d0e; --c11:#e11d48;
-  --scrim:rgba(10,18,15,.48); --line-2:var(--line);
+  --scrim:rgba(10,18,15,.60); --line-2:var(--line);
   --serif:'Cormorant SC','Cormorant Garamond',Georgia,'Times New Roman',serif;
   --font:'IBM Plex Sans','Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
 }
@@ -349,8 +349,8 @@ details summary{cursor:pointer;color:var(--ink-2);font-size:13px}
 :root[data-theme="dark"] .fab{color:#0f161d}
 .fab svg{width:22px;height:22px}
 /* sheet */
-.scrim{position:fixed;inset:0;z-index:50;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--surface);color:var(--ink);width:100%;max-width:620px;max-height:94%;overflow-y:auto;border-radius:16px 16px 0 0;border:1px solid var(--line);padding:10px max(18px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px))}
+.scrim{position:fixed;inset:0;z-index:50;background:var(--scrim);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);opacity:1;color:var(--ink);width:100%;max-width:620px;max-height:94%;overflow-y:auto;border-radius:16px 16px 0 0;border:1px solid var(--line);padding:10px max(18px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px))}
 .grab{width:42px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .shead h2{font-size:18px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
@@ -390,7 +390,7 @@ button,a{-webkit-tap-highlight-color:transparent}
   .bnav-btn,.bnav-ic,.bnav-add,.mnav-item,.qadd-card,.mhead-btn,.btn,.tile,.opt{transition:transform .15s cubic-bezier(.22,1,.36,1),background-color .16s ease,border-color .16s ease,color .16s ease}
   .bnav-btn:active .bnav-ic,.bnav-add:active,.mnav-item:active,.qadd-card:active,.mhead-btn:active,.btn:active{transform:scale(.94)}
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-  @keyframes sheetUp{from{transform:translateY(24px);opacity:.65}to{transform:none;opacity:1}}
+  @keyframes sheetUp{from{transform:translateY(16px);opacity:1}to{transform:none;opacity:1}}
   .scrim{animation:fadeIn .18s ease-out}
   .sheet{animation:sheetUp .24s cubic-bezier(.22,1,.36,1)}
 }
@@ -594,7 +594,7 @@ button,a{-webkit-tap-highlight-color:transparent}
   .ov-trend{order:7}
   .ov-health{order:8}
   .ov-goals{order:9}
-  .ov-safety{order:10}
+  .ov-safety,.ov-tax{order:10}
   .ov-tips{order:11}
   .ov-drive{order:12}
   .big{font-size:clamp(28px,7.6vw,36px);line-height:1.08}
@@ -915,13 +915,13 @@ var BANKS=[
 var BROKERS=['Zerodha','Groww','Upstox','Angel One','ICICI Direct','HDFC Securities','Kotak Securities','Axis Direct','5paisa','Dhan','Sharekhan','Motilal Oswal','Other broker'];
 var WALLETS=['Paytm','PhonePe','Google Pay','Amazon Pay','MobiKwik','FreeCharge','Other wallet'];
 var CUR={INR:'₹',USD:'$',EUR:'€',GBP:'£'};
-var APP_VER='v59';
+var APP_VER='v61';
 var VIEWS=['overview','analytics','cashflow','budgets','assets','maturity','liabilities','accounts','lent','health','goals','tax','allocation','settings','news'];
 var MAINNAV=['overview','analytics','cashflow','assets','maturity','liabilities','accounts','lent'], PLANNAV=['health','goals','tax'], FOOTNAV=['settings'];
 var VIEWNAMES={overview:'Overview',analytics:'Analytics',accounts:'Accounts',assets:'Assets',maturity:'FD & Chit tracker',liabilities:'Liabilities',budgets:'Budgets (in Cashflow)',settings:'Settings',news:"What's new",cashflow:'Cashflow',lent:'Money lent',goals:'Goals',health:'Financial health',tax:'Tax & LTCG',allocation:'Allocation & Rebalance'};
 
 var app=document.getElementById('app'), host=document.getElementById('sheet'), ctip=document.getElementById('ctip');
-var S, ui={view:'overview',month:'',sheet:null,collapsed:false,note:'',cfTab:'all',txnF:'all',txnCat:'',txnQ:'',txnLim:10,assetTab:'holdings',assetCls:'all',assetQ:'',clsView:'',clsRange:'1y',matTab:'all',matSchAll:{},navSync:{busy:false,msg:'',at:''},lentF:'open',liabF:'active',schAll:{},nwMode:'nw',nwRange:'all',anRange:'6m',anTab:'spending',anAcc:'',anCat:'',prepay:0,priv:false},
+var S, ui={view:'overview',month:'',sheet:null,collapsed:false,note:'',cfTab:'all',txnF:'all',txnCat:'',txnQ:'',txnLim:10,assetTab:'holdings',assetCls:'all',assetQ:'',clsView:'',clsRange:'1y',matTab:'all',matSchAll:{},navSync:{busy:false,msg:'',at:''},lentF:'open',liabF:'active',schAll:{},nwMode:'nw',nwRange:'all',anRange:'6m',anTab:'spending',anAcc:'',anCat:'',prepay:0,prepayLump:0,prepayShock:0,taxRegime:'new',taxGross:0,priv:false},
   isAppMode=function(){return window.innerWidth<=1023||(window.innerWidth<=1200&&window.innerHeight>window.innerWidth)}, remoteDoc=null, saveT=null, flushing=false, statusTxt='Connecting…', loadedLocal=false, installPrompt=null;
 
 /* ---------- helpers ---------- */
@@ -1126,7 +1126,7 @@ function liabCalc(l){
     if(r===0){n=P/E;totalInt=0}
     else if(E>P*r){n=-Math.log(1-P*r/E)/Math.log(1+r);totalInt=Math.max(0,n*E-P)}
   }
-  return {months:n==null?null:Math.ceil(n),exactM:n,interest:totalInt};
+  return {months:n==null?null:Math.ceil(Math.max(0,n-0.02)),exactM:n,interest:totalInt};
 }
 function liabStatus(l){
   if(l.type==='gold')return {paidM:0,totalM:0,pending:null,effEmi:0,nextInt:0,nextPrin:0,nextDue:'',interest:null,estM:null};
@@ -1148,6 +1148,7 @@ function liabSchedule(l,maxRows){
     var intr=b*r;
     if(emi<=intr&&r>0)break;
     var pay=Math.min(b+intr,emi), prin=Math.max(0,pay-intr), close=Math.max(0,b-prin);
+    if(close>0&&close<=Math.max(250,emi*0.02)){pay+=close;prin+=close;close=0}
     rows.push({num:startIdx+i,date:l.start?addMonthsISO(l.start,st.paidM+i):'',open:Math.round(b),emi:Math.round(pay),prin:Math.round(prin),intr:Math.round(intr),close:Math.round(close)});
     b=close; i++;
   }
@@ -1237,29 +1238,33 @@ function goldPayBody(lp,d){
 }
 function goldCardHtml(l,lt,acct,histHtml){
   var gi=goldInfo(l), P=l.val, origP=Math.max(P,l.orig||P), paidPct=origP>0?Math.max(0,origP-P)/origP*100:(P<=0?100:0);
+  var gRate=S.fx.gold24g||7800, gMkt=l.goldG>0?l.goldG*gRate:0, ltv=(gMkt>0&&P>0)?P/gMkt:null;
+  var ltvBadge=ltv!=null?(' · LTV '+pc(ltv,0)+(ltv>0.75?' (High)':' (Safe)')):'';
   var pill=P<=0?'<span class="pill good">Closed</span>':gi.over?'<span class="pill bad">Overdue</span>':(gi.daysLeft!=null&&gi.daysLeft<=30)?'<span class="pill warn">Due soon</span>':'<span class="pill warn">Active</span>';
   var leftTxt=P<=0?'Loan closed':gi.daysLeft==null?'Set a tenure':gi.over?Math.abs(gi.daysLeft)+' days overdue':gi.daysLeft===0?'Due today':gi.daysLeft+' days left';
-  return '<div class="loan-card"><div class="loan-head"><div class="cell"><span class="ico" style="color:var('+LCOLOR[lt.k]+')">'+ic(lt.i)+'</span><div><b>'+esc(l.name)+'</b><span class="muted sm" style="display:block">'+esc(lt.n)+(l.start?' · Taken '+esc(fmtDate(l.start)):'')+(l.tenure>0?' · '+(l.tenure===12?'1 year':l.tenure+' months'):'')+(l.goldG>0?' · '+l.goldG+' g pledged':'')+(acct?' · Pay via '+esc(accName(acct)):'')+'</span></div></div><div class="acts">'+pill+(P>0?'<button type="button" class="btn sm" data-act="open-payemi" data-id="'+esc(l.id)+'">Pay / Close</button>':'')+iconBtns('liab',l.id)+'</div></div>'+
+  return '<div class="loan-card"><div class="loan-head"><div class="cell"><span class="ico" style="color:var('+LCOLOR[lt.k]+')">'+ic(lt.i)+'</span><div><b>'+esc(l.name)+'</b><span class="muted sm" style="display:block">'+esc(lt.n)+(l.start?' · Taken '+esc(fmtDate(l.start)):'')+(l.tenure>0?' · '+(l.tenure===12?'1 year':l.tenure+' months'):'')+(l.goldG>0?' · '+l.goldG+' g pledged'+ltvBadge:'')+(acct?' · Pay via '+esc(accName(acct)):'')+'</span></div></div><div class="acts">'+pill+(P>0?'<button type="button" class="btn sm" data-act="open-payemi" data-id="'+esc(l.id)+'">Pay / Close</button>':'')+iconBtns('liab',l.id)+'</div></div>'+
     (origP>P?'<div><div class="row sm" style="margin-bottom:4px"><span class="good" style="font-weight:700">'+paidPct.toFixed(1)+'% of principal repaid</span><span class="mono muted">'+fmtC(P)+' / '+fmtC(origP)+'</span></div><div class="bar good"><i style="width:'+paidPct.toFixed(1)+'%"></i></div></div>':'')+
-    '<div class="loan-kpis"><div class="loan-kpi"><span>Principal outstanding</span><b>'+fmtINR(P)+'</b><small>No EMI · pay any time</small></div>'+
+    '<div class="loan-kpis"><div class="loan-kpi"><span>Principal outstanding</span><b>'+fmtINR(P)+'</b><small>'+(ltv!=null?('Collateral ~'+fmtC(gMkt)+' @ '+fmtINR(gRate)+'/g'):'No EMI · pay any time')+'</small></div>'+
     '<div class="loan-kpi"><span>Interest due till today</span><b class="warn">'+fmtINR(gi.due)+'</b><small>'+(l.rate>0?l.rate+'% a year, simple daily':'0% interest')+'</small></div>'+
     '<div class="loan-kpi"><span>Closure amount today</span><b>'+fmtINR(gi.close)+'</b><small>Principal + interest</small></div>'+
     '<div class="loan-kpi"><span>Matures on</span><b class="'+(gi.over?'bad':'')+'">'+(gi.mat?esc(fmtDate(gi.mat)):'–')+'</b><small>'+esc(leftTxt)+(P>0&&gi.mat?' · about '+fmtC(gi.totalAtMat)+' at maturity':'')+'</small></div></div>'+
     '<p class="sm muted">Pay any amount whenever you like, or the full closure amount to close. Part payments go to interest first, then principal.</p>'+histHtml+'</div>';
 }
-function prepaySim(extra){
+function prepaySim(extra,lump,shock){
+  var sh=Number(shock)||0;
   var active=S.liabs.map(function(l){return {l:l,st:liabStatus(l)}}).filter(function(x){return x.l.val>0&&x.st.effEmi>0}).map(function(x){
-    return {b:x.l.val,b0:x.l.val,emi:x.st.effEmi,r:(x.l.rate||0)/1200,rate:x.l.rate||0};
+    var effR=Math.max(0,(x.l.rate||0)+sh);
+    return {b:x.l.val,b0:x.l.val,emi:x.st.effEmi,r:effR/1200,rate:effR};
   });
   if(!active.length)return null;
-  function sim(ext){
+  function sim(ext,lp){
     var ls=active.map(function(x){return {b:x.b,b0:x.b0,emi:x.emi,r:x.r,rate:x.rate}}).sort(function(a,b){return b.rate-a.rate});
-    var m=0, intPaid=0;
+    var m=0, intPaid=0, lumpLeft=Math.max(0,lp||0);
     while(m<600){
       var rem=ls.filter(function(x){return x.b>0.5});
       if(!rem.length)break;
       m++;
-      var pool=ext;
+      var pool=ext+(m===1?lumpLeft:0);
       rem.forEach(function(x){
         var ii=x.b*x.r;
         intPaid+=ii;
@@ -1276,12 +1281,12 @@ function prepaySim(extra){
           if(rem[j].b<=0.5)rem[j].b=0;
         }
       }
-      if(m===1&&rem.some(function(x){return x.b>x.b0*1.5})&&ext===0)break;
+      if(m===1&&rem.some(function(x){return x.b>x.b0*1.5})&&ext===0&&lumpLeft===0)break;
     }
     var stuck=ls.some(function(x){return x.b>1});
     return stuck?null:{months:m,interest:intPaid};
   }
-  var base=sim(0), fast=sim(Math.max(0,extra||0));
+  var base=sim(0,0), fast=sim(Math.max(0,extra||0),Math.max(0,lump||0));
   if(!base||!fast)return null;
   return {baseM:base.months,baseInt:base.interest,fastM:fast.months,fastInt:fast.interest,savedM:Math.max(0,base.months-fast.months),savedInt:Math.max(0,base.interest-fast.interest)};
 }
@@ -1454,21 +1459,35 @@ function ringSvg(score,frac,tone){
 function clamp01(x){return Math.max(0,Math.min(1,x))}
 function emiTotal(){return S.liabs.reduce(function(s,x){return s+(x.val>0?(x.emi||0):0)},0)}
 function healthCalc(sc,ms,t){
-  var burden=sc.avgI>0?emiTotal()/sc.avgI:null, cl=byClass(), mx=0, topCls='';
-  CLS.forEach(function(c){if(t.a>0&&cl[c.k]/t.a>mx){mx=cl[c.k]/t.a;topCls=c.n}});
+  var emi=emiTotal(), cardDues=0, cardLim=0, goldDebt=0, goldMonthly=0;
+  S.accounts.forEach(function(a){var v=accSigned(a);if(v<0)cardDues+=-v;if(a.type==='card'&&a.limit>0)cardLim+=a.limit});
+  var cardUtil=cardLim>0?cardDues/cardLim:null;
+  S.liabs.forEach(function(l){if(l.type==='gold'&&l.val>0){goldDebt+=l.val;goldMonthly+=l.val/Math.max(1,l.tenure||12)}});
+  var nonEmiM=cardDues/12+goldMonthly, effDebtM=emi+nonEmiM;
+  var burden=sc.avgI>0?effDebtM/sc.avgI:null, cl=byClass(), mx=0, topCls='';
+  var hasRe=(cl.re||0)>0, finA=Math.max(0,t.a-(cl.re||0)), divDen=(hasRe&&finA>0)?finA:t.a;
+  CLS.forEach(function(c){
+    if(hasRe&&finA>0&&c.k==='re')return;
+    if(divDen>0&&cl[c.k]/divDen>mx){mx=cl[c.k]/divDen;topCls=c.n}
+  });
   var ins=[sc.tR,sc.hR].filter(function(x){return x!=null});
   var insR=ins.length?ins.reduce(function(a,b){return a+b},0)/ins.length:null;
-  var divR=t.a>0?clamp01(1-Math.max(0,mx-0.4)/0.6):null;
+  var divR=divDen>0?clamp01(1-Math.max(0,mx-0.4)/0.6):null;
+  var debtDesc=burden==null?'Log income to score debt burden.':(effDebtM===0&&t.l===0?'Debt free — zero loans or card dues.':(nonEmiM>0?('EMIs '+fmtINR(emi)+'/mo + card/gold load '+fmtINR(Math.round(nonEmiM))+'/mo ('+fmtC(cardDues+goldDebt)+' non-EMI debt) vs '+fmtINR(sc.avgI)+'/mo income.'):(fmtINR(emi)+'/mo EMIs vs '+fmtINR(sc.avgI)+'/mo income.')));
+  var divDesc=divDen>0?((hasRe&&finA>0?('Excl. property ('+pc(cl.re/t.a,0)+'), largest class is '):'Largest class is ')+topCls+' at '+pc(mx,0)+(hasRe&&finA>0?' of financial assets.':' of total assets.')):'Add assets to evaluate spread.';
+  var debtR=burden==null?null:clamp01(1-burden/0.5);
+  if(debtR!=null&&cardUtil!=null&&cardUtil>0.3)debtR=Math.max(0,debtR-Math.min(0.25,(cardUtil-0.3)*0.4));
   var items=[
     {k:'sav',n:'Savings rate',w:25,r:ms.rate==null?null:clamp01(ms.rate/0.3),v:ms.rate==null?'–':pc(ms.rate,0),tgt:'Target ≥ 30%',href:'#budgets',desc:ms.rate==null?'Log income & spending to measure.':(ms.rate>=0.3?'Saving '+pc(ms.rate,0)+' of monthly income.':'Saving '+pc(ms.rate,0)+' vs 30% benchmark.')},
     {k:'ef',n:'Emergency runway',w:25,r:sc.efR,v:sc.efM==null?'–':sc.efM.toFixed(1)+' mo',tgt:'Target '+S.safety.months+' mo',href:'#accounts',desc:sc.efM==null?'Add cash accounts & monthly spend.':(fmtINR(sc.cash)+' liquid cash covers '+sc.efM.toFixed(1)+' mo of avg spend ('+fmtINR(sc.avgE)+'/mo).')},
-    {k:'debt',n:'Debt burden',w:20,r:burden==null?null:clamp01(1-burden/0.5),v:burden==null?'–':pc(burden,0),tgt:'Target < 30%',href:'#liabilities',desc:burden==null?'Log income to score EMI ratio.':(emiTotal()===0?'Debt free — zero monthly EMIs.':fmtINR(emiTotal())+'/mo EMIs vs '+fmtINR(sc.avgI)+'/mo income.')},
+    {k:'debt',n:'Debt burden',w:20,r:debtR,v:burden==null?'–':pc(burden,0),tgt:'Target < 30%',href:'#liabilities',desc:debtDesc+(cardUtil!=null&&cardUtil>0.3?' Card utilization at '+pc(cardUtil,0)+' (>30%).':'')},
     {k:'ins',n:'Risk protection',w:15,r:insR,v:insR==null?'–':pc(insR,0),tgt:'Term & Health cover',href:'#health',desc:insR==null?'Log income to benchmark Term & Health cover.':('Term '+pc(sc.tR||0,0)+' of '+fmtC(sc.termNeed)+' · Health '+pc(sc.hR||0,0)+' of '+fmtC(S.safety.hbench)+'.')},
-    {k:'div',n:'Diversification',w:15,r:divR,v:t.a>0?pc(1-mx,0)+' spread':'–',tgt:'Max class ≤ 40%',href:'#allocation',desc:t.a>0?('Largest class is '+topCls+' at '+pc(mx,0)+' of total assets.'):'Add assets to evaluate spread.'}
+    {k:'div',n:'Diversification',w:15,r:divR,v:divDen>0?pc(1-mx,0)+' spread':'–',tgt:'Max class ≤ 40%',href:'#allocation',desc:divDesc}
   ];
   var ok=items.filter(function(i){return i.r!=null}), wSum=ok.reduce(function(a,i){return a+i.w},0);
-  items.forEach(function(i){i.pts=wSum>0&&i.r!=null?Math.round(i.w/wSum*100*i.r):0;i.maxPts=wSum>0?Math.round(i.w/wSum*100):i.w;i.gain=i.r==null?0:Math.max(0,i.maxPts-i.pts)});
-  return {items:items,burden:burden,mx:mx,topCls:topCls,score:wSum>0?Math.round(100*ok.reduce(function(a,i){return a+i.r*i.w},0)/wSum):null};
+  var complete=(ok.length>=4&&wSum>=70);
+  items.forEach(function(i){i.pts=(complete&&i.r!=null)?Math.round(i.w/wSum*100*i.r):0;i.maxPts=complete?Math.round(i.w/wSum*100):i.w;i.gain=(complete&&i.r!=null)?Math.max(0,i.maxPts-i.pts):0});
+  return {items:items,burden:burden,effDebtM:effDebtM,cardDues:cardDues,goldDebt:goldDebt,mx:mx,topCls:topCls,scoredCount:ok.length,partial:ok.length>0&&!complete,score:complete?Math.round(100*ok.reduce(function(a,i){return a+i.r*i.w},0)/wSum):null};
 }
 function insights(sc,ms,t,h){
   var tips=[], sf=S.safety;
@@ -1500,8 +1519,11 @@ function insights(sc,ms,t,h){
 }
 function lentCalc(l){
   var p=(l.d||today()).split('-').map(Number), days=Math.max(0,Math.floor((Date.now()-new Date(p[0],p[1]-1,p[2]).getTime())/864e5));
-  var interest=l.princ*l.rate/100*days/365, total=l.princ+interest;
-  return {days:days,interest:interest,total:total,due:Math.max(0,total-(l.recv||0)),perMonth:l.princ*l.rate/100/12};
+  var iMode=l.intType||'simple', effRate=iMode==='free'?0:(l.rate||0);
+  var interest=iMode==='compound'?(l.princ*(Math.pow(1+effRate/100,days/365.25)-1)):(l.princ*effRate/100*days/365);
+  var total=l.princ+interest, recv=Math.max(0,l.recv||0);
+  var due=l.settled?0:Math.max(0,total-recv), remPrinc=due>0?Math.min(due,Math.max(0,l.princ-Math.max(0,recv-interest))):0;
+  return {days:days,interest:interest,total:total,due:due,remPrinc:remPrinc,perMonth:remPrinc*effRate/100/12,intType:iMode,settled:!!l.settled,forgiven:l.settled?Math.max(0,total-recv):0};
 }
 function lentSummary(){
   var r={P:0,I:0,R:0,due:0,perMonth:0,wr:0,count:S.lent.length,avg:0};
@@ -1545,21 +1567,34 @@ function calcXIRR(flows){
   return isFinite(r)?r:null;
 }
 function portfolio(list){
-  var src=list||S.assets, inv=0,cur=0,n=0,cn=0,cd=0,xFlows=[];
+  var src=list||S.assets, inv=0,cur=0,ret=0,n=0,cn=0,cd=0,datedN=0,undatedN=0,xFlows=[],datedCur=0;
   src.forEach(function(a){
     var iv=inr(a.inv,a.cur), cv=inr(a.val,a.cur);
     if(a.inv>0){
       inv+=iv;cur+=cv;n++;
-      var r=retOf(a);if(r&&r.cagr!=null){cn+=iv*r.cagr;cd+=iv}
-      assetLots(a).forEach(function(l){
-        if(l.kind==='buy'||l.kind==='epf')xFlows.push({d:l.d,v:-Math.abs(l.amt)});
-        else if(l.kind==='sell'||l.kind==='div')xFlows.push({d:l.d,v:Math.abs(l.amt)});
-      });
+      var r=retOf(a);
+      ret+=(r?r.amt:(cv-iv));
+      if(r&&r.cagr!=null){cn+=iv*r.cagr;cd+=iv}
+      var hasLots=Array.isArray(a.lots)&&(a.lots.length>1||(a.lots.length===1&&!!normISODate(a.lots[0].d)&&(!!normISODate(a.bd)||a.lots[0].note!=='Initial investment'||!!a.lots[0].acc)));
+      var hasBd=!!normISODate(a.bd);
+      if(hasLots||hasBd){
+        datedN++;
+        datedCur+=cv;
+        var hasSell=Array.isArray(a.lots)&&a.lots.some(function(l){return l.kind==='sell'&&l.amt>0});
+        var pz=(isChitAsset(a)&&a.chitMeta&&a.chitMeta.prized&&a.chitMeta.prizeAmt>0)?inr(a.chitMeta.prizeAmt,a.cur):0;
+        assetLots(a).forEach(function(l){
+          if(l.kind==='buy'||l.kind==='epf')xFlows.push({d:l.d,v:-Math.abs(l.amt)});
+          else if(l.kind==='sell'||l.kind==='div')xFlows.push({d:l.d,v:Math.abs(l.amt)});
+        });
+        if(pz>0&&!hasSell)xFlows.push({d:normISODate(a.chitMeta.prizeDate)||normISODate(a.bd)||today(),v:pz});
+      }else{
+        undatedN++;
+      }
     }
   });
-  if(cur>0)xFlows.push({d:today(),v:cur});
-  var xirr=calcXIRR(xFlows);
-  return {inv:inv,cur:cur,ret:cur-inv,pct:inv>0?(cur-inv)/inv:null,n:n,cagr:xirr!=null?xirr:(cd>0?cn/cd:null)};
+  if(datedCur>0)xFlows.push({d:today(),v:datedCur});
+  var xirr=datedN>0?calcXIRR(xFlows):null;
+  return {inv:inv,cur:cur,ret:ret,pct:inv>0?ret/inv:null,n:n,datedN:datedN,undatedN:undatedN,cagr:xirr!=null?xirr:(cd>0?cn/cd:null)};
 }
 function retOf(a){
   if(!(a.inv>0))return null;
@@ -1653,6 +1688,8 @@ function fdCalc(a,asOf){
     }
   }
   if(settled){accruedVal=a?a.val:0}
+  var tds=Math.max(0,Number(fm.tds)||0), netMaturityVal=Math.max(0,maturityVal-tds);
+  var premR=Math.max(0,rate-1)/100, premVal=kind==='fd'?(payout==='noncum'?principal:(principal*Math.pow(1+premR/n,n*(elDays/365.25)))):accruedVal*0.99;
   var alert=null;
   if(settled)alert={level:'good',code:'settled',text:'Settled'};
   else if(matDate){
@@ -1661,7 +1698,7 @@ function fdCalc(a,asOf){
     else if(daysLeft<=60)alert={level:'warn',code:'upcoming',text:'Matures in '+daysLeft+'d'};
     else alert={level:'good',code:'active',text:daysLeft+'d left'};
   }
-  return {hasTerms:!!(a&&a.fdMeta&&rate>0&&(tenure>0||matDate)),kind:kind,rate:rate,tenure:tenure,comp:comp,payout:payout,autoAccrue:autoAccrue,settled:settled,sd:sd,matDate:matDate,elDays:elDays,totDays:totDays,daysLeft:daysLeft,progress:progress,principal:principal,accruedVal:accruedVal,accruedInt:accruedInt,maturityPrincipal:maturityPrincipal,maturityVal:maturityVal,projectedTotalInt:projectedTotalInt,dailyInt:dailyInt,inst:inst,paidCount:paidCount,autoPaid:autoPaid,schedule:schedule,alert:alert};
+  return {hasTerms:!!(a&&a.fdMeta&&rate>0&&(tenure>0||matDate)),kind:kind,rate:rate,tenure:tenure,comp:comp,payout:payout,autoAccrue:autoAccrue,settled:settled,sd:sd,matDate:matDate,elDays:elDays,totDays:totDays,daysLeft:daysLeft,progress:progress,principal:principal,accruedVal:accruedVal,accruedInt:accruedInt,maturityPrincipal:maturityPrincipal,maturityVal:maturityVal,tds:tds,netMaturityVal:netMaturityVal,premVal:premVal,projectedTotalInt:projectedTotalInt,dailyInt:dailyInt,inst:inst,paidCount:paidCount,autoPaid:autoPaid,schedule:schedule,alert:alert};
 }
 function chitFreqText(freq){
   var f=Math.max(1,Math.round(Number(freq)||1));
@@ -1819,6 +1856,22 @@ function upcoming30Days(){
       }
     }
   });
+  (S.accounts||[]).forEach(function(a){
+    if(a.type!=='card'||!(a.dueDay>0))return;
+    var dueBal=Math.round(Math.max(0,accBal(a)));
+    if(!(dueBal>0))return;
+    [curM,nxtM].forEach(function(m){
+      var dStr=m+'-'+pad(Math.min(31,Math.max(1,a.dueDay),daysInMonth(m)));
+      if(dStr<t0||dStr>t30)return;
+      evs.push({d:dStr,kind:'card',title:'Card bill · '+accName(a),sub:'Credit card due',amt:dueBal,dir:'out',href:'#accounts',act:'open-trf',aid:a.id,ico:'card'});
+    });
+  });
+  (S.lent||[]).forEach(function(l){
+    if(!l.dueDate)return;
+    var cL=lentCalc(l);
+    if(!(cL.due>0)||l.dueDate>t30)return;
+    evs.push({d:l.dueDate,kind:'lent',title:'Due back · '+l.name,sub:(l.dueDate<t0?'Loan overdue':'Money lent due'),amt:Math.round(cL.due),dir:'in',href:'#lent',act:'open-pay',aid:l.id,ico:'user',overdue:l.dueDate<t0});
+  });
   evs.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
   var inTot=0, outTot=0, liqCash=0;
   evs.forEach(function(e){if(e.isTrf)return;if(e.dir==='in')inTot+=e.amt;else outTot+=e.amt});
@@ -1836,21 +1889,35 @@ function upcoming30CardHtml(compact){
   return '<div class="card'+(compact?' ov-up30':'')+'"><div class="row" style="flex-wrap:wrap;gap:8px"><div><h2>Upcoming 30 days</h2>'+(compact?'':'<p class="muted sm">Scheduled EMIs, SIPs, recurring bills, Chits &amp; FD maturities</p>')+'</div>'+headAct+'</div>'+
     (up30.events.length?'<div class="nw-stats" style="margin:8px 0 6px"><span>Inflows: <b class="good">+'+fmtINR(up30.inTot)+'</b></span><span>Outflows: <b class="bad">−'+fmtINR(up30.outTot)+'</b></span><span>Net 30d: <b class="'+(up30.net>=0?'good':'bad')+'">'+(up30.net>=0?'+':'−')+fmtINR(Math.abs(up30.net))+'</b></span>'+(compact?'<span>Cash: <b class="'+(up30.covered?'good':'warn')+'">'+fmtC(up30.liqCash)+'</b></span>':'')+'</div><div>'+rows+'</div>':'<p class="muted" style="margin-top:8px">No upcoming EMIs, Chits, FD maturities, or active recurring rules in the next 30 days.</p>')+'</div>';
 }
+function mfTaxKind(a){
+  if(!a||a.cls!=='mf')return 'eq';
+  if(a.mfMeta&&(a.mfMeta.taxType==='debt'||a.mfMeta.taxType==='eq'))return a.mfMeta.taxType;
+  var nm=String(a.name||'');
+  if(/\b(liquid|overnight|money\s*market|gilt|debt|bond|corporate\s*bond|credit\s*risk|dynamic\s*bond|short\s*(term|duration)|medium\s*duration|long\s*duration|ultra\s*short|low\s*duration|banking\s*&?\s*psu|floater|conservative|gold|silver|nasdaq|s&p\s*500|us\s*equity|hang\s*seng|global|world|international|fof|fund\s*of\s*funds?|target\s*maturity|sdl|bharat\s*bond)\b/i.test(nm))return 'debt';
+  return 'eq';
+}
 function taxSummary(){
   var tNow=today(), yr=+tNow.slice(0,4), mo=+tNow.slice(5,7);
   var fyStart=mo>=4?yr:yr-1, fyLbl='FY '+fyStart+'–'+String(fyStart+1).slice(2);
-  var fyStartISO=fyStart+'-04-01', fyEndISO=(fyStart+1)+'-03-31';
+  var fyStartISO=fyStart+'-04-01', fyEndISO=(fyStart+1)+'-03-31', fyPrevISO=addDaysISO(fyStartISO,-1);
   var daysLeft=Math.max(0,daysBetweenISO(tNow,fyEndISO));
-  var ltcg=0, stcg=0, undatedGain=0, rows=[];
+  var ltcg=0, stcg=0, ltcgOther=0, stcgSlab=0, debtMfGain=0, undatedGain=0, undatedCount=0, rows=[];
   (S.assets||[]).forEach(function(a){
     if(['eq','mf','gl','gold'].indexOf(a.cls)<0)return;
     var cv=inr(a.val,a.cur), iv=inr(a.inv,a.cur);
     if(!(iv>0))return;
-    var gain=cv-iv, ltDays=(a.cls==='eq'||a.cls==='mf')?365:730;
+    var gain=cv-iv, isDebtMf=(a.cls==='mf'&&mfTaxKind(a)==='debt');
+    var is112a=(a.cls==='eq'||(a.cls==='mf'&&!isDebtMf));
+    var ltDays=isDebtMf?0:(is112a?365:730);
     var aLtcg=0, aStcg=0, aUn=0;
     var buys=(Array.isArray(a.lots)?a.lots:[]).filter(function(l){return (l.kind==='buy'||l.kind==='epf')&&l.amt>0&&l.d});
+    var hasDatedBuys=buys.length>1||(buys.length===1&&(!!a.bd||buys[0].note!=='Initial investment'||!!buys[0].acc));
     var buySum=buys.reduce(function(s,l){return s+l.amt},0);
-    if(buys.length&&buySum>0){
+    if(isDebtMf){
+      aStcg=Math.round(gain);
+      debtMfGain+=aStcg;
+      stcgSlab+=aStcg;
+    }else if(hasDatedBuys&&buySum>0){
       var ltShare=0, stShare=0;
       buys.forEach(function(l){
         var age=daysBetweenISO(normISODate(l.d),tNow);
@@ -1861,24 +1928,32 @@ function taxSummary(){
       var age0=daysBetweenISO(normISODate(a.bd),tNow);
       if(age0>ltDays)aLtcg=Math.round(gain); else aStcg=Math.round(gain);
     }else{
-      aUn=Math.round(gain);
+      aUn=Math.round(gain); undatedCount++;
     }
-    ltcg+=aLtcg; stcg+=aStcg; undatedGain+=aUn;
-    rows.push({id:a.id,name:a.name,cls:a.cls,inv:Math.round(iv),val:Math.round(cv),gain:Math.round(gain),ltcg:aLtcg,stcg:aStcg,undated:aUn,ltDays:ltDays});
+    if(!isDebtMf){
+      if(is112a){ltcg+=aLtcg; stcg+=aStcg}
+      else{ltcgOther+=aLtcg; stcgSlab+=aStcg}
+    }
+    undatedGain+=aUn;
+    rows.push({id:a.id,name:a.name,cls:a.cls,inv:Math.round(iv),val:Math.round(cv),gain:Math.round(gain),ltcg:aLtcg,stcg:aStcg,undated:aUn,ltDays:ltDays,isDebtMf:isDebtMf,is112a:is112a});
   });
-  rows.sort(function(a,b){return b.ltcg-a.ltcg||b.gain-a.gain});
+  rows.sort(function(a,b){return (b.is112a?b.ltcg:0)-(a.is112a?a.ltcg:0)||b.gain-a.gain});
   var ltcgEx=125000, harvestFree=Math.min(ltcgEx,Math.max(0,ltcg)), harvestRoom=Math.max(0,ltcgEx-Math.max(0,ltcg));
-  var estLtcgTax=ltcg>ltcgEx?Math.round((ltcg-ltcgEx)*0.125):0;
+  var estLtcgTax=(ltcg>ltcgEx?Math.round((ltcg-ltcgEx)*0.125):0)+(ltcgOther>0?Math.round(ltcgOther*0.125):0);
   var fdFyInt=0, fdAnnualProj=0, fdCount=0;
   (S.assets||[]).forEach(function(a){
     if(!isFDAsset(a))return;
     var fc=fdCalc(a);
     if(!fc.hasTerms)return;
-    fdCount++;
+    var endC=fdCalc(a,fyEndISO);
+    var startInt=(normISODate(a.bd||'')<fyStartISO)?fdCalc(a,fyPrevISO).accruedInt:0;
+    var fyInt=Math.max(0,Math.round(inr(endC.accruedInt-startInt,a.cur)));
+    if(fyInt>0||!fc.settled)fdCount++;
     fdFyInt+=Math.round(inr(fc.accruedInt,a.cur));
-    fdAnnualProj+=Math.round(inr(fc.principal*(fc.rate/100),a.cur));
+    fdAnnualProj+=fyInt;
   });
-  var c80Ep=0, c80Elss=0, c80Ppf=0, nps80ccd=0;
+  var c80Ep=0, c80Elss=0, c80Ppf=0, c80Home=0, c80Lic=0, nps80ccd=0, sec24b=0, sec80d=0;
+  var homeIds={};(S.liabs||[]).forEach(function(l){if(l.type==='home')homeIds[l.id]=1});
   (S.assets||[]).forEach(function(a){
     var nm=String(a.name||'');
     var fyBuy=(Array.isArray(a.lots)?a.lots:[]).filter(function(l){return (l.kind==='buy'||l.kind==='epf')&&l.d>=fyStartISO&&l.d<=fyEndISO}).reduce(function(s,l){return s+Math.max(0,l.amt)},0);
@@ -1892,20 +1967,28 @@ function taxSummary(){
     }
   });
   (S.flows||[]).forEach(function(f){
-    if(f.d<fyStartISO||f.d>fyEndISO||f.assetId)return;
+    if(f.d<fyStartISO||f.d>fyEndISO)return;
+    if(f.liabId&&homeIds[f.liabId]){
+      c80Home+=Math.max(0,f.prin||0);
+      sec24b+=Math.max(0,f.intr||0);
+      return;
+    }
+    if(f.assetId)return;
     var txt=((f.cat||'')+' '+(f.note||'')).toLowerCase();
     if(f.type==='inv'){
       if(/\bnps\b/.test(txt))nps80ccd+=(f.amt||0);
       else if(/\belss\b|tax\s*sav/.test(txt))c80Elss+=(f.amt||0);
       else if(/\bppf\b/.test(txt))c80Ppf+=(f.amt||0);
       else if(/\bepf\b|\bvpf\b/.test(txt))c80Ep+=(f.amt||0);
-    }else if(f.type==='exp'&&f.cat==='Insurance'&&/term|life|lic/.test(txt)){
-      c80Elss+=(f.amt||0);
+    }else if(f.type==='exp'&&f.cat==='Insurance'){
+      if(/health|medi|floater/.test(txt))sec80d+=(f.amt||0);
+      else if(/term|life|lic/.test(txt))c80Lic+=(f.amt||0);
     }
   });
-  var sec80cTotal=Math.round(c80Ep+c80Elss+c80Ppf), sec80cCap=150000, sec80cRoom=Math.max(0,sec80cCap-sec80cTotal);
+  var sec80cTotal=Math.round(c80Ep+c80Elss+c80Ppf+c80Home+c80Lic), sec80cCap=150000, sec80cRoom=Math.max(0,sec80cCap-sec80cTotal);
   var sec80ccdCap=50000, npsRoom=Math.max(0,sec80ccdCap-Math.round(nps80ccd));
-  return {fyLbl:fyLbl,fyStartISO:fyStartISO,fyEndISO:fyEndISO,daysLeft:daysLeft,ltcg:Math.round(ltcg),stcg:Math.round(stcg),undatedGain:Math.round(undatedGain),ltcgEx:ltcgEx,harvestFree:Math.round(harvestFree),harvestRoom:Math.round(harvestRoom),estLtcgTax:estLtcgTax,rows:rows,fdFyInt:fdFyInt,fdAnnualProj:fdAnnualProj,fdCount:fdCount,c80Ep:Math.round(c80Ep),c80Elss:Math.round(c80Elss),c80Ppf:Math.round(c80Ppf),sec80cTotal:sec80cTotal,sec80cCap:sec80cCap,sec80cRoom:sec80cRoom,nps80ccd:Math.round(nps80ccd),sec80ccdCap:sec80ccdCap,npsRoom:npsRoom};
+  var sec24bCap=200000, sec80dCap=25000;
+  return {fyLbl:fyLbl,fyStartISO:fyStartISO,fyEndISO:fyEndISO,daysLeft:daysLeft,ltcg:Math.round(ltcg),stcg:Math.round(stcg),ltcgOther:Math.round(ltcgOther),stcgSlab:Math.round(stcgSlab),debtMfGain:Math.round(debtMfGain),undatedGain:Math.round(undatedGain),undatedCount:undatedCount,ltcgEx:ltcgEx,harvestFree:Math.round(harvestFree),harvestRoom:Math.round(harvestRoom),estLtcgTax:estLtcgTax,rows:rows,fdFyInt:fdFyInt,fdAnnualProj:fdAnnualProj,fdCount:fdCount,c80Ep:Math.round(c80Ep),c80Elss:Math.round(c80Elss),c80Ppf:Math.round(c80Ppf),c80Home:Math.round(c80Home),c80Lic:Math.round(c80Lic),sec80cTotal:sec80cTotal,sec80cCap:sec80cCap,sec80cRoom:sec80cRoom,nps80ccd:Math.round(nps80ccd),sec80ccdCap:sec80ccdCap,npsRoom:npsRoom,sec24b:Math.round(sec24b),sec24bCap:sec24bCap,sec80d:Math.round(sec80d),sec80dCap:sec80dCap};
 }
 function portfolioPeriod(list,monthsBack){
   var src=list||S.assets;
@@ -2011,8 +2094,11 @@ function monthStats(k){
     if(f.excl){excl+=f.amt;return}
     if(f.type==='trf'){trf+=f.amt;return}
     if(f.type==='inv'){inv+=f.amt;invCats[f.cat]=(invCats[f.cat]||0)+f.amt;return}
+    if(f.type==='inc'&&f.refundCat){exp-=f.amt;cats[f.refundCat]=(cats[f.refundCat]||0)-f.amt;return}
     if(f.type==='inc')inc+=f.amt;else{exp+=f.amt;cats[f.cat]=(cats[f.cat]||0)+f.amt}
   });
+  exp=Math.max(0,exp);
+  Object.keys(cats).forEach(function(c){if(cats[c]<=0)delete cats[c]});
   return {inc:inc,exp:exp,trf:trf,inv:inv,excl:excl,cats:cats,invCats:invCats,rate:inc>0?(inc-exp)/inc:null,invRate:inc>0?inv/inc:null};
 }
 function liveSnaps(t){
@@ -2043,12 +2129,21 @@ function linkables(){
 function linkMap(){var m={};linkables().forEach(function(x){m[x.key]=x});return m}
 function allocElsewhere(key,gid){var t=0;S.goals.forEach(function(g){if(g.id===gid)return;(g.links||[]).forEach(function(l){if(l.k===key)t+=l.p})});return t}
 function goalCalc(g){
-  var n=Math.max(g.years,0), i=g.infl/100, r=g.ret/100, lm=linkMap(), linked=0, grownL=0, items=[];
+  var n=Math.max(g.years,0), i=g.infl/100, r=g.ret/100, su=Math.max(0,Number(g.stepUp)||0)/100, lm=linkMap(), linked=0, grownL=0, items=[];
   (g.links||[]).forEach(function(l){var x=lm[l.k];if(!x)return;var v=x.val*l.p/100;linked+=v;grownL+=v*Math.pow(1+(CLSRET[x.cls]||6)/100,n);items.push({x:x,p:l.p,v:v})});
   var manual=g.saved||0, fv=g.today*Math.pow(1+i,n), grown=manual*Math.pow(1+r,n)+grownL, gap=Math.max(0,fv-grown);
-  var N=Math.round(n*12), m=r/12, sip=0;
-  if(gap>0){if(N>0){sip=m>0?gap*m/((Math.pow(1+m,N)-1)*(1+m)):gap/N}else{sip=gap}}
-  return {fv:fv,grown:grown,gap:gap,sip:sip,funded:fv>0?Math.min(1,grown/fv):1,linked:linked,manual:manual,have:linked+manual,items:items};
+  var N=Math.round(n*12), m=r/12, sip=0, flatSip=0;
+  if(gap>0){
+    if(N>0){
+      flatSip=m>0?gap*m/((Math.pow(1+m,N)-1)*(1+m)):gap/N;
+      if(su>0){
+        var denom=0;
+        for(var t=0;t<N;t++)denom+=Math.pow(1+su,Math.floor(t/12))*Math.pow(1+m,N-t);
+        sip=denom>0?gap/denom:flatSip;
+      }else sip=flatSip;
+    }else{sip=gap;flatSip=gap}
+  }
+  return {fv:fv,grown:grown,gap:gap,sip:sip,flatSip:flatSip,stepUp:Math.round(su*100),funded:fv>0?Math.min(1,grown/fv):1,linked:linked,manual:manual,have:linked+manual,items:items};
 }
 function goalWarnings(g,c){
   var w=[], n=g.years, risky=[], locked=[];
@@ -2401,7 +2496,7 @@ function banner(){
   }
   var seen='';try{seen=localStorage.getItem('kb-seen-ver')||''}catch(e){}
   if(seen!==APP_VER&&!ui.hideUpdBanner){
-    return '<div class="banner" style="background:var(--surface-2);color:var(--ink);border-bottom:1px solid var(--line)"><span><span class="pill good" style="margin-right:8px;display:inline-flex;align-items:center;gap:4px">'+ic('spark')+' '+APP_VER+'</span>RupeeMate updated — unified Cashflow Budgets, Assets Allocation, live NAV/Stock sync &amp; Tax planner.</span><div class="row" style="gap:6px"><button type="button" class="btn ghost sm" data-act="open-ver-news">What’s new</button><button type="button" class="iconbtn" data-act="dismiss-ver" aria-label="Dismiss update banner" title="Dismiss">'+ic('x')+'</button></div></div>';
+    return '<div class="banner" style="background:var(--surface-2);color:var(--ink);border-bottom:1px solid var(--line)"><span><span class="pill good" style="margin-right:8px;display:inline-flex;align-items:center;gap:4px">'+ic('spark')+' '+APP_VER+'</span>RupeeMate updated — Card utilization &amp; due alerts, Refund offsets, Step-up Goals, Old/New Tax comparator &amp; Live FX/Gold sync.</span><div class="row" style="gap:6px"><button type="button" class="btn ghost sm" style="color:var(--ink);border-color:var(--line-2)" data-act="open-ver-news">What’s new</button><button type="button" class="iconbtn" data-act="dismiss-ver" aria-label="Dismiss update banner" title="Dismiss">'+ic('x')+'</button></div></div>';
   }
   return '';
 }
@@ -2427,8 +2522,6 @@ function vOverview(){
   var pts=ui.nwRange==='6m'&&ptsAll.length>6?ptsAll.slice(-6):ui.nwRange==='1y'&&ptsAll.length>12?ptsAll.slice(-12):ptsAll;
   var spA=snaps.map(function(s){return s.a}), spL=snaps.map(function(s){return s.l});
   var spSr=[5,4,3,2,1,0].map(function(i){var s=monthStats(shiftMonth(fm,-i));return s.inc>0?Math.max(0,(s.inc-s.exp)/s.inc*100):0});
-  var spRet=pf.inv>0?[pf.inv,pf.inv+(pf.cur-pf.inv)*0.45,pf.cur]:spA;
-  var spLent=ls.P>0?[ls.P,ls.P+ls.I,ls.due]:[0,0];
   var tot=t.a+t.l, ap=tot>0?t.a/tot*100:0;
   var hb=band(h.score==null?null:h.score/100);
   var cats=Object.keys(ms.cats).sort(function(a,b){return ms.cats[b]-ms.cats[a]}).slice(0,4), cmax=cats.length?ms.cats[cats[0]]:1;
@@ -2437,33 +2530,37 @@ function vOverview(){
   for(var i=1;i<pts.length;i++)momDiffs.push(pts[i].nw-pts[i-1].nw);
   var nwSpan=pts.length>=2?pts[pts.length-1].nw-pts[0].nw:null, bestMo=momDiffs.length?Math.max.apply(null,momDiffs):null;
   var dueRec=S.recur?S.recur.filter(function(r){return r.active!==false}).length:0;
+  var hasTracked=S.assets.some(function(a){return isAutoTrackedAsset(a)});
   function khead(icon,col){return '<div class="ov-khead"><span class="ov-kic" style="background:color-mix(in srgb,var('+col+') 14%,transparent);color:var('+col+')">'+ic(icon)+'</span><span class="ov-arr" aria-hidden="true">›</span></div>'}
   var out='<div class="stack-v ov-stack">';
   out+='<div class="greet ov-greet"><div><h2>'+greet+'</h2><p class="muted">'+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(dueRec?' · '+dueRec+' recurring rule'+(dueRec>1?'s':'')+' active':'')+'</p></div>'+
-    '<div class="qa"><button class="btn" data-act="open-txn">'+ic('plus')+'Transaction</button><button class="btn ghost" data-act="open-reconcile">'+ic('editAll')+'Update values</button><button class="btn ghost" data-act="open-asset">'+ic('plus')+'Asset</button><button class="btn ghost" data-act="open-acct">'+ic('plus')+'Account</button><button class="btn ghost" data-act="open-lent">'+ic('plus')+'Lend</button></div></div>';
+    '<div class="qa"><button class="btn" data-act="open-txn">'+ic('plus')+'Transaction</button><button class="btn ghost" data-act="open-reconcile">'+ic('editAll')+'Update values</button>'+(hasTracked?'<button class="btn ghost" data-act="refresh-navs">'+ic('repeat')+'Refresh NAVs</button>':'<button class="btn ghost" data-act="open-asset">'+ic('plus')+'Asset</button>')+'</div></div>';
   out+='<div class="ov-hero-grid"><div class="card ov-nw"><h2>Net worth</h2><div class="big">'+fmtINR(t.nw)+'</div>'+
     (delta!=null?'<p class="ov-delta '+(delta>=0?'good':'bad')+' mono sm" style="margin-top:6px">'+(delta>=0?'▲ ':'▼ ')+fmtINR(Math.abs(delta))+(prevNW?' ('+(delta>=0?'+':'−')+pc(Math.abs(delta/Math.abs(prevNW)))+')':'')+' vs '+esc(dayLabel(prevS.d))+'</p>':'<p class="muted sm" style="margin-top:6px">Monthly snapshots build automatically as you track.</p>')+
     '<div class="ov-nw-split" style="min-width:0;width:100%;margin-top:18px"><div class="row sm"><a href="#assets" style="color:inherit;text-decoration:none" class="muted">Assets '+fmtC(t.a)+' ›</a><a href="#liabilities" style="color:inherit;text-decoration:none" class="muted">Liabilities '+fmtC(t.l)+' ›</a></div><div class="stack" style="margin-top:6px"><span style="width:'+ap.toFixed(1)+'%;background:var(--c7)"></span>'+(t.l>0?'<span style="width:'+(100-ap).toFixed(1)+'%;background:var(--bad)"></span>':'')+'</div><p class="muted sm" style="margin-top:6px">You own '+(t.l>0?(t.a/t.l).toFixed(1)+' times what you owe.':'everything outright, with no debt.')+'</p></div></div>'+
-    '<div class="card ov-health"><div class="row"><h2>Financial health</h2><div class="row" style="gap:8px">'+(h.score==null?'':'<span class="pill '+hb[0]+'">'+hb[1]+'</span>')+'<a class="sm" href="#health">Details</a></div></div>'+
-    (h.score==null?'<p class="muted">Add accounts, income and spending to see your score.</p>':
+    '<div class="card ov-health"><div class="row"><h2>Financial health</h2><div class="row" style="gap:8px">'+(h.score==null?(h.partial?'<span class="pill warn">'+h.scoredCount+'/5 ready</span>':''):'<span class="pill '+hb[0]+'">'+hb[1]+'</span>')+'<a class="sm" href="#health">Details</a></div></div>'+
+    (h.score==null?'<p class="muted sm" style="margin-bottom:10px">'+(h.partial?('Scored '+h.scoredCount+' of 5 pillars — add income, spending &amp; holdings to unlock your full /100 score.'):'Add accounts, income and spending to see your score.')+'</p>':
       '<div class="row desk-only" style="margin-bottom:12px;align-items:baseline"><div class="big" style="font-size:38px">'+h.score+'<span class="muted" style="font-size:15px"> / 100</span></div></div>'+
       '<div class="mob-only mob-ring-row">'+ringSvg(h.score,h.score/100,hb[0])+'<div class="mob-ring-info"><b style="font-size:15px">'+hb[1]+' financial shape</b><span class="muted sm">Scored across savings, safety fund, debt, cover &amp; asset mix</span></div></div>')+
     h.items.map(function(i){var b=band(i.r);return '<a class="hbar cat-link" href="'+i.href+'" title="Open '+esc(i.n)+'"><span>'+esc(i.n)+'</span><div class="bar '+b[0]+'"><i style="width:'+(i.r==null?0:i.r*100).toFixed(0)+'%"></i></div><span class="mono muted">'+esc(i.v)+'</span></a>'}).join('')+'</div></div>';
   var ovMa=maturityAlerts();
-  if(ovMa.urgentCount>0){
+  var urgFds=ovMa.matured.concat(ovMa.soon.filter(function(x){return x.fc.daysLeft<=7}));
+  var urgChits=ovMa.chitDue.filter(function(x){return x.cc.daysToNext<=0});
+  var urgTotal=urgFds.length+urgChits.length;
+  if(urgTotal>0){
     var ovAlParts=[];
     ovMa.matured.forEach(function(x){ovAlParts.push('<b>'+esc(x.a.name)+'</b> matured ('+fmtVal(Math.round(x.fc.maturityVal),x.a.cur)+')')});
-    ovMa.soon.forEach(function(x){ovAlParts.push('<b>'+esc(x.a.name)+'</b> matures '+esc(fmtDate(x.fc.matDate))+' ('+x.fc.daysLeft+'d)')});
-    ovMa.chitDue.forEach(function(x){ovAlParts.push('<b>'+esc(x.a.name)+'</b> #'+x.cc.nextMonth+' due ('+fmtDate(x.cc.nextDueDate)+')')});
-    out+='<div class="anx-note ov-mat-alert" style="justify-content:space-between;flex-wrap:wrap;border-color:color-mix(in srgb,var(--warn) 45%,var(--line))"><span class="cell">'+ic('cal')+'<span><span class="pill '+(ovMa.matured.length?'bad':'warn')+'" style="margin-right:8px">'+ovMa.urgentCount+' Maturity alert'+(ovMa.urgentCount===1?'':'s')+'</span>'+ovAlParts.slice(0,2).join(' · ')+(ovAlParts.length>2?' · +'+(ovAlParts.length-2)+' more':'')+'</span></span><a class="btn ghost sm" href="#maturity">Open FD &amp; Chit tracker ›</a></div>';
+    ovMa.soon.filter(function(x){return x.fc.daysLeft<=7}).forEach(function(x){ovAlParts.push('<b>'+esc(x.a.name)+'</b> matures '+esc(fmtDate(x.fc.matDate))+' ('+x.fc.daysLeft+'d)')});
+    urgChits.forEach(function(x){ovAlParts.push('<b>'+esc(x.a.name)+'</b> #'+x.cc.nextMonth+' due ('+fmtDate(x.cc.nextDueDate)+')')});
+    out+='<div class="anx-note ov-mat-alert" style="justify-content:space-between;flex-wrap:wrap;border-color:color-mix(in srgb,var(--warn) 45%,var(--line))"><span class="cell">'+ic('cal')+'<span><span class="pill '+(ovMa.matured.length||urgChits.some(function(c){return c.cc.daysToNext<0})?'bad':'warn')+'" style="margin-right:8px">'+urgTotal+' Urgent maturity alert'+(urgTotal===1?'':'s')+'</span>'+ovAlParts.slice(0,2).join(' · ')+(ovAlParts.length>2?' · +'+(ovAlParts.length-2)+' more':'')+'</span></span><a class="btn ghost sm" href="#maturity">Open FD &amp; Chit tracker ›</a></div>';
   }
   out+='<div class="sec-div desk-only">Key metrics</div>';
   out+='<div class="kpi5 ov-kpi">'+
     '<a class="card kpi-card" href="#assets" style="text-decoration:none;color:inherit"><div class="kpi-body">'+khead('trend','--c7')+'<h2>Assets</h2><div class="mid" style="margin-top:6px">'+fmtC(t.a)+'</div><p class="muted sm">'+S.assets.length+' holdings, '+S.accounts.length+' accounts</p></div>'+sparkSvg(spA,'--c7','a')+'</a>'+
     '<a class="card kpi-card" href="#liabilities" style="text-decoration:none;color:inherit"><div class="kpi-body">'+khead('card','--bad')+'<h2>Liabilities</h2><div class="mid" style="margin-top:6px">'+fmtC(t.l)+'</div><p class="muted sm">EMIs '+fmtINR(emiTotal())+' a month</p></div>'+sparkSvg(spL,'--bad','l')+'</a>'+
     '<a class="card kpi-card" href="#cashflow" style="text-decoration:none;color:inherit"><div class="kpi-body">'+khead('wallet','--c1')+'<h2>Savings rate, '+esc(monthLabel(fm))+'</h2><div class="mid '+(ms.rate==null?'':ms.rate>=.2?'good':'warn')+'" style="margin-top:6px">'+(ms.rate==null?'–':pc(ms.rate,0))+'</div><p class="muted sm">'+(ms.inc>0?'Saved '+fmtINR(ms.inc-ms.exp)+' of '+fmtINR(ms.inc):'Log income to see this')+'</p></div>'+sparkSvg(spSr,'--c1','sr')+'</a>'+
-    '<a class="card kpi-card" href="#assets" style="text-decoration:none;color:inherit"><div class="kpi-body">'+khead('bars','--c2')+'<h2>Investment returns</h2><div class="mid '+(pf.pct==null?'':pf.ret>=0?'good':'bad')+'" style="margin-top:6px">'+(pf.pct==null?'–':sp(pf.pct))+'</div><p class="muted sm">'+(pf.pct==null?'Add invested amounts in Assets':(pf.ret>=0?'+':'−')+fmtC(Math.abs(pf.ret))+' on '+fmtC(pf.inv)+' invested')+'</p></div>'+sparkSvg(spRet,'--c2','rt')+'</a>'+
-    '<a class="card kpi-card ov-kpi-wide" href="#lent" style="text-decoration:none;color:inherit"><div class="kpi-body">'+khead('user','--c5')+'<h2>Money lent</h2><div class="mid" style="margin-top:6px">'+fmtC(ls.due)+'</div><p class="muted sm">'+ls.count+' loans, '+fmtINR(ls.perMonth)+' interest a month</p></div>'+sparkSvg(spLent,'--c5','ln')+'</a></div>';
+    '<a class="card kpi-card" href="#assets" style="text-decoration:none;color:inherit"><div class="kpi-body" style="padding-bottom:14px">'+khead('bars','--c2')+'<h2>Investment returns</h2><div class="mid '+(pf.pct==null?'':pf.ret>=0?'good':'bad')+'" style="margin-top:6px">'+(pf.pct==null?'–':sp(pf.pct))+'</div><p class="muted sm">'+(pf.pct==null?'Add invested amounts in Assets':(pf.ret>=0?'+':'−')+fmtC(Math.abs(pf.ret))+' on '+fmtC(pf.inv))+'</p><div style="margin-top:8px"><span class="pill '+(pf.cagr==null?'mute':pf.cagr>=0?'good':'bad')+'">'+(pf.cagr!=null?sp(pf.cagr)+'/yr XIRR':(pf.n?'Add buy date':'No holdings'))+'</span></div></div></a>'+
+    '<a class="card kpi-card ov-kpi-wide" href="#lent" style="text-decoration:none;color:inherit"><div class="kpi-body" style="padding-bottom:14px;min-width:0">'+khead('user','--c5')+'<h2>Money lent</h2><div class="mid" style="margin-top:6px">'+fmtC(ls.due)+'</div><p class="muted sm">'+ls.count+' loans, '+fmtINR(ls.perMonth)+'/mo interest</p><div style="margin-top:8px"><span class="pill '+(ls.avg>0?'good':'mute')+'" style="max-width:100%;overflow:hidden;text-overflow:ellipsis">'+(ls.P>0?(ls.avg.toFixed(1)+'% avg yield'):'Record loans')+'</span></div></div></a></div>';
   out+='<div class="sec-div desk-only">Trajectory &amp; cash flow</div>';
   var rngBtns=ptsAll.length>6?'<div class="seg-sm" role="group" aria-label="Range">'+[['6m','6M'],['1y','1Y'],['all','All']].map(function(r){return '<button type="button" data-act="nw-range" data-v="'+r[0]+'" aria-pressed="'+(ui.nwRange===r[0])+'">'+r[1]+'</button>'}).join('')+'</div>':'';
   var modeBtns='<div class="seg-sm" role="group" aria-label="Chart metric"><button type="button" data-act="nw-mode" data-v="nw" aria-pressed="'+(ui.nwMode!=='split')+'">Net worth</button><button type="button" data-act="nw-mode" data-v="split" aria-pressed="'+(ui.nwMode==='split')+'">Assets vs Debt</button></div>';
@@ -2478,10 +2575,11 @@ function vOverview(){
     (cats.length?'<p class="muted sm" style="margin:16px 0 8px">Top spending · tap to filter</p>'+topSpendRows(cats,ms,prevMs,cmax,false):'<p class="muted" style="margin-top:14px">No spending logged this month.</p>')+'</div>'+
     '<div class="card ov-tips"><h2>Next steps</h2>'+(tips.length?tips.map(function(x){return '<a class="tip '+x.tone+'" href="'+x.href+'"><span class="ico">'+ic(x.icon)+'</span><span><b>'+esc(x.title)+'</b><span class="t">'+esc(x.text)+'</span></span></a>'}).join(''):'<p class="muted">Nothing needs attention right now. Keep logging and this list updates itself.</p>')+'</div></div>';
   out+=upcoming30CardHtml(true);
-  out+='<div class="sec-div desk-only">Protection &amp; goals</div>';
-  out+='<div class="g2 ov-g2"><div class="card ov-safety"><div class="row"><h2>Protection &amp; runway</h2><a class="sm" href="#health">Financial health</a></div>'+
-    (h.score==null?'<p class="muted">Log some spending and income to score your protection.</p>':'<div class="row"><div class="mid">'+h.score+'<span class="muted sm"> / 100</span></div><span class="pill '+hb[0]+'">'+hb[1]+'</span></div>'+
-    '<dl class="kv" style="margin-top:12px"><dt>Emergency fund</dt><dd>'+(sc.efM==null?'–':sc.efM.toFixed(1)+' months')+'</dd><dt>Term cover</dt><dd>'+(sc.termNeed>0?pc(Math.min(1,S.safety.term/sc.termNeed),0)+' of suggested':'–')+'</dd><dt>Health cover</dt><dd>'+(S.safety.hbench>0?pc(Math.min(1,S.safety.health/S.safety.hbench),0)+' of benchmark':'–')+'</dd></dl>')+'</div>'+
+  var txOv=taxSummary();
+  out+='<div class="sec-div desk-only">Tax &amp; goals</div>';
+  out+='<div class="g2 ov-g2"><div class="card ov-tax"><div class="row"><h2>Tax &amp; LTCG ('+esc(txOv.fyLbl)+')</h2><a class="sm" href="#tax">Open Tax planner ›</a></div>'+
+    '<div class="row" style="margin-top:4px"><div class="mid '+(txOv.ltcg<=txOv.ltcgEx?'good':'warn')+'">'+fmtINR(txOv.harvestRoom)+'<span class="muted sm"> tax-free LTCG room</span></div><span class="pill '+(txOv.fdAnnualProj>=40000?'warn':'good')+'">'+txOv.daysLeft+'d left</span></div>'+
+    '<dl class="kv" style="margin-top:12px"><dt>Sec 112A LTCG used</dt><dd>'+fmtINR(txOv.harvestFree)+' / ₹1.25 L</dd><dt>Sec 80C deductions</dt><dd>'+fmtINR(txOv.sec80cTotal)+' / ₹1.50 L</dd><dt>FD / RD FY interest</dt><dd>'+(txOv.fdCount?(fmtINR(txOv.fdAnnualProj)+(txOv.fdAnnualProj>=40000?' (TDS ≥40k)':'')):'No active FDs')+'</dd></dl></div>'+
     '<div class="card ov-goals"><div class="row"><h2>Goals</h2><a class="sm" href="#goals">Plan goals</a></div>'+
     (S.goals.length?S.goals.map(function(g){var c=goalCalc(g);return '<a class="cat-link" href="#goals" style="display:block;color:inherit;text-decoration:none;margin-bottom:10px"><div class="row"><b>'+esc(g.name)+'</b><span class="mono sm">'+(c.gap>0?fmtINR(c.sip)+' a month':'Fully funded')+'</span></div><div class="bar" style="margin-top:6px"><i style="width:'+(c.funded*100).toFixed(1)+'%"></i></div><p class="muted sm">'+pc(c.funded,0)+' covered by savings today, '+g.years+' years to go</p></a>'}).join(''):'<p class="muted">Add a goal to see the monthly SIP it needs.</p>')+'</div></div>'+
     (g.state!=='in'?'<div class="card row ov-drive" aria-label="Google Drive sync"><div><b>Sync with Google Drive</b><p class="muted sm" role="status">'+esc(gDriveHint())+'</p></div>'+gButton()+'</div>':'');
@@ -2489,17 +2587,27 @@ function vOverview(){
 }
 
 function vAccounts(){
-  var cash=0,dues=0;
-  S.accounts.forEach(function(a){var v=accSigned(a);if(v<0)dues+=-v;else cash+=v});
+  var cash=0,dues=0,totLimit=0,limDues=0;
+  S.accounts.forEach(function(a){
+    var v=accSigned(a);
+    if(v<0)dues+=-v;else cash+=v;
+    if(a.type==='card'&&a.limit>0){totLimit+=a.limit;limDues+=Math.max(0,accBal(a))}
+  });
+  var totUtil=totLimit>0?limDues/totLimit:null;
   var cards=S.accounts.map(function(a){
     var b=accBal(a), card=a.type==='card', t=atypeOf(a.type);
     var payCard=card&&b>0?'<button type="button" class="btn ghost sm" data-act="open-trf" data-id="'+esc(a.id)+'">'+ic('swap')+'Pay bill</button>':'';
+    var util=card&&a.limit>0?b/a.limit:null;
+    var utilTone=util==null?'':util<=0.3?'good':util<=0.7?'warn':'bad';
+    var cardMeta=card&&(a.limit>0||a.dueDay>0)?('<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">'+
+      (util!=null?('<div class="row sm"><span>Credit utilization · '+fmtC(a.limit)+' limit</span><span class="mono '+utilTone+'">'+pc(util,0)+'</span></div><div class="bar '+utilTone+'" style="margin:5px 0"><i style="width:'+Math.min(100,util*100).toFixed(1)+'%"></i></div>'):'')+
+      (a.dueDay>0?'<span class="muted sm">Bill due day: '+a.dueDay+' of every month</span>':'')+'</div>'):'';
     return '<div class="card acc"><div class="head"><span class="ico">'+ic(t.i)+'</span><div><b>'+esc(accName(a))+'</b><span class="muted sm">'+esc(accSub(a))+'</span></div>'+payCard+plusBtn('open-txn','Add transaction to '+accName(a),a.id)+iconBtns('acct',a.id)+'</div>'+
-      '<div class="row" style="align-items:flex-end"><div><p class="muted sm">'+(card?'Outstanding dues':'Balance')+'</p><div class="mid '+(card?(b>0?'bad':''):(b<0?'bad':''))+'">'+fmtINR(b)+'</div></div><button type="button" class="btn ghost sm" data-act="go-rail" data-v="'+esc(accName(a))+'">Transactions ›</button></div>'+
+      '<div class="row" style="align-items:flex-end"><div><p class="muted sm">'+(card?'Outstanding dues':'Balance')+'</p><div class="mid '+(card?(b>0?'bad':''):(b<0?'bad':''))+'">'+fmtINR(b)+'</div></div><button type="button" class="btn ghost sm" data-act="go-rail" data-v="'+esc(accName(a))+'">Transactions ›</button></div>'+cardMeta+
       '</div>';
   }).join('');
   return '<div class="stack-v"><div class="card mob-hero-accent"><div class="row"><h2>Accounts</h2><div class="row" style="gap:8px">'+(S.accounts.length?'<button class="btn ghost sm" data-act="open-reconcile">'+ic('editAll')+'Update balances</button>':'')+(S.accounts.length>1?'<button class="btn ghost sm" data-act="open-trf">'+ic('swap')+'Transfer</button>':'')+plusBtn('open-acct','Add account')+'</div></div>'+
-    '<div class="g3 stat3"><div><p class="muted sm">Money in accounts</p><div class="mid">'+fmtINR(cash)+'</div></div><div><p class="muted sm">Credit card dues</p><div class="mid '+(dues>0?'bad':'')+'">'+fmtINR(dues)+'</div></div><div><p class="muted sm">Accounts</p><div class="mid">'+S.accounts.length+'</div></div></div>'+
+    '<div class="g3 stat3"><div><p class="muted sm">Money in accounts</p><div class="mid">'+fmtINR(cash)+'</div></div><div><p class="muted sm">Credit card dues</p><div class="mid '+(dues>0?'bad':'')+'">'+fmtINR(dues)+'</div>'+(totUtil!=null?'<p class="sm '+(totUtil<=0.3?'good':totUtil<=0.7?'warn':'bad')+'">'+pc(totUtil,0)+' utilization of '+fmtC(totLimit)+'</p>':'')+'</div><div><p class="muted sm">Accounts</p><div class="mid">'+S.accounts.length+'</div></div></div>'+
     '<p class="muted sm" style="margin-top:10px">Pick an account when you log a transaction or transfer and balances update without double counting. Card dues count as liabilities.</p></div>'+
     (cards?'<div class="g2">'+cards+'</div>':'<div class="card"><p class="muted">No accounts yet. Tap the plus button to add a bank account, card, wallet or cash.</p></div>')+'</div>';
 }
@@ -2579,8 +2687,8 @@ function fdCardHtml(a){
   return '<div class="loan-card"><div class="loan-head"><div class="cell"><span class="ico" style="color:var(--c4)">'+ic('bank')+'</span><div><b>'+esc(a.name)+'</b><span class="muted sm" style="display:block">'+kindLbl+(fc.hasTerms?' · '+fc.rate+'% p.a. · '+cLbl+(fc.payout==='noncum'?' · Periodic payout':' · Cumulative'):' · Tap Edit to add rate &amp; tenure')+'</span></div></div><div class="acts">'+badge+acts+'</div></div>'+
     (fc.hasTerms&&fc.matDate?'<div><div class="row sm" style="margin-bottom:4px"><span class="muted">'+fc.progress.toFixed(0)+'% elapsed · Started '+esc(fmtDate(fc.sd))+'</span><span class="mono muted">Matures '+esc(fmtDate(fc.matDate))+'</span></div><div class="bar '+barCls+'"><i style="width:'+fc.progress.toFixed(1)+'%"></i></div></div>':'')+
     '<div class="loan-kpis"><div class="loan-kpi"><span>'+(fc.kind==='rd'?'Deposited so far':'Principal')+'</span><b>'+fmtVal(Math.round(fc.principal),a.cur)+'</b><small>'+(fc.kind==='rd'?(fc.inst>0?fmtVal(fc.inst,a.cur)+'/mo · '+fc.paidCount+'/'+(fc.tenure||'?')+' paid':'RD installments'):(fc.tenure?fc.tenure+' months':(a.bd?'Since '+esc(fmtDate(a.bd)):'Fixed term')))+'</small></div>'+
-    '<div class="loan-kpi"><span>'+(fc.settled?'Final payout':'Auto-accrued value')+'</span><b class="good">'+fmtVal(Math.round(fc.accruedVal),a.cur)+'</b><small class="good">+'+fmtVal(Math.round(fc.accruedInt),a.cur)+' interest · ~'+sym+Math.round(fc.dailyInt)+'/day</small></div>'+
-    '<div class="loan-kpi"><span>Projected maturity</span><b>'+(fc.hasTerms?fmtVal(Math.round(fc.maturityVal),a.cur):fmtVal(a.val,a.cur))+'</b><small>'+(fc.hasTerms?'Total interest +'+fmtVal(Math.round(fc.projectedTotalInt),a.cur):'Set ROI & tenure')+'</small></div>'+
+    '<div class="loan-kpi"><span>'+(fc.settled?'Final payout':'Auto-accrued value')+'</span><b class="good">'+fmtVal(Math.round(fc.accruedVal),a.cur)+'</b><small class="good">+'+fmtVal(Math.round(fc.accruedInt),a.cur)+' int · '+(fc.hasTerms&&!fc.settled?'Premature ~'+fmtVal(Math.round(fc.premVal),a.cur):('~'+sym+Math.round(fc.dailyInt)+'/day'))+'</small></div>'+
+    '<div class="loan-kpi"><span>'+(fc.tds>0?'Maturity (net of TDS)':'Projected maturity')+'</span><b>'+(fc.hasTerms?fmtVal(Math.round(fc.netMaturityVal),a.cur):fmtVal(a.val,a.cur))+'</b><small>'+(fc.hasTerms?('Total int +'+fmtVal(Math.round(fc.projectedTotalInt),a.cur)+(fc.tds>0?' · −'+fmtVal(fc.tds,a.cur)+' TDS':'')):'Set ROI & tenure')+'</small></div>'+
     '<div class="loan-kpi"><span>Maturity timeline</span><b class="'+(fc.alert?fc.alert.level:'')+'">'+(fc.matDate?esc(fmtDate(fc.matDate)):'Not set')+'</b><small>'+(fc.alert?esc(fc.alert.text):'Open Edit to set maturity date')+'</small></div></div>'+schHtml+'</div>';
 }
 function chitCardHtml(a){
@@ -2683,7 +2791,7 @@ function vAssetClass(clsK){
     '<div class="card an-kpi" style="padding:12px 14px"><h2>Invested</h2><div class="mid">'+(pf.n?fmtINR(pf.inv):'–')+'</div><p class="muted sm">'+cAssets.length+' holding'+(cAssets.length===1?'':'s')+'</p></div>'+
     '<div class="card an-kpi" style="padding:12px 14px"><h2>Current value</h2><div class="mid">'+fmtINR(ta)+'</div><p class="muted sm">'+fmtC(ta)+'</p></div>'+
     '<div class="card an-kpi" style="padding:12px 14px"><h2>Total profit</h2><div class="mid '+tone+'">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</div><p class="sm mono '+tone+'">'+(pf.pct==null?'–':sp(pf.pct))+'</p></div>'+
-    '<div class="card an-kpi" style="padding:12px 14px"><h2>Yearly rate (XIRR)</h2><div class="mid '+tone+'">'+(pf.cagr==null?'–':sp(pf.cagr))+'</div><p class="muted sm">'+epfSubC+'</p></div>'+
+    '<div class="card an-kpi" style="padding:12px 14px"><h2>Yearly rate (XIRR)</h2><div class="mid '+tone+'">'+(pf.cagr==null?(pf.n?'<span class="muted sm">Add buy date</span>':'–'):sp(pf.cagr))+'</div><p class="muted sm">'+(pf.cagr!=null&&pf.undatedN?('Excl. '+pf.undatedN+' undated'):epfSubC)+'</p></div>'+
   '</div><div style="margin-top:12px">'+periodTilesHtml(cAssets)+'</div></div>'+
   schSection+
   '<div class="card"><div class="row"><h2>Invested vs value over time</h2>'+rngBtns+'</div>'+assetGrowthChart(cAssets,rng)+'</div>'+
@@ -2733,10 +2841,10 @@ function vAssets(){
   return '<div class="stack-v">'+hero+
   '<div class="g3 mob-2col"><div class="card"><h2>Invested</h2><div class="mid" style="margin-top:12px">'+(pf.n?fmtINR(pf.inv):'–')+'</div><p class="muted sm">'+fmtC(pf.inv)+'</p></div>'+
   '<div class="card"><h2>Current value</h2><div class="mid" style="margin-top:12px">'+fmtINR(ta)+'</div><p class="muted sm">'+S.assets.length+' holdings, '+fmtC(ta)+'</p></div>'+
-  '<div class="card mob-span-hl '+tone+'"><h2>Returns (XIRR)</h2><div class="mid '+tone+'" style="margin-top:12px">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</div><p class="sm mono '+tone+'">'+(pf.pct==null?'Add invested amounts':sp(pf.pct)+(pf.cagr!=null?' · '+sp(pf.cagr)+'/yr':''))+'</p></div></div>'+
+  '<div class="card mob-span-hl '+tone+'"><h2>Returns (XIRR)</h2><div class="mid '+tone+'" style="margin-top:12px">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</div><p class="sm mono '+tone+'">'+(pf.pct==null?'Add invested amounts':sp(pf.pct)+(pf.cagr!=null?(' · '+sp(pf.cagr)+'/yr'+(pf.undatedN?' (excl. '+pf.undatedN+' undated)':'')):' · Add buy date'))+'</p></div></div>'+
   (S.assets.length?'<div class="card"><h2>Portfolio performance over time</h2>'+periodTilesHtml(S.assets)+'</div>':'')+
   '<div class="card"><div class="row"><h2>Holdings</h2><div class="row" style="gap:8px"><a class="btn ghost sm" href="#maturity">'+ic('cal')+'FD &amp; Chits'+(function(){var maA=maturityAlerts();return maA.urgentCount?' <span class="pill '+(maA.matured.length?'bad':'warn')+'" style="padding:1px 6px;font-size:10.5px">'+maA.urgentCount+'</span>':''})()+'</a>'+(hasMktTracked?'<button type="button" class="btn ghost sm" data-act="refresh-navs"'+(ui.navSync&&ui.navSync.busy?' disabled':'')+'>'+ic('repeat')+(ui.navSync&&ui.navSync.busy?'Syncing prices…':'Refresh prices &amp; NAVs')+'</button>':'')+'<button type="button" class="btn ghost sm" data-act="open-cas">'+ic('upload')+'CAS PDF</button><button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'EPF passbook</button>'+(S.assets.length?'<button class="btn ghost sm" data-act="open-reconcile">'+ic('editAll')+'Update values</button>':'')+plusBtn('open-asset','Add asset')+'</div></div>'+(mktNoteH?'<p class="sm muted" style="margin:-4px 0 8px" role="status">'+mktNoteH+'</p>':'')+filterBar+
-  '<div class="scroll desk-only"><table class="tbl" style="min-width:760px"><thead><tr><th style="width:16%">Name</th><th style="width:12%">Class</th><th class="r" style="width:10%">Invested</th><th class="r" style="width:10%">Current</th><th class="r" style="width:11%">Return (₹)</th><th class="r" style="width:8%">Return %</th><th class="r" style="width:9%">Bought on</th><th class="r" style="width:8%">Per year</th><th style="width:16%"></th></tr></thead><tbody id="assets-desk-body">'+(ar||'<tr><td colspan="9" class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</td></tr>')+'</tbody>'+(ar?'<tfoot><tr><td colspan="2">Total (tracked holdings)</td><td class="r mono">'+fmtINR(pf.inv)+'</td><td class="r mono">'+fmtINR(pf.cur)+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':sp(pf.pct))+'</td><td></td><td class="r mono">'+(pf.cagr==null?'–':sp(pf.cagr))+'</td><td></td></tr></tfoot>':'')+'</table></div>'+
+  '<div class="scroll desk-only"><table class="tbl" style="min-width:860px"><thead><tr><th style="width:18%">Name</th><th style="width:11%">Class</th><th class="r" style="width:10%">Invested</th><th class="r" style="width:10%">Current</th><th class="r" style="width:10%">Return (₹)</th><th class="r" style="width:8%">Return %</th><th class="r" style="width:10%">Bought on</th><th class="r" style="width:10%">Per year</th><th style="width:13%"></th></tr></thead><tbody id="assets-desk-body">'+(ar||'<tr><td colspan="9" class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</td></tr>')+'</tbody>'+(ar?'<tfoot><tr><td colspan="2">Total (tracked holdings)</td><td class="r mono">'+fmtINR(pf.inv)+'</td><td class="r mono">'+fmtINR(pf.cur)+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':sp(pf.pct))+'</td><td></td><td class="r mono">'+(pf.cagr==null?(pf.n?'<span class="muted sm">Add buy date</span>':'–'):sp(pf.cagr))+'</td><td></td></tr></tfoot>':'')+'</table></div>'+
   '<div class="mob-block mob-list" id="assets-mob-body">'+(mar||'<p class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</p>')+'</div>'+
   '<p class="muted sm" style="margin-top:10px">Tap any holding name or category tile below to view monthly growth &amp; dated contributions. Foreign holdings convert at your <a href="#settings">exchange rates</a>. Bank cash lives in <a href="#accounts">Accounts</a>.</p></div>'+
   (cls.length?'<div class="g2"><div class="card"><h2>Wealth gained by class · tap a tile for details</h2>'+cls.map(function(x){var c=clsOf(x.k),t2=x.pct==null?'':x.amt>=0?'good':'bad';return '<a class="cls-card-link" href="#assets/'+x.k+'"><div class="row"><span class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><b>'+esc(c.n)+'</b></span><span class="mono sm '+t2+'">'+(x.pct==null?'No invested amount':(x.amt>=0?'+':'−')+fmtC(Math.abs(x.amt))+' · '+sp(x.pct))+(x.cagr!=null?' ('+sp(x.cagr)+'/yr)':'')+'</span></div><div class="bar '+(x.pct==null?'':x.amt>=0?'good':'bad')+'" style="margin-top:6px"><i style="width:'+(x.pct==null?0:Math.abs(x.amt)/maxg*100).toFixed(1)+'%"></i></div><p class="muted sm" style="margin-top:5px;display:flex;justify-content:space-between"><span>'+x.cnt+' holding'+(x.cnt>1?'s':'')+', value '+fmtC(x.all)+'</span><span>View growth &amp; entries ›</span></p></a>'}).join('')+'</div>'+
@@ -2744,8 +2852,8 @@ function vAssets(){
   '</div>';
 }
 
-function prepayHtml(extra){
-  var sim=prepaySim(extra);
+function prepayHtml(extra,lump,shock){
+  var sim=prepaySim(extra,lump,shock);
   if(!sim)return '';
   return '<div class="res"><div><span>New debt-free date</span><b>'+esc(payoffDate(sim.fastM))+'</b></div>'+
     '<div><span>Time remaining</span><b>'+fmtMonths(sim.fastM)+'</b></div>'+
@@ -2798,13 +2906,17 @@ function vLiab(){
     return '<div style="margin-bottom:10px"><div class="row sm"><b style="font-weight:600">'+esc(l.name)+'</b><span class="mono sm"><span class="good">Paid '+fmtC(paidP)+'</span> · <span class="bad">Rem '+fmtC(l.val)+'</span> ('+pct.toFixed(0)+'%)</span></div><div class="stack" style="margin-top:4px;height:10px"><span style="width:'+pct.toFixed(1)+'%;background:var(--good)"></span><span style="width:'+(100-pct).toFixed(1)+'%;background:var(--bad)"></span></div></div>';
   }).join('');
   var loans=S.liabs.reduce(function(a,x){return a+x.val},0);
-  var simOut=prepayHtml(ui.prepay||0);
+  var cardDuesL=S.accounts.filter(function(a){return a.type==='card'&&accBal(a)>0});
+  var cardDueTot=cardDuesL.reduce(function(s,a){return s+accBal(a)},0);
+  var simOut=prepayHtml(ui.prepay||0,ui.prepayLump||0,ui.prepayShock||0);
+  var shockChips=[-1,-0.5,0,0.5,1].map(function(sv){return '<button type="button" class="chip" data-act="prepay-shock" data-v="'+sv+'" aria-pressed="'+((ui.prepayShock||0)===sv)+'">'+(sv===0?'Current ROI':(sv>0?'+'+sv+'%':sv+'%'))+'</button>'}).join('');
   var hero='<div class="card mob-hero-bad"><h2>Total liabilities</h2><div class="hero2 hero-3"><div><div class="big">'+fmtINR(t.l)+'</div><p class="muted sm" style="margin-top:6px">'+fmtC(t.l)+' remaining'+(totInt>0?' · ~'+fmtC(totInt)+' future interest':'')+'</p><p class="mono sm" style="margin-top:8px">'+fmtINR(emi)+' in EMIs/mo'+(totPending?' · '+totPending+' EMIs pending':'')+'</p></div><div>'+donut(parts,fmtC(t.l),'Total owed')+'</div><ul class="dlist">'+(parts.length?parts.map(function(p,idx){return '<li data-idx="'+idx+'"><span class="cell"><i class="dot" style="background:var('+p.c+')"></i>'+esc(p.n)+'</span><span class="mono">'+fmtC(p.v)+'</span><span class="mono muted">'+pc(p.v/t.l,0)+'</span></li>'}).join(''):'<li><span class="good">You are debt free.</span></li>')+'</ul></div></div>';
   return '<div class="stack-v">'+hero+
-  '<div class="g3 mob-2col"><div class="card gcard"><h2>EMI burden</h2>'+gauge(burden==null?null:Math.min(1,burden/0.6),burden==null?'–':pc(burden,0),'of monthly income',bt)+'<p class="muted sm">'+(burden==null?'Log income to measure it.':burden<=.3?'Comfortable. Under 30% is healthy.':burden<=.4?'Getting heavy. Aim for under 30%.':'High. Over 40% squeezes savings.')+'</p></div>'+
+  '<div class="g3 mob-2col"><div class="card gcard"><h2>Debt load</h2>'+gauge(burden==null?null:Math.min(1,burden/0.6),burden==null?'–':pc(burden,0),'of monthly income',bt)+'<p class="muted sm">'+(burden==null?'Log income to measure it.':(h.cardDues+h.goldDebt>0?'Includes EMIs + non-EMI card/gold load. ':'')+(burden<=.3?'Comfortable. Under 30% is healthy.':burden<=.4?'Getting heavy. Aim for under 30%.':'High. Over 40% squeezes savings.'))+'</p></div>'+
   '<div class="card gcard"><h2>Debt to assets</h2>'+gauge(dta==null?null:Math.min(1,dta),dta==null?'–':pc(dta,0),'of what you own',dt)+'<p class="muted sm">'+(dta==null?'Add assets to compare.':dta<=.3?'Low. Your assets cover debt many times over.':dta<=.5?'Moderate. Keep paying it down.':'High. Debt is a large share of assets.')+'</p></div>'+
   '<div class="card gcard"><h2>Debt free by</h2><div class="mid" style="margin-top:14px">'+(S.liabs.length&&maxM!=null?esc(payoffDate(maxM)):S.liabs.length?'–':'Now')+'</div><p class="muted sm">'+(maxM!=null?'About '+fmtMonths(maxM)+' at current EMIs'+(never?'. Some loans need a higher EMI.':'.'):S.liabs.length?'Add EMI, tenure &amp; rate to generate schedule.':'No loans recorded.')+'</p></div></div>'+
-  (simOut?'<div class="card"><h2>Prepayment what-if simulator</h2><div class="sim-box"><div class="row"><span>Extra monthly payment (avalanche: highest rate first)</span><b class="mono" id="prepay-val">+'+fmtINR(ui.prepay||0)+'/mo</b></div><input type="range" class="range" min="0" max="50000" step="1000" value="'+(ui.prepay||0)+'" data-act="prepay" aria-label="Extra monthly payment"><div id="prepay-out">'+simOut+'</div></div></div>':'')+
+  (cardDueTot>0?'<div class="anx-note" style="justify-content:space-between;flex-wrap:wrap"><span class="cell">'+ic('card')+'<span><b>'+fmtINR(cardDueTot)+'</b> across '+cardDuesL.length+' credit card'+(cardDuesL.length>1?'s':'')+' counts toward your total debt above.</span></span><button type="button" class="btn ghost sm" data-act="open-trf" data-id="'+esc(cardDuesL[0].id)+'">Pay card bill ›</button></div>':'')+
+  (simOut?'<div class="card"><h2>Prepayment &amp; Rate Shock Simulator</h2><div class="sim-box"><div class="row"><span>Extra monthly payment (avalanche: highest rate first)</span><b class="mono" id="prepay-val">+'+fmtINR(ui.prepay||0)+'/mo</b></div><input type="range" class="range" min="0" max="100000" step="1000" value="'+(ui.prepay||0)+'" data-act="prepay" aria-label="Extra monthly payment"><div class="two" style="margin:8px 0"><label>One-time lump sum (₹)<input class="in num" data-act="prepay-lump" inputmode="decimal" placeholder="0" value="'+(ui.prepayLump||'')+'"></label><div><span class="lab" style="margin:0 0 4px;display:block">Floating rate shock</span><div class="chips">'+shockChips+'</div></div></div><div id="prepay-out">'+simOut+'</div></div></div>':'')+
   (progBars?'<div class="card"><h2>Principal progress comparison</h2><p class="muted sm" style="margin-bottom:10px">Principal repaid vs. remaining balance per loan</p>'+progBars+'</div>':'')+
   '<div class="card"><div class="row"><h2>Loans &amp; EMI schedules</h2><div class="row"><span class="mono">'+fmtINR(loans)+'</span>'+plusBtn('open-liab','Add liability')+'</div></div>'+liabTabs+'<div class="stack-v">'+(loanCards||'<p class="muted">No loans in this view. Tap the plus button to add a loan with its EMI start date, ROI &amp; tenure.</p>')+'</div>'+
   '<p class="muted sm" style="margin-top:10px">Paying an EMI debits the full EMI from your selected bank account and reduces your loan balance only by the principal component (interest is absorbed as finance cost).</p></div></div>';
@@ -2840,7 +2952,7 @@ function vSettings(){
   '<div class="row"><div><b>Hide rupee amounts (Privacy mode)</b><p class="muted sm">Mask balances and figures while reviewing charts in public. Shortcut: Shift+H.</p></div><button type="button" class="chip" data-act="priv-toggle" aria-pressed="'+ui.priv+'">'+(ui.priv?'Hidden':'Visible')+'</button></div></div>'+
   '<div class="card"><h2>Appearance</h2><div class="chips"><button type="button" class="chip" data-act="theme" data-v="light" aria-pressed="'+(cur==='light')+'">Light</button><button type="button" class="chip" data-act="theme" data-v="dark" aria-pressed="'+(cur==='dark')+'">Dark</button><button type="button" class="chip" data-act="theme" data-v="heritage" aria-pressed="'+(cur==='heritage')+'">Heritage</button><button type="button" class="chip" data-act="theme" data-v="system" aria-pressed="'+(cur==='system')+'">Match device</button></div>'+
   (installPrompt?'<div style="margin-top:12px"><button type="button" class="btn sm" data-act="pwa-install">'+ic('download')+'Install RupeeMate app</button></div>':'')+'</div>'+
-  '<div class="card"><h2>Exchange rates to ₹</h2><p class="muted sm" style="margin-bottom:10px">Set these yourself. Foreign holdings are converted at these rates in every total.</p><div class="g3 mob-2col">'+
+  '<div class="card"><div class="row"><h2>Exchange rates to ₹ &amp; Gold spot</h2><button type="button" class="btn ghost sm" data-act="refresh-navs">'+ic('repeat')+'Sync live FX &amp; Gold</button></div><p class="muted sm" style="margin-bottom:10px">Foreign holdings convert at these rates automatically when live market sync runs.'+(S.fx.gold24g?' Live 24K Gold ref: <b>'+fmtINR(S.fx.gold24g)+'/g</b>.':'')+'</p><div class="g3 mob-2col">'+
   ['USD','EUR','GBP'].map(function(c){return '<label>1 '+c+' in ₹'+inp('fx|'+c+'|x',fmtV(S.fx[c]),'num','1 '+c+' in rupees')+'</label>'}).join('')+'</div></div>'+
   '<div class="card"><div class="row"><h2>Export &amp; backups</h2><div class="qa"><button class="btn ghost sm" data-act="exp-csv-flows">'+ic('download')+'Transactions CSV</button><button class="btn ghost sm" data-act="exp-csv-nw">'+ic('download')+'Holdings CSV</button><button class="btn ghost sm" data-act="exp-json">'+ic('download')+'Download JSON</button><button class="btn ghost sm" data-act="copy-exp">'+ic('copy')+'Copy</button></div></div><p class="muted sm" style="margin:8px 0">Download spreadsheets for tax &amp; Excel, or keep a full JSON backup file.</p><textarea id="exp" readonly aria-label="Your data as text">'+esc(json)+'</textarea></div>'+
   '<div class="card"><h2>Restore from backup &amp; import statements</h2><div class="qa" style="margin-bottom:10px"><button class="btn ghost sm" data-act="imp-file-btn">'+ic('download')+'Restore .json backup</button><button class="btn ghost sm" data-act="open-stmt">'+ic('upload')+'Import bank / card statement (CSV, XLSX, PDF, SMS)</button></div><textarea id="imp" placeholder="Or paste JSON backup text here" aria-label="Paste backup"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="import">Restore</button><span class="sm '+(ui.note.indexOf('Could')===0?'bad':'good')+'" role="status">'+esc(ui.note)+'</span></div><p class="muted sm" style="margin-top:8px">Restoring JSON replaces everything currently in the app. Statement import adds selected transactions to Cashflow.</p></div>'+
@@ -2850,7 +2962,20 @@ function vSettings(){
 
 function vNews(){
   var items=[
-    ['9 Dec 2026 ('+APP_VER+')','Streamlined navigation, Live Market Sync & Indian FY Tax',[
+    ['9 Dec 2026 ('+APP_VER+')','Credit Cards, Tax Comparator, Step-Up Goals & Overview Upgrade',[
+      'Credit Card Limit, Utilization % & Bill Due Dates (integrated into Upcoming 30 days & Debt Health score).',
+      'Overview cleanup: trimmed quick actions, replaced duplicate Protection card with FY Tax & LTCG Snapshot, consolidated urgent maturity alerts, and replaced synthetic sparklines.',
+      'Cashflow Split / Refund Offsets deduct shared expenses cleanly without inflating income; Analytics adds Debt-to-Assets & Benchmark comparisons.',
+      'FD/RD TDS deduction & premature closure estimates, Loan lump-sum & floating rate shock simulator, Gold Loan LTV %, Annual Step-Up SIPs on Goals, Old vs New Tax Regime comparator, and live FX/Gold spot sync.'
+    ]],
+    ['9 Dec 2026 (v60)','Financial Math & Accuracy Fixes',[
+      'Health Score Debt Burden now accounts for Credit Card dues & Gold Loans (no longer hides zero-EMI debt) and evaluates diversification without penalizing residential property.',
+      'Incomplete profiles (<3 scored pillars) no longer inflate to an artificial 100/100 score.',
+      'Portfolio XIRR excludes undated holdings instead of backdating them by 12 months, and includes prized Chit payouts consistently.',
+      'Tax Planner now separates Debt/Liquid/Gold MFs (slab rate) from Sec 112A Equity MFs, calculates exact FY FD/RD interest, and auto-pulls Home Loan 80C/24(b) & Health 80D.',
+      'Money Lent monthly interest now scales down accurately on remaining principal after partial repayments.'
+    ]],
+    ['9 Dec 2026 (v59)','Streamlined navigation, Live Market Sync & Indian FY Tax',[
       'Merged Budgets into Cashflow (Transactions | Budgets) and Allocation into Assets, turning What’s new into a clean Settings badge.',
       'Live search dropdown for Mutual Funds, Indian & US Stocks/ETFs, Gold ETFs, and Crypto with automatic daily valuation updates.',
       'Periodic / quarterly village Chit Fund schedules (every 3 months, prized installment slab) and combined Interest + Chit dividends tracker.',
@@ -2871,14 +2996,17 @@ function vLent(){
   var list=S.lent.filter(function(l){return lf==='all'?true:lentCalc(l).due>0});
   if(!list.length&&lf==='open'&&settledCnt>0&&S.lent.length){list=S.lent;lf='all'}
   var rows=list.map(function(l){
-    var c=lentCalc(l);
-    return '<tr><td><div class="cell"><span class="ico sm">'+ic('user')+'</span><span>'+esc(l.name)+'</span></div></td><td class="r mono">'+fmtINR(l.princ)+'</td><td class="r mono">'+l.rate+'%</td><td class="r mono">'+esc(fmtDate(l.d))+'</td><td class="r mono">'+fmtINR(c.interest)+'<div class="muted sm">'+c.days+' days</div></td><td class="r mono">'+fmtINR(l.recv||0)+'</td><td class="r mono">'+(c.due>0?'<b>'+fmtINR(c.due)+'</b>':'<span class="pill good">Settled</span>')+'</td><td class="r mono">'+(c.due>0?fmtINR(c.perMonth):'–')+'</td>'+rowActs('lent',l.id,'<button type="button" class="iconbtn" data-act="open-pay" data-id="'+esc(l.id)+'" aria-label="Record payment" title="Record payment">'+ic('coin')+'</button>')+'</tr>';
+    var c=lentCalc(l), t0L=today(), od=!!(l.dueDate&&l.dueDate<t0L&&c.due>0);
+    var modeLbl=c.intType==='compound'?' · Comp':c.intType==='free'?' · 0%':'';
+    var dueBadge=l.dueDate?('<div class="sm '+(od?'bad':'muted')+'">'+(od?'Overdue ':'Due ')+esc(fmtDate(l.dueDate))+'</div>'):'';
+    var stH=c.settled?'<span class="pill mute">Settled / Off</span>':(c.due>0?'<b>'+fmtINR(c.due)+'</b>':'<span class="pill good">Settled</span>');
+    return '<tr><td><div class="cell"><span class="ico sm">'+ic('user')+'</span><div><span>'+esc(l.name)+'</span>'+dueBadge+'</div></div></td><td class="r mono">'+fmtINR(l.princ)+'</td><td class="r mono">'+(c.intType==='free'?'0%':l.rate+'%')+'<span class="muted sm">'+modeLbl+'</span></td><td class="r mono">'+esc(fmtDate(l.d))+'</td><td class="r mono">'+fmtINR(c.interest)+'<div class="muted sm">'+c.days+' days</div></td><td class="r mono">'+fmtINR(l.recv||0)+'</td><td class="r mono">'+stH+'</td><td class="r mono">'+(c.due>0?fmtINR(c.perMonth):'–')+'</td>'+rowActs('lent',l.id,'<button type="button" class="iconbtn" data-act="open-pay" data-id="'+esc(l.id)+'" aria-label="Record payment" title="Record payment">'+ic('coin')+'</button>')+'</tr>';
   }).join('');
   var mrows=list.map(function(l){
-    var c=lentCalc(l);
+    var c=lentCalc(l), od=!!(l.dueDate&&l.dueDate<today()&&c.due>0);
     var payBtn='<button type="button" class="iconbtn" data-act="open-pay" data-id="'+esc(l.id)+'" aria-label="Record payment" title="Record payment">'+ic('coin')+'</button>';
-    var meta='<span>Principal '+fmtINR(l.princ)+'</span><span>'+l.rate+'%</span><span>Int '+fmtINR(c.interest)+'</span><span>Recv '+fmtINR(l.recv||0)+'</span>';
-    return mobCard({ico:'user',col:'--c5',title:l.name,sub:'Lent '+esc(fmtDate(l.d))+' · '+c.days+' days',val:c.due>0?fmtINR(c.due):'<span class="pill good">Settled</span>',rsub:c.due>0?fmtINR(c.perMonth)+'/mo':'',meta:meta,acts:payBtn+iconBtns('lent',l.id)});
+    var meta='<span>Principal '+fmtINR(l.princ)+'</span><span>'+(c.intType==='free'?'0% Friendly':l.rate+'%'+(c.intType==='compound'?' Comp':''))+'</span><span>Int '+fmtINR(c.interest)+'</span><span>Recv '+fmtINR(l.recv||0)+'</span>'+(l.dueDate?'<span class="'+(od?'bad':'')+'">'+(od?'Overdue ':'Due ')+esc(fmtDate(l.dueDate))+'</span>':'');
+    return mobCard({ico:'user',col:'--c5',title:l.name,sub:'Lent '+esc(fmtDate(l.d))+' · '+c.days+' days',val:c.settled?'<span class="pill mute">Settled</span>':(c.due>0?fmtINR(c.due):'<span class="pill good">Settled</span>'),rsub:c.due>0?fmtINR(c.perMonth)+'/mo':'',meta:meta,acts:payBtn+iconBtns('lent',l.id)});
   }).join('');
   var groups={};
   S.lent.forEach(function(l){var k=l.name.trim().toLowerCase();var c=lentCalc(l);var g=groups[k]||(groups[k]={name:l.name.trim(),n:0,P:0,I:0,R:0,due:0,pm:0});g.n++;g.P+=l.princ;g.I+=c.interest;g.R+=(l.recv||0);g.due+=c.due;if(c.due>0)g.pm+=c.perMonth});
@@ -2894,7 +3022,7 @@ function vLent(){
   '<div class="card"><h2>Interest a month</h2><div class="mid good" style="margin-top:12px">'+fmtINR(ls.perMonth)+'</div><p class="muted sm">On loans still open</p></div>'+
   '<div class="card"><h2>Interest accrued</h2><div class="mid" style="margin-top:12px">'+fmtINR(ls.I)+'</div><p class="muted sm">Since each lent date</p></div>'+
   '<div class="card"><h2>Received so far</h2><div class="mid" style="margin-top:12px">'+fmtINR(ls.R)+'</div><p class="muted sm">Principal and interest together</p></div></div>'+
-  '<div class="card"><div class="row"><h2>Money lent</h2>'+plusBtn('open-lent','Lend money')+'</div>'+fChips+'<div class="scroll desk-only"><table class="tbl" style="min-width:860px"><thead><tr><th style="width:15%">Borrower</th><th class="r" style="width:11%">Principal</th><th class="r" style="width:6%">Rate</th><th class="r" style="width:10%">Lent on</th><th class="r" style="width:12%">Interest</th><th class="r" style="width:11%">Received</th><th class="r" style="width:12%">Still due</th><th class="r" style="width:10%">Per month</th><th style="width:13%"></th></tr></thead><tbody>'+(rows||'<tr><td colspan="9" class="muted">No open loans. Tap the plus button to record money you lent.</td></tr>')+'</tbody>'+(rows?'<tfoot><tr><td>Total</td><td class="r mono">'+fmtINR(ls.P)+'</td><td></td><td></td><td class="r mono">'+fmtINR(ls.I)+'</td><td class="r mono">'+fmtINR(ls.R)+'</td><td class="r mono">'+fmtINR(ls.due)+'</td><td class="r mono">'+fmtINR(ls.perMonth)+'</td><td></td></tr></tfoot>':'')+'</table></div>'+
+  '<div class="card"><div class="row"><h2>Money lent</h2>'+plusBtn('open-lent','Lend money')+'</div>'+fChips+'<div class="scroll desk-only"><table class="tbl" style="min-width:780px"><thead><tr><th style="width:16%">Borrower</th><th class="r" style="width:11%">Principal</th><th class="r" style="width:7%">Rate</th><th class="r" style="width:10%">Lent on</th><th class="r" style="width:11%">Interest</th><th class="r" style="width:10%">Received</th><th class="r" style="width:11%">Still due</th><th class="r" style="width:9%">Per mo</th><th style="width:15%"></th></tr></thead><tbody>'+(rows||'<tr><td colspan="9" class="muted">No open loans. Tap the plus button to record money you lent.</td></tr>')+'</tbody>'+(rows?'<tfoot><tr><td>Total</td><td class="r mono">'+fmtINR(ls.P)+'</td><td></td><td></td><td class="r mono">'+fmtINR(ls.I)+'</td><td class="r mono">'+fmtINR(ls.R)+'</td><td class="r mono">'+fmtINR(ls.due)+'</td><td class="r mono">'+fmtINR(ls.perMonth)+'</td><td></td></tr></tfoot>':'')+'</table></div>'+
   '<div class="mob-block mob-list">'+(mrows||'<p class="muted">No open loans. Tap the plus button to record money you lent.</p>')+'</div>'+
   '<p class="muted sm" style="margin-top:10px">Interest is simple, worked out daily from the lent date at the yearly rate. Use the coin icon to record repayments.</p></div>'+
   (gl.length?'<div class="card"><h2>By borrower</h2><div class="scroll desk-only"><table class="tbl" style="min-width:600px"><thead><tr><th style="width:32%">Borrower</th><th class="r" style="width:9%">Loans</th><th class="r" style="width:18%">Principal</th><th class="r" style="width:16%">Received</th><th class="r" style="width:15%">Still due</th><th class="r" style="width:10%">Per month</th></tr></thead><tbody>'+gl.map(function(g){return '<tr><td><div class="cell"><span class="ico sm">'+ic('user')+'</span><div style="min-width:0;flex:1"><div>'+esc(g.name)+'</div><div class="bar" style="margin-top:4px;height:5px"><i style="width:'+(g.due/maxd*100).toFixed(1)+'%;background:var(--c11)"></i></div></div></div></td><td class="r mono">'+g.n+'</td><td class="r mono">'+fmtINR(g.P)+'</td><td class="r mono">'+fmtINR(g.R)+'</td><td class="r mono"><b>'+fmtINR(g.due)+'</b></td><td class="r mono">'+fmtINR(g.pm)+'</td></tr>'}).join('')+'</tbody></table></div><div class="mob-block mob-list">'+mgl+'</div></div>':'')+
@@ -2933,7 +3061,7 @@ function deskTxnRowsHtml(filtered){
     var icName=trf?'swap':catIcon(f.type,f.cat);
     var amtCls=f.excl?'muted':inc?'good':trf?'muted':'';
     var sign=inc?'+':trf?'⇄ ':inv?'→ ':'−';
-    var badge=f.excl?' <span class="pill mute">Excluded</span>':inv?' <span class="pill" style="background:color-mix(in srgb,var(--c2) 14%,transparent);color:var(--c2)">Invested</span>':'';
+    var badge=f.excl?' <span class="pill mute">Excluded</span>':f.refundCat?(' <span class="pill good">Refund · '+esc(f.refundCat)+'</span>'):inv?' <span class="pill" style="background:color-mix(in srgb,var(--c2) 14%,transparent);color:var(--c2)">Invested</span>':'';
     return '<tr'+(f.excl?' class="is-excl"':'')+'><td>'+esc(dayLabel(f.d))+'</td><td><span class="cell"><span class="ico sm" style="'+(inv&&!f.excl?'color:var(--c2)':'')+'">'+ic(icName)+'</span><span>'+esc(f.cat)+badge+'</span></span></td><td class="muted">'+flowAccText(f)+'</td><td class="muted">'+esc(f.note)+'</td><td class="r mono '+amtCls+'">'+sign+fmtINR(f.amt)+'</td>'+rowActs('txn',f.id)+'</tr>';
   }).join('');
 }
@@ -2962,7 +3090,7 @@ function mobTxnInner(list){
     var rowsHtml=d.rows.map(function(f){
       var trf=f.type==='trf', inc=f.type==='inc', inv=f.type==='inv';
       var col=f.excl?'--ink-3':inc?'--good':inv?'--c2':trf?'--ink-3':'--c1';
-      var sub=[f.excl?'Excluded from cashflow':'',accOf(f.acc)&&!trf?esc(accName(accOf(f.acc))):trf?flowAccText(f):'',esc(f.note)].filter(Boolean).join(' · ');
+      var sub=[f.excl?'Excluded from cashflow':'',f.refundCat?('Refund offset · '+esc(f.refundCat)):'',accOf(f.acc)&&!trf?esc(accName(accOf(f.acc))):trf?flowAccText(f):'',esc(f.note)].filter(Boolean).join(' · ');
       return '<button type="button" class="txn-row'+(f.excl?' is-excl':'')+'" data-act="edit" data-k="txn" data-id="'+esc(f.id)+'">'+
         '<span class="ico" style="background:color-mix(in srgb,var('+col+') 14%,transparent);color:var('+col+')">'+ic(trf?'swap':catIcon(f.type,f.cat))+'</span>'+
         '<span class="txn-m"><b>'+esc(f.cat)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+
@@ -3045,20 +3173,22 @@ function vCashflow(){
 }
 
 function vGoals(){
+  var totSip=0, scG=safetyCalc(), avgSurplus=Math.max(0,scG.avgI-scG.avgE);
   var cards=S.goals.map(function(g){
-    var c=goalCalc(g), id=g.id;
-    return '<div class="card goal"><div class="row"><div class="row" style="gap:8px"><h3>'+esc(g.name)+'</h3><span class="pill mob-only '+(c.funded>=1?'good':c.funded>=.4?'':'warn')+'">'+pc(c.funded,0)+' funded</span></div><div class="acts">'+iconBtns('goal',id)+'</div></div>'+
-    '<p class="sm muted">Costs '+fmtINR(g.today)+' today · '+g.years+' years · inflation '+g.infl+'% · SIP return '+g.ret+'%</p>'+
+    var c=goalCalc(g), id=g.id; totSip+=c.sip;
+    return '<div class="card goal"><div class="row"><div class="row" style="gap:8px"><h3>'+esc(g.name)+'</h3>'+(c.stepUp>0?'<span class="pill good">+'+c.stepUp+'%/yr step-up</span>':'')+'<span class="pill mob-only '+(c.funded>=1?'good':c.funded>=.4?'':'warn')+'">'+pc(c.funded,0)+' funded</span></div><div class="acts">'+iconBtns('goal',id)+'</div></div>'+
+    '<p class="sm muted">Costs '+fmtINR(g.today)+' today · '+g.years+' years · inflation '+g.infl+'% · SIP return '+g.ret+'%'+(c.stepUp>0?' · Step-up '+c.stepUp+'%/yr':'')+'</p>'+
     '<div><div class="row" style="margin-bottom:8px"><span class="lab" style="margin:0">Linked holdings</span><button class="btn ghost sm" data-act="edit" data-k="goal" data-id="'+esc(id)+'">'+ic('plus')+(c.items.length?'Change links':'Link holdings')+'</button></div>'+
     (c.items.length||c.manual>0?'<div class="lklist">'+c.items.map(function(it){return '<span class="lkchip"><span class="ico sm" style="color:var('+it.x.color+')">'+ic(it.x.icon)+'</span><span style="min-width:0"><b style="font-weight:500">'+esc(it.x.name)+'</b><span class="muted sm" style="display:block">'+it.p+'% · '+fmtC(it.v)+'</span></span></span>'}).join('')+(c.manual>0?'<span class="lkchip"><span class="ico sm">'+ic('wallet')+'</span><span><b style="font-weight:500">Other savings</b><span class="muted sm" style="display:block">'+fmtC(c.manual)+'</span></span></span>':'')+'</div>':'<p class="muted sm">Nothing linked yet. Link the holdings meant for this goal and the saved amount updates by itself.</p>')+'</div>'+
     goalWarnings(g,c).map(function(w){return '<p class="gwarn">'+ic('alert')+'<span>'+esc(w)+'</span></p>'}).join('')+
-    '<div class="res"><div><span>Cost in '+g.years+' years</span><b>'+fmtC(c.fv)+'</b></div><div><span>Saved today</span><b>'+fmtC(c.have)+'</b></div><div><span>Will grow to</span><b>'+fmtC(c.grown)+'</b></div><div><span>Gap</span><b>'+fmtC(c.gap)+'</b></div><div><span>SIP needed a month</span><b class="'+(c.gap>0?'warn':'good')+'">'+(c.gap>0?fmtINR(c.sip):'None')+'</b></div></div>'+
+    '<div class="res"><div><span>Cost in '+g.years+' years</span><b>'+fmtC(c.fv)+'</b></div><div><span>Saved today</span><b>'+fmtC(c.have)+'</b></div><div><span>Will grow to</span><b>'+fmtC(c.grown)+'</b></div><div><span>Gap</span><b>'+fmtC(c.gap)+'</b></div><div><span>'+(c.stepUp>0?'Year-1 SIP / mo':'SIP needed / mo')+'</span><b class="'+(c.gap>0?'warn':'good')+'">'+(c.gap>0?fmtINR(c.sip):'None')+'</b></div></div>'+
     '<div><div class="bar'+(c.funded>=1?' good':'')+'"><i style="width:'+(c.funded*100).toFixed(1)+'%"></i></div><p class="muted sm" style="margin-top:4px">'+pc(c.funded,0)+' of the future cost is covered by what you have saved.</p></div></div>';
   }).join('');
   var free=linkables().filter(function(x){return !x.acct}).map(function(x){var used=allocElsewhere(x.key,'');return {x:x,free:100-used}}).filter(function(r){return r.free>0});
   var freeCard=S.goals.length&&free.length?'<div class="card"><h2>Not linked to any goal</h2><p class="muted sm" style="margin-bottom:8px">These holdings are still free. Link them to a goal, or keep them for retirement and emergencies.</p><div class="lklist">'+free.map(function(r){return '<span class="lkchip"><span class="ico sm" style="color:var('+r.x.color+')">'+ic(r.x.icon)+'</span><span style="min-width:0"><b style="font-weight:500">'+esc(r.x.name)+'</b><span class="muted sm" style="display:block">'+(r.free<100?r.free+'% free · ':'')+fmtC(r.x.val*r.free/100)+'</span></span></span>'}).join('')+'</div></div>':'';
-  return '<div class="stack-v"><div class="card"><div class="row"><h2>How this works</h2>'+plusBtn('open-goal','Add goal')+'</div><p class="sm" style="color:var(--ink-2)">Each goal is priced forward with inflation. The holdings you link grow at a typical rate for their type (equity 11 to 12%, deposits about 7%, bank balances 3.5%). The gap left is spread over monthly SIPs paid at the start of each month at the same return.</p></div>'+
-  (cards||'<div class="card"><p class="muted">No goals yet. Tap the plus button to add one.</p></div>')+freeCard+'</div>';
+  var feasCard=(S.goals.length&&totSip>0)?'<div class="card"><h2>Combined Goal SIP Feasibility</h2><div class="row sm"><span>Total monthly Goal SIPs needed: <b>'+fmtINR(totSip)+'/mo</b></span><span class="mono '+(scG.avgI>0?(avgSurplus>=totSip?'good':'warn'):'')+'">'+(scG.avgI>0?('Avg surplus: '+fmtINR(avgSurplus)+'/mo'):'Log income & spend to compare')+'</span></div>'+(scG.avgI>0?'<div class="bar '+(avgSurplus>=totSip?'good':'warn')+'" style="margin:8px 0"><i style="width:'+Math.min(100,(avgSurplus>0?totSip/avgSurplus*100:100)).toFixed(1)+'%"></i></div><p class="muted sm">'+(avgSurplus>=totSip?('Your monthly cash surplus comfortably covers all goal SIPs with '+fmtINR(avgSurplus-totSip)+'/mo spare.'):('Shortfall of '+fmtINR(totSip-avgSurplus)+'/mo vs average surplus — try enabling a 5–10% annual step-up SIP or extending timelines.'))+'</p>':'')+'</div>':'';
+  return '<div class="stack-v"><div class="card"><div class="row"><h2>How this works</h2>'+plusBtn('open-goal','Add goal')+'</div><p class="sm" style="color:var(--ink-2)">Each goal is priced forward with inflation. Linked holdings grow by asset class rate, and optional annual Step-up SIP % lowers the Year-1 SIP required.</p></div>'+
+  feasCard+(cards||'<div class="card"><p class="muted">No goals yet. Tap the plus button to add one.</p></div>')+freeCard+'</div>';
 }
 
 function anFilteredStats(months,accF,catF){
@@ -3072,6 +3202,10 @@ function anFilteredStats(months,accF,catF){
     if(f.type==='trf')return;
     if(catF&&f.cat!==catF&&f.type==='exp')return;
     if(f.type==='inv'){if(!catF||f.cat===catF){totInv+=f.amt;byM[mk].inv+=f.amt;invCats[f.cat]=(invCats[f.cat]||0)+f.amt}return}
+    if(f.type==='inc'&&f.refundCat){
+      if(!catF||f.refundCat===catF){totExp-=f.amt;byM[mk].exp-=f.amt;cats[f.refundCat]=(cats[f.refundCat]||0)-f.amt}
+      return;
+    }
     if(f.type==='inc'){if(!catF){totInc+=f.amt;byM[mk].inc+=f.amt}return}
     totExp+=f.amt; byM[mk].exp+=f.amt;
     if(f.cat==='EMI')emiOut+=f.amt;
@@ -3240,6 +3374,18 @@ function vAnalyticsNetWorth(ctx){
     ['Money lent',cl.lent||0,'--c5','#lent']
   ].filter(function(x){return x[1]>0});
   var creep=anCreeping(ctx.fm,'');
+  var pfEq=portfolio(S.assets.filter(function(a){return a.cls==='eq'||a.cls==='mf'}));
+  var benchVal=typeof S.fx.nifty1y==='number'?S.fx.nifty1y:0.12, benchSrc=(typeof S.fx.nifty1y==='number'?'Nifty 50 (1Y live)':'Nifty 50 TRI ref (12%/yr)');
+  var dtaSeries=pts.map(function(p){return {lbl:p.label,dta:p.a>0?p.l/p.a*100:0}});
+  var srMonths=[5,4,3,2,1,0].map(function(i){var mk=shiftMonth(ctx.fm,-i), st=monthStats(mk);return {lbl:monthLabel(mk,true),sr:st.rate!=null?st.rate*100:null}});
+  var benchHtml='<div class="card"><h2>Equity &amp; MF vs Benchmark</h2><p class="muted sm" style="margin:-2px 0 10px">Your dated Equity + Mutual Fund XIRR compared against '+esc(benchSrc)+'</p>'+
+    '<div class="res" style="grid-template-columns:1fr 1fr"><div><span>Your Eq+MF XIRR</span><b class="'+(pfEq.cagr==null?'':pfEq.cagr>=benchVal?'good':'warn')+'">'+(pfEq.cagr!=null?sp(pfEq.cagr)+'/yr':(pfEq.n?'Add buy dates':'No holdings'))+'</b></div><div><span>'+esc(benchSrc)+'</span><b>'+sp(benchVal)+'</b></div></div>'+
+    (pfEq.cagr!=null?'<p class="sm muted" style="margin-top:8px">'+(pfEq.cagr>=benchVal?('Outperforming benchmark by <b>+'+((pfEq.cagr-benchVal)*100).toFixed(1)+'%</b>/yr.'):('Trailing benchmark by <b>'+((pfEq.cagr-benchVal)*100).toFixed(1)+'%</b>/yr.'))+'</p>':'')+'</div>';
+  var ratioHtml='<div class="card"><h2>Debt-to-Assets &amp; Savings Rate Trend</h2>'+
+    '<p class="muted sm" style="margin:2px 0 6px">Debt-to-assets across snapshots</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+
+    dtaSeries.slice(-6).map(function(d){return '<span class="pill '+(d.dta<=20?'good':d.dta<=40?'warn':'bad')+'">'+esc(d.lbl)+' · '+d.dta.toFixed(0)+'%</span>'}).join('')+'</div>'+
+    '<p class="muted sm" style="margin:4px 0 6px">6-month monthly savings rate</p><div style="display:flex;gap:6px;flex-wrap:wrap">'+
+    srMonths.map(function(s){return '<span class="pill '+(s.sr==null?'mute':s.sr>=25?'good':s.sr>=10?'warn':'bad')+'">'+esc(s.lbl)+' · '+(s.sr==null?'–':s.sr.toFixed(0)+'%')+'</span>'}).join('')+'</div></div>';
   return '<div class="an-kpis">'+
     '<div class="card an-kpi"><a href="#assets" style="color:inherit;text-decoration:none"><h2>Net worth</h2><div class="mid">'+fmtINR(t.nw)+'</div><p class="muted sm '+(spanChg==null?'':spanChg>=0?'good':'bad')+'">'+(spanChg!=null?(spanChg>=0?'▲ +':'▼ −')+fmtC(Math.abs(spanChg))+' in period':'Snapshot baseline')+'</p></a></div>'+
     '<div class="card an-kpi"><a href="#assets" style="color:inherit;text-decoration:none"><h2>Total assets</h2><div class="mid good">'+fmtC(t.a)+'</div><p class="muted sm">'+S.assets.length+' holdings + '+S.accounts.length+' accts</p></a></div>'+
@@ -3247,6 +3393,7 @@ function vAnalyticsNetWorth(ctx){
     '<div class="card an-kpi"><h2>Idle vs growing</h2><div class="mid">'+pc(growPct/100,0)+' <span class="muted sm">invested</span></div><p class="muted sm">'+pc(idlePct/100,0)+' liquid cash</p></div>'+
   '</div>'+
   '<div class="card"><div class="row"><h2>Net worth trajectory</h2><span class="mono sm '+(spanChg==null?'':spanChg>=0?'good':'bad')+'">'+(spanChg!=null?(spanChg>=0?'+':'−')+fmtINR(Math.abs(spanChg)):'')+'</span></div>'+lineChart(pts,'split')+'</div>'+
+  '<div class="g2">'+ratioHtml+benchHtml+'</div>'+
   '<div class="g2"><div class="card"><h2>Idle vs growing</h2><div class="anx-split"><span style="width:'+idlePct.toFixed(1)+'%;background:var(--c5)"></span><span style="width:'+growPct.toFixed(1)+'%;background:var(--c1)"></span></div>'+
     '<a class="anx-hc-row" href="#accounts"><span><b>Idle in bank accounts</b><span class="muted sm" style="display:block">'+pc(idlePct/100,0)+' · Savings, wallet &amp; cash</span></span><span class="mono">'+fmtINR(idle)+' ›</span></a>'+
     '<a class="anx-hc-row" href="#assets"><span><b>Growing assets</b><span class="muted sm" style="display:block">'+pc(growPct/100,0)+' · Gain '+(pf.pct!=null?sp(pf.pct):'–')+'</span></span><span class="mono good">'+fmtINR(growing)+' ›</span></a>'+
@@ -3311,8 +3458,8 @@ function vHealth(){
   var savI=h.items[0], debtI=h.items[2], divI=h.items[4];
   var sb2=band(savI.r), db2=band(debtI.r), dv2=band(divI.r);
   return '<div class="stack-v">'+
-  '<div class="card mob-hero-good"><div class="row"><h2>Financial health checkup</h2>'+(h.score==null?'':'<span class="pill '+hb[0]+'">'+hb[1]+'</span>')+'</div>'+
-    (h.score==null?'<p class="muted">Log at least one month of income and spending plus your accounts/holdings to generate your unified score.</p>':
+  '<div class="card mob-hero-good"><div class="row"><h2>Financial health checkup</h2>'+(h.score==null?(h.partial?'<span class="pill warn">'+h.scoredCount+' of 5 pillars</span>':''):'<span class="pill '+hb[0]+'">'+hb[1]+'</span>')+'</div>'+
+    (h.score==null?'<p class="muted">'+(h.partial?('Only '+h.scoredCount+' of 5 pillars have enough data right now. Log income, spending &amp; assets so your score isn’t skewed by missing pillars.'):'Log at least one month of income and spending plus your accounts/holdings to generate your unified score.')+'</p>':
       '<div class="hero2 hero-split"><div>'+ringSvg(h.score,h.score/100,hb[0])+'</div>'+
       '<div><div class="mid">'+h.score+' / 100 · '+hb[1]+'</div><p class="muted sm" style="margin-top:4px">Unified score across 5 weighted pillars: Savings (25%), Emergency Runway (25%), Debt Discipline (20%), Risk Protection (15%), and Asset Diversification (15%).</p>'+
       '<div style="margin-top:12px">'+h.items.map(function(i){var b=band(i.r);return '<div class="hbar"><span>'+esc(i.n)+' <span class="muted sm">('+i.w+'%)</span></span><div class="bar '+b[0]+'"><i style="width:'+(i.r==null?0:i.r*100).toFixed(0)+'%"></i></div><span class="mono muted">'+i.pts+'/'+i.maxPts+' pts</span></div>'}).join('')+'</div></div></div>')+
@@ -3325,9 +3472,9 @@ function vHealth(){
     '<div class="card pillar"><div class="row"><h2>Health insurance (7.5%)</h2><span class="pill '+hb2[0]+'">'+hb2[1]+'</span></div><div class="mid">'+fmtC(sf.health)+'</div>'+meter(sc.hR)+'<p class="sm muted">Benchmark '+fmtC(sf.hbench)+' for your family &amp; city tier.</p></div>'+
     '<div class="card pillar"><div class="row"><h2>Diversification (15%)</h2><span class="pill '+dv2[0]+'">'+dv2[1]+'</span></div><div class="mid">'+esc(divI.v)+'</div>'+meter(divI.r)+'<p class="sm muted">'+esc(divI.desc)+' Keep single asset classes ≤ 40% where practical.</p></div>'+
   '</div>'+
-  '<div class="g2"><div class="card"><h2>What improves your score fastest</h2>'+(boosters.length?boosters.map(function(i){
+  '<div class="g2"><div class="card"><h2>What improves your score fastest</h2>'+(h.score==null?'<p class="muted sm">Log income, spending &amp; holdings across at least 4 pillars to calculate score boosters.</p>':(boosters.length?boosters.map(function(i){
     return '<a class="boost-row" href="'+i.href+'"><span><b>'+esc(i.n)+'</b><span class="muted sm" style="display:block">'+esc(i.desc)+' · '+esc(i.tgt)+'</span></span><span class="pill good">+'+i.gain+' pts possible</span></a>';
-  }).join(''):'<p class="good sm">All 5 financial health pillars are meeting benchmark targets right now.</p>')+'</div>'+
+  }).join(''):'<p class="good sm">All 5 financial health pillars are meeting benchmark targets right now.</p>'))+'</div>'+
   '<div class="card"><h2>Protection &amp; benchmark inputs</h2><div class="goalgrid">'+
   '<label>Term cover (₹)'+inp('sf|term|term',fmtV(sf.term),'num','Term cover')+'</label>'+
   '<label>Health cover (₹)'+inp('sf|health|health',fmtV(sf.health),'num','Health cover')+'</label>'+
@@ -3368,40 +3515,93 @@ function vAllocation(){
   '<p class="muted sm" style="margin-top:10px">A class is on target when it is within 2 points. Suggested moves are the rupee amount needed to match your target at today\'s total.</p></div></div>';
 }
 
+function calcTaxRegime(gross,tx){
+  var g=Math.max(0,gross||0);
+  function slabTax(taxable,slabs){
+    var tax=0, prev=0;
+    for(var i=0;i<slabs.length;i++){
+      var cap=slabs[i][0], rate=slabs[i][1];
+      if(taxable<=prev)break;
+      var seg=(cap==null?(taxable-prev):Math.min(taxable,cap)-prev);
+      if(seg>0)tax+=seg*rate;
+      prev=cap==null?taxable:cap;
+    }
+    return tax;
+  }
+  var newStd=75000, newTaxable=Math.max(0,g-newStd);
+  var newSlab=[[400000,0],[800000,0.05],[1200000,0.10],[1600000,0.15],[2000000,0.20],[2400000,0.25],[null,0.30]];
+  var newRaw=slabTax(newTaxable,newSlab);
+  if(newTaxable<=1200000)newRaw=0;
+  else if(newTaxable<1275000)newRaw=Math.min(newRaw,newTaxable-1200000);
+  var newTot=Math.round(newRaw*1.04);
+  var oldDed=50000+Math.min(150000,tx.sec80cTotal)+Math.min(50000,tx.nps80ccd)+Math.min(200000,tx.sec24b)+Math.min(25000,tx.sec80d);
+  var oldTaxable=Math.max(0,g-oldDed);
+  var oldSlab=[[250000,0],[500000,0.05],[1000000,0.20],[null,0.30]];
+  var oldRaw=slabTax(oldTaxable,oldSlab);
+  if(oldTaxable<=500000)oldRaw=0;
+  var oldTot=Math.round(oldRaw*1.04);
+  var fdTax=Math.round(tx.fdAnnualProj*0.20);
+  var cgTax=Math.round((tx.estLtcgTax+Math.max(0,tx.stcg)*0.20)*1.04);
+  return {gross:g,newStd:newStd,newTaxable:newTaxable,newTot:newTot,oldDed:oldDed,oldTaxable:oldTaxable,oldTot:oldTot,better:(newTot<=oldTot?'new':'old'),save:Math.abs(newTot-oldTot),advTaxEst:fdTax+cgTax};
+}
+function taxRegimeBodyHtml(reg){
+  return '<div class="g2"><div class="sim-box"><b>New Regime (FY 25–27 Slabs)</b><p class="sm muted" style="margin:4px 0">₹75k Std Ded · Sec 87A rebate up to ₹12L taxable</p><div class="row sm"><span>Taxable income</span><span class="mono">'+fmtINR(reg.newTaxable)+'</span></div><div class="row sm"><span>Est. slab tax + 4% cess</span><b class="mono '+(reg.better==='new'?'good':'')+'">'+fmtINR(reg.newTot)+'</b></div></div>'+
+    '<div class="sim-box"><b>Old Regime (With Logged Deductions)</b><p class="sm muted" style="margin:4px 0">₹50k Std Ded + '+fmtC(reg.oldDed-50000)+' logged deductions</p><div class="row sm"><span>Taxable income</span><span class="mono">'+fmtINR(reg.oldTaxable)+'</span></div><div class="row sm"><span>Est. slab tax + 4% cess</span><b class="mono '+(reg.better==='old'?'good':'')+'">'+fmtINR(reg.oldTot)+'</b></div></div></div>'+
+    (reg.advTaxEst>=10000?'<p class="sm warn" style="margin-top:8px"><b>Advance Tax Alert:</b> If non-TDS FD &amp; realized Capital Gains tax exceeds ₹10,000, pay quarterly installments (Jun 15 · Sep 15 · Dec 15 · Mar 15) to avoid Sec 234B/C interest.</p>':'<p class="sm muted" style="margin-top:8px">Comparison reflects slab tax on income (excluding Capital Gains). Sec 112A ₹1.25 L equity LTCG exemption applies in both regimes.</p>');
+}
 function vTax(){
-  var tx=taxSummary();
+  var tx=taxSummary(), scT=safetyCalc();
+  var estGross=(ui.taxGross>0)?ui.taxGross:Math.round((scT.avgI||0)*12);
+  var reg=calcTaxRegime(estGross,tx);
   var pct80c=Math.min(100,tx.sec80cTotal/tx.sec80cCap*100), pctNps=Math.min(100,tx.nps80ccd/tx.sec80ccdCap*100), pctLtcg=Math.min(100,Math.max(0,tx.ltcg)/tx.ltcgEx*100);
+  var pct24b=Math.min(100,tx.sec24b/tx.sec24bCap*100), pct80d=Math.min(100,tx.sec80d/tx.sec80dCap*100);
   var fdOver=(tx.fdAnnualProj>=40000);
+  var c80Parts=[];
+  if(tx.c80Ep)c80Parts.push('EPF/VPF '+fmtC(tx.c80Ep));
+  if(tx.c80Ppf)c80Parts.push('PPF '+fmtC(tx.c80Ppf));
+  if(tx.c80Elss)c80Parts.push('ELSS '+fmtC(tx.c80Elss));
+  if(tx.c80Home)c80Parts.push('Home Prin. '+fmtC(tx.c80Home));
+  if(tx.c80Lic)c80Parts.push('LIC/Term '+fmtC(tx.c80Lic));
   var cgRows=tx.rows.map(function(r){
     var c=clsOf(r.cls), gt=r.gain>=0?'good':'bad';
-    return '<tr><td><div class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><div><b>'+esc(r.name)+'</b><span class="muted sm" style="display:block">'+esc(c.n)+' · LTCG &gt;'+(r.ltDays===365?'12m':'24m')+'</span></div></div></td><td class="r mono">'+fmtINR(r.inv)+'</td><td class="r mono">'+fmtINR(r.val)+'</td><td class="r mono '+(r.ltcg>0?'good':r.ltcg<0?'bad':'')+'">'+(r.ltcg?(r.ltcg>0?'+':'−')+fmtINR(Math.abs(r.ltcg)):'–')+'</td><td class="r mono '+(r.stcg>0?'warn':r.stcg<0?'bad':'')+'">'+(r.stcg?(r.stcg>0?'+':'−')+fmtINR(Math.abs(r.stcg)):'–')+'</td><td class="r mono '+gt+'">'+(r.gain>=0?'+':'−')+fmtINR(Math.abs(r.gain))+(r.undated&&!r.ltcg&&!r.stcg?'<span class="muted sm" style="display:block">Add buy date</span>':'')+'</td></tr>';
+    var ruleTxt=(r.undated&&!r.ltcg&&!r.stcg)?'Needs purchase date':(r.isDebtMf?'Taxed at slab (Non-Eq MF)':(r.is112a?'Sec 112A · LTCG >12m':'Gold/Foreign · LTCG >24m'));
+    var ltCell=r.isDebtMf?'<span class="muted sm">Slab</span>':(r.ltcg?(r.ltcg>0?'+':'−')+fmtINR(Math.abs(r.ltcg)):'–');
+    var stCell=r.stcg?(r.stcg>0?'+':'−')+fmtINR(Math.abs(r.stcg))+(r.isDebtMf?' <span class="muted sm">slab</span>':''):'–';
+    return '<tr><td><div class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><div><b>'+esc(r.name)+'</b><span class="muted sm" style="display:block">'+esc(c.n)+' · '+ruleTxt+'</span></div></div></td><td class="r mono">'+fmtINR(r.inv)+'</td><td class="r mono">'+fmtINR(r.val)+'</td><td class="r mono '+(!r.isDebtMf&&r.ltcg>0?'good':!r.isDebtMf&&r.ltcg<0?'bad':'')+'">'+ltCell+'</td><td class="r mono '+(r.stcg>0?'warn':r.stcg<0?'bad':'')+'">'+stCell+'</td><td class="r mono '+gt+'">'+(r.gain>=0?'+':'−')+fmtINR(Math.abs(r.gain))+(r.undated&&!r.ltcg&&!r.stcg?'<span class="muted sm" style="display:block">Add buy date</span>':'')+'</td></tr>';
   }).join('');
   var cgMob=tx.rows.map(function(r){
     var c=clsOf(r.cls);
-    return mobCard({ico:c.i,col:c.c,title:r.name,sub:esc(c.n)+' · Cost '+fmtC(r.inv),val:(r.gain>=0?'+':'−')+fmtINR(Math.abs(r.gain)),tone:r.gain>=0?'good':'bad',rsub:r.ltcg?'LTCG '+(r.ltcg>0?'+':'−')+fmtC(Math.abs(r.ltcg)):r.stcg?'STCG '+(r.stcg>0?'+':'−')+fmtC(Math.abs(r.stcg)):'Add buy date'});
+    var rSub=r.isDebtMf?'Debt/Non-Eq · Slab rate':(r.ltcg?'LTCG '+(r.ltcg>0?'+':'−')+fmtC(Math.abs(r.ltcg)):r.stcg?'STCG '+(r.stcg>0?'+':'−')+fmtC(Math.abs(r.stcg)):'Add buy date');
+    return mobCard({ico:c.i,col:c.c,title:r.name,sub:esc(c.n)+' · Cost '+fmtC(r.inv),val:(r.gain>=0?'+':'−')+fmtINR(Math.abs(r.gain)),tone:r.gain>=0?'good':'bad',rsub:rSub});
   }).join('');
   return '<div class="stack-v">'+
   '<div class="card mob-hero-accent"><div class="row"><div><h2>Indian FY Tax &amp; Capital Gains Planner</h2><h3 style="margin-top:2px">'+esc(tx.fyLbl)+' · '+tx.daysLeft+' days left before 31 Mar</h3></div><a class="btn ghost sm" href="#assets">Review holdings ›</a></div>'+
+  (tx.undatedCount?'<div class="anx-note" style="margin-top:10px;border-color:color-mix(in srgb,var(--warn) 45%,var(--line))">'+ic('alert')+'<span><b>'+tx.undatedCount+' holding'+(tx.undatedCount>1?'s':'')+' ('+(tx.undatedGain>=0?'+':'−')+fmtINR(Math.abs(tx.undatedGain))+')</b> excluded from LTCG/STCG totals until a purchase date is added.</span></div>':'')+
   '<div class="an-kpis" style="margin-top:12px">'+
-    '<div class="card an-kpi" style="padding:12px 14px"><h2>Unrealized LTCG</h2><div class="mid '+(tx.ltcg>=0?'good':'bad')+'">'+(tx.ltcg>=0?'+':'−')+fmtINR(Math.abs(tx.ltcg))+'</div><p class="muted sm">'+(tx.ltcg<=tx.ltcgEx?(fmtINR(tx.harvestRoom)+' tax-free room left'):('Est. 12.5% tax above ₹1.25L: '+fmtINR(tx.estLtcgTax)))+'</p></div>'+
-    '<div class="card an-kpi" style="padding:12px 14px"><h2>Unrealized STCG</h2><div class="mid '+(tx.stcg>0?'warn':'')+'">'+(tx.stcg>=0?'+':'−')+fmtINR(Math.abs(tx.stcg))+'</div><p class="muted sm">Listed Eq/MF taxed at 20%</p></div>'+
+    '<div class="card an-kpi" style="padding:12px 14px"><h2>Sec 112A LTCG (Eq/MF)</h2><div class="mid '+(tx.ltcg>=0?'good':'bad')+'">'+(tx.ltcg>=0?'+':'−')+fmtINR(Math.abs(tx.ltcg))+'</div><p class="muted sm">'+(tx.ltcg<=tx.ltcgEx?(fmtINR(tx.harvestRoom)+' tax-free room left'):('Est. 12.5% above ₹1.25L: '+fmtINR(Math.max(0,Math.round((tx.ltcg-tx.ltcgEx)*0.125)))))+(tx.ltcgOther?' · Other >24m: '+fmtC(tx.ltcgOther):'')+'</p></div>'+
+    '<div class="card an-kpi" style="padding:12px 14px"><h2>Unrealized STCG / Slab</h2><div class="mid '+(tx.stcg+tx.stcgSlab>0?'warn':'')+'">'+(tx.stcg+tx.stcgSlab>=0?'+':'−')+fmtINR(Math.abs(tx.stcg+tx.stcgSlab))+'</div><p class="muted sm">Eq/MF STCG '+fmtC(tx.stcg)+' @ 20%'+(tx.stcgSlab?' · Slab '+fmtC(tx.stcgSlab):'')+'</p></div>'+
     '<div class="card an-kpi" style="padding:12px 14px"><h2>Sec 80C ('+esc(tx.fyLbl)+')</h2><div class="mid">'+fmtINR(tx.sec80cTotal)+'</div><p class="muted sm">'+(tx.sec80cRoom>0?(fmtINR(tx.sec80cRoom)+' left of ₹1.50 L (Old Regime)'):'₹1.50 L limit utilized')+'</p></div>'+
-    '<div class="card an-kpi" style="padding:12px 14px"><h2>FD / RD interest est.</h2><div class="mid '+(fdOver?'warn':'')+'">'+fmtINR(tx.fdAnnualProj)+'/yr</div><p class="muted sm">'+(tx.fdCount?(fdOver?'Above ₹40k bank TDS limit':'Below ₹40k bank TDS limit'):'No active FDs / RDs')+'</p></div>'+
+    '<div class="card an-kpi" style="padding:12px 14px"><h2>FD / RD interest ('+esc(tx.fyLbl)+')</h2><div class="mid '+(fdOver?'warn':'')+'">'+fmtINR(tx.fdAnnualProj)+'</div><p class="muted sm">'+(tx.fdCount?(fdOver?'Above ₹40k bank TDS limit':'Below ₹40k bank TDS limit'):'No active FDs / RDs')+'</p></div>'+
   '</div></div>'+
   '<div class="g2">'+
-    '<div class="card"><h2>Sec 112A Tax-Free LTCG Harvesting (₹1.25 L)</h2><p class="muted sm" style="margin:4px 0 10px">Book up to ₹1,25,000 of long-term equity / equity MF gains per FY at 0% tax and immediately reinvest to step up your cost basis.</p>'+
-      '<div class="row sm"><span>Taxable LTCG bucket used</span><span class="mono">'+(tx.ltcg>0?fmtINR(tx.harvestFree):'₹0')+' / ₹1,25,000</span></div>'+
+    '<div class="card"><h2>Sec 112A Tax-Free LTCG Harvesting (₹1.25 L)</h2><p class="muted sm" style="margin:4px 0 10px">Applies to listed Equity &amp; Equity Mutual Funds (&ge;65% equity) held &gt;12 months. Book up to ₹1,25,000 per FY at 0% tax and reinvest to step up cost basis.</p>'+
+      '<div class="row sm"><span>Taxable Sec 112A LTCG used</span><span class="mono">'+(tx.ltcg>0?fmtINR(tx.harvestFree):'₹0')+' / ₹1,25,000</span></div>'+
       '<div class="bar '+(tx.ltcg>tx.ltcgEx?'warn':'good')+'" style="margin:6px 0 10px"><i style="width:'+pctLtcg.toFixed(1)+'%"></i></div>'+
-      '<p class="sm muted">'+(tx.ltcg<=0?'No positive LTCG ready to harvest right now.':tx.ltcg<=tx.ltcgEx?('You can harvest up to <b>'+fmtINR(tx.harvestFree)+'</b> tax-free right now (plus <b>'+fmtINR(tx.harvestRoom)+'</b> spare exemption room this FY).'):('Unrealized LTCG exceeds ₹1.25 L — booking only ₹1.25 L keeps LTCG tax at ₹0 this FY.'))+'</p>'+
+      '<p class="sm muted">'+(tx.ltcg<=0?'No positive equity LTCG ready to harvest right now.':tx.ltcg<=tx.ltcgEx?('You can harvest up to <b>'+fmtINR(tx.harvestFree)+'</b> tax-free right now (plus <b>'+fmtINR(tx.harvestRoom)+'</b> spare exemption room this FY).'):('Equity LTCG exceeds ₹1.25 L — booking ₹1.25 L keeps LTCG tax at ₹0 this FY.'))+(tx.debtMfGain?' Note: '+fmtC(tx.debtMfGain)+' in Debt/Non-Eq MFs is excluded (taxed at slab).':'')+'</p>'+
     '</div>'+
-    '<div class="card"><h2>Sec 80C &amp; 80CCD(1B) Deductions ('+esc(tx.fyLbl)+')</h2>'+
-      '<div style="margin-top:8px"><div class="row sm"><span>Sec 80C (EPF/VPF '+fmtC(tx.c80Ep)+' · PPF '+fmtC(tx.c80Ppf)+' · ELSS '+fmtC(tx.c80Elss)+')</span><span class="mono">'+fmtINR(tx.sec80cTotal)+' / ₹1.50 L</span></div><div class="bar good" style="margin:6px 0 12px"><i style="width:'+pct80c.toFixed(1)+'%"></i></div></div>'+
-      '<div><div class="row sm"><span>Sec 80CCD(1B) NPS self-contribution</span><span class="mono">'+fmtINR(tx.nps80ccd)+' / ₹50,000</span></div><div class="bar" style="margin:6px 0 10px"><i style="width:'+pctNps.toFixed(1)+'%"></i></div></div>'+
-      '<p class="sm muted">Computed from dated lots &amp; cashflows between '+esc(fmtDate(tx.fyStartISO))+' and '+esc(fmtDate(tx.fyEndISO))+'. Sec 80C / 80CCD(1B) apply under the Old Tax Regime; Sec 112A ₹1.25L exemption applies to both regimes.</p>'+
+    '<div class="card"><h2>Deductions ('+esc(tx.fyLbl)+' · Old Regime)</h2>'+
+      '<div style="margin-top:8px"><div class="row sm"><span>Sec 80C'+(c80Parts.length?' ('+c80Parts.join(' · ')+')':'')+'</span><span class="mono">'+fmtINR(tx.sec80cTotal)+' / ₹1.50 L</span></div><div class="bar good" style="margin:6px 0 10px"><i style="width:'+pct80c.toFixed(1)+'%"></i></div></div>'+
+      '<div><div class="row sm"><span>Sec 80CCD(1B) NPS self</span><span class="mono">'+fmtINR(tx.nps80ccd)+' / ₹50,000</span></div><div class="bar" style="margin:6px 0 10px"><i style="width:'+pctNps.toFixed(1)+'%"></i></div></div>'+
+      '<div><div class="row sm"><span>Sec 24(b) Home loan interest</span><span class="mono">'+fmtINR(tx.sec24b)+' / ₹2.00 L</span></div><div class="bar" style="margin:6px 0 10px"><i style="width:'+pct24b.toFixed(1)+'%"></i></div></div>'+
+      '<div><div class="row sm"><span>Sec 80D Health insurance</span><span class="mono">'+fmtINR(tx.sec80d)+' / ₹25,000</span></div><div class="bar" style="margin:6px 0 10px"><i style="width:'+pct80d.toFixed(1)+'%"></i></div></div>'+
+      '<p class="sm muted">Auto-pulled from dated lots &amp; cashflows ('+esc(fmtDate(tx.fyStartISO))+' – '+esc(fmtDate(tx.fyEndISO))+'). Sec 112A ₹1.25L applies to both regimes.</p>'+
     '</div>'+
   '</div>'+
+  '<div class="card"><div class="row"><h2>Old vs New Tax Regime Estimator ('+esc(tx.fyLbl)+')</h2><span id="tax-reg-pill" class="pill '+(reg.gross>0?'good':'mute')+'">'+(reg.gross>0?(reg.better==='new'?'New Regime saves '+fmtINR(reg.save):'Old Regime saves '+fmtINR(reg.save)):'Enter annual income')+'</span></div>'+
+    '<div class="two" style="margin:10px 0"><label>Estimated Annual Gross Income (₹)<input class="in num" data-act="tax-gross" inputmode="decimal" value="'+(estGross||'')+'" placeholder="Auto from Cashflow income × 12"></label><div class="sim-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="muted sm">Est. non-salary tax (FD + CG)</span><b class="mono '+(reg.advTaxEst>=10000?'warn':'')+'">'+fmtINR(reg.advTaxEst)+'</b></div></div>'+
+    '<div id="tax-regime-out">'+taxRegimeBodyHtml(reg)+'</div></div>'+
   '<div class="card"><div class="row"><h2>Equity, MF &amp; Gold Capital Gains Exposure</h2><span class="muted sm">Estimated unrealized split</span></div>'+
-    (tx.rows.length?'<div class="scroll desk-only"><table class="tbl" style="min-width:660px"><thead><tr><th>Holding</th><th class="r">Invested</th><th class="r">Current</th><th class="r">Est. LTCG</th><th class="r">Est. STCG</th><th class="r">Total gain</th></tr></thead><tbody>'+cgRows+'</tbody></table></div><div class="mob-block mob-list">'+cgMob+'</div>':'<p class="muted">Add Equity, Mutual Fund, Gold, or International holdings with invested cost &amp; buy dates to analyze LTCG vs STCG exposure.</p>')+
+    (tx.rows.length?'<div class="scroll desk-only"><table class="tbl" style="min-width:660px"><thead><tr><th>Holding</th><th class="r">Invested</th><th class="r">Current</th><th class="r">Est. LTCG</th><th class="r">Est. STCG / Slab</th><th class="r">Total gain</th></tr></thead><tbody>'+cgRows+'</tbody></table></div><div class="mob-block mob-list">'+cgMob+'</div>':'<p class="muted">Add Equity, Mutual Fund, Gold, or International holdings with invested cost &amp; buy dates to analyze LTCG vs STCG exposure.</p>')+
   '</div>'+
   '</div>';
 }
@@ -3441,7 +3641,7 @@ function openSheet(kind,preset,edit){
     var cardDues=toA&&toA.type==='card'?Math.max(0,accBal(toA)):0;
     d={type:'trf',amt:cardDues>0?String(Math.round(cardDues)):'',cat:'Transfer',dateMode:'today',date:today(),acc:fromA?fromA.id:'',toAcc:toA?toA.id:'',note:toA&&toA.type==='card'?'Card bill payment':'',recOn:false,recDay:'1'};
   }else if(kind==='txn'){
-    d={type:'exp',amt:'',cat:'',dateMode:'today',date:today(),acc:preset||defaultAccId(),toAcc:'',note:'',recOn:false,recDay:String(Math.min(28,new Date().getDate())),excl:false,feeAmt:'',assetId:''};
+    d={type:'exp',amt:'',cat:'',dateMode:'today',date:today(),acc:preset||defaultAccId(),toAcc:'',note:'',recOn:false,recDay:String(Math.min(28,new Date().getDate())),excl:false,feeAmt:'',refundCat:'',assetId:''};
   }
   if(kind==='recur'){
     d={type:'exp',amt:'',cat:'',acc:defaultAccId(),toAcc:'',day:String(Math.min(28,new Date().getDate())),note:'',assetId:''};
@@ -3455,7 +3655,7 @@ function openSheet(kind,preset,edit){
     S.accounts.forEach(function(a){d.c[a.id]=String(Math.round(accBal(a)))});
   }
   if(kind==='asset'){
-    var aBase={cls:'',name:'',cur:'INR',inv:'',val:'',bd:'',acc:'',fdOn:false,fdKind:'fd',fdRate:'',fdTenure:'12',fdComp:'4',fdMatDate:'',fdInst:'',fdPaid:'',fdPayout:'cum',fdAuto:true,chitOn:false,chitVal:'',chitMonths:'20',chitFreq:'1',chitBase:'',chitPrizeInst:'',chitPaidM:'0',chitPrized:false,chitPrizeMonth:'',chitPrizeAmt:'',chitPrizeDate:'',mfIsin:'',mfCode:'',mfFolio:'',mfUnits:'',mfNav:'',mfNavDate:'',mfAuto:true,mktSym:'',mktCoin:'',mktExch:'',mktUnits:'',mktPrice:'',mktDate:'',mktAuto:true,mktQ:'',mktItems:null,mktOpen:false,mktBusy:false,mktValManual:false};
+    var aBase={cls:'',name:'',cur:'INR',inv:'',val:'',bd:'',acc:'',fdOn:false,fdKind:'fd',fdRate:'',fdTenure:'12',fdComp:'4',fdMatDate:'',fdInst:'',fdPaid:'',fdPayout:'cum',fdAuto:true,fdTds:'',chitOn:false,chitVal:'',chitMonths:'20',chitFreq:'1',chitBase:'',chitPrizeInst:'',chitPaidM:'0',chitPrized:false,chitPrizeMonth:'',chitPrizeAmt:'',chitPrizeDate:'',mfIsin:'',mfCode:'',mfFolio:'',mfUnits:'',mfNav:'',mfNavDate:'',mfAuto:true,mfTax:'',mktSym:'',mktCoin:'',mktExch:'',mktUnits:'',mktPrice:'',mktDate:'',mktAuto:true,mktGrams:'',mktPurity:'24',mktQ:'',mktItems:null,mktOpen:false,mktBusy:false,mktValManual:false};
     if(preset==='fd'||preset==='rd'||preset==='debt'){
       d=Object.assign(aBase,{cls:'debt',name:preset==='rd'?'Recurring deposit':preset==='fd'?'Fixed deposit':'',fdOn:true,fdKind:preset==='rd'?'rd':'fd'});
       step=2;
@@ -3495,7 +3695,7 @@ function openSheet(kind,preset,edit){
     d={mode:'file',txt:'',assetId:defEpf?defEpf.id:'',mergeMode:!!(defEpf&&Array.isArray(defEpf.lots)&&defEpf.lots.length),priorContrib:(defEpf&&defEpf.epfMeta&&defEpf.epfMeta.priorContrib!=null?String(defEpf.epfMeta.priorContrib):''),files:[],parsed:null,info:'',needPw:false,pw:'',busy:false,rawBuf:null,pendingPwFile:null,pwQueue:[]};
     if(d.mergeMode&&defEpf)d.parsed=consolidateEPFFiles([],defEpf,true,d.priorContrib);
   }
-  if(kind==='lent')d={name:'',princ:'',rate:'',dateMode:'today',date:today(),recv:'0',acc:defaultAccId()};
+  if(kind==='lent')d={name:'',princ:'',rate:'',intType:'simple',dateMode:'today',date:today(),dueDate:'',recv:'0',acc:defaultAccId(),settled:false};
   if(kind==='pay')d={id:preset||'',amt:'',acc:defaultAccId()};
   if(kind==='liab')d={type:'',name:'',orig:'',val:'',emi:'',rate:'',start:today(),tenure:'',paid:'0',acc:defaultAccId(),creditDisb:false,goldG:''};
   if(kind==='payemi'){
@@ -3509,8 +3709,8 @@ function openSheet(kind,preset,edit){
     var sug=preset?Math.ceil((monthStats(ui.month||focusMonth()).cats[preset]||0)/500)*500:0;
     d={cat:preset||'',limit:sug>0?String(sug):''};
   }
-  if(kind==='acct')d={type:'',provider:'',nick:'',last4:'',bal:''};
-  if(kind==='goal')d={name:'',today:'',years:'10',infl:'6',ret:'11',saved:'0',links:{}};
+  if(kind==='acct')d={type:'',provider:'',nick:'',last4:'',bal:'',limit:'',dueDay:''};
+  if(kind==='goal')d={name:'',today:'',years:'10',infl:'6',ret:'11',stepUp:'0',saved:'0',links:{}};
   if(kind==='cmd')d={q:'',idx:0};
   if(kind==='del'){var lst=LISTOF[preset], rec=S[lst].filter(function(x){return x.id===edit})[0];d={k:preset,list:lst,id:edit,label:rec?(rec.name||rec.cat||accName(rec)||'this entry'):'this entry'}}
   else if(edit){
@@ -3519,18 +3719,18 @@ function openSheet(kind,preset,edit){
     if(kind==='asset'){
       var fmE=r0.fdMeta||{}, cmE=r0.chitMeta||{}, mmE=r0.mfMeta||{}, mkE=r0.mktMeta||{};
       d={cls:r0.cls,name:r0.name,cur:r0.cur,inv:r0.inv>0?String(r0.inv):'',val:String(r0.val),bd:r0.bd||'',acc:'',
-        fdOn:!!(r0.fdMeta||(r0.cls==='debt'&&isFDAsset(r0))),fdKind:fmE.kind||(/recurring|\brd\b/i.test(r0.name)?'rd':'fd'),fdRate:fmE.rate>0?String(fmE.rate):'',fdTenure:fmE.tenure>0?String(fmE.tenure):'12',fdComp:String(fmE.comp||4),fdMatDate:fmE.matDate||'',fdInst:fmE.inst>0?String(fmE.inst):'',fdPaid:fmE.paid>0?String(fmE.paid):'',fdPayout:fmE.payout||'cum',fdAuto:fmE.autoAccrue!==false,
+        fdOn:!!(r0.fdMeta||(r0.cls==='debt'&&isFDAsset(r0))),fdKind:fmE.kind||(/recurring|\brd\b/i.test(r0.name)?'rd':'fd'),fdRate:fmE.rate>0?String(fmE.rate):'',fdTenure:fmE.tenure>0?String(fmE.tenure):'12',fdComp:String(fmE.comp||4),fdMatDate:fmE.matDate||'',fdInst:fmE.inst>0?String(fmE.inst):'',fdPaid:fmE.paid>0?String(fmE.paid):'',fdPayout:fmE.payout||'cum',fdAuto:fmE.autoAccrue!==false,fdTds:fmE.tds>0?String(fmE.tds):'',
         chitOn:!!(r0.chitMeta||(r0.cls==='oth'&&isChitAsset(r0))),chitVal:cmE.chitVal>0?String(cmE.chitVal):'',chitMonths:String(cmE.months||20),chitFreq:String(cmE.freq||1),chitBase:cmE.baseInst>0?String(cmE.baseInst):'',chitPrizeInst:cmE.prizedInst>0?String(cmE.prizedInst):'',chitPaidM:String(cmE.paidM||0),chitPrized:!!cmE.prized,chitPrizeMonth:cmE.prizeMonth>0?String(cmE.prizeMonth):'',chitPrizeAmt:cmE.prizeAmt>0?String(cmE.prizeAmt):'',chitPrizeDate:cmE.prizeDate||'',
-        mfIsin:mmE.isin||'',mfCode:mmE.schemeCode||'',mfFolio:mmE.folio||'',mfUnits:mmE.units>0?String(mmE.units):'',mfNav:mmE.nav>0?String(mmE.nav):'',mfNavDate:mmE.navDate||'',mfAuto:mmE.autoNav!==false,
-        mktSym:mkE.symbol||'',mktCoin:mkE.coinId||'',mktExch:mkE.exchange||'',mktUnits:mkE.units>0?String(mkE.units):'',mktPrice:mkE.price>0?String(mkE.price):'',mktDate:mkE.priceDate||'',mktAuto:mkE.autoPrice!==false,mktQ:'',mktItems:null,mktOpen:false,mktBusy:false,mktValManual:true};
+        mfIsin:mmE.isin||'',mfCode:mmE.schemeCode||'',mfFolio:mmE.folio||'',mfUnits:mmE.units>0?String(mmE.units):'',mfNav:mmE.nav>0?String(mmE.nav):'',mfNavDate:mmE.navDate||'',mfAuto:mmE.autoNav!==false,mfTax:mmE.taxType||'',
+        mktSym:mkE.symbol||'',mktCoin:mkE.coinId||'',mktExch:mkE.exchange||'',mktUnits:mkE.units>0?String(mkE.units):'',mktPrice:mkE.price>0?String(mkE.price):'',mktDate:mkE.priceDate||'',mktAuto:mkE.autoPrice!==false,mktGrams:mkE.grams>0?String(mkE.grams):'',mktPurity:String(mkE.purity||24),mktQ:'',mktItems:null,mktOpen:false,mktBusy:false,mktValManual:true};
       step=2;
     }
     else if(kind==='liab'){d={type:r0.type||'oth',name:r0.name,orig:r0.orig>0?String(r0.orig):String(r0.val),val:String(r0.val),emi:String(r0.emi||0),rate:r0.rate>0?String(r0.rate):'',start:r0.start||'',tenure:r0.tenure>0?String(r0.tenure):'',paid:String(r0.paid||0),acc:r0.acc||'',creditDisb:false,goldG:r0.goldG>0?String(r0.goldG):''};step=2}
-    else if(kind==='acct'){d={type:r0.type,provider:r0.provider||'',nick:r0.nick||'',last4:r0.last4||'',bal:String(r0.open||0)};step=2}
-    else if(kind==='lent'){d={name:r0.name,princ:String(r0.princ),rate:String(r0.rate),dateMode:'pick',date:r0.d,recv:String(r0.recv||0)}}
-    else if(kind==='txn'){d={type:r0.type,amt:String(r0.amt),cat:r0.cat,dateMode:'pick',date:r0.d,acc:r0.acc||'',toAcc:r0.toAcc||'',note:r0.note||'',recOn:false,recDay:'1',recId:r0.recId||'',excl:!!r0.excl,feeAmt:'',assetId:r0.assetId||'',lotId:r0.lotId||'',liabId:r0.liabId||'',prin:r0.prin||0,intr:r0.intr||0}}
+    else if(kind==='acct'){d={type:r0.type,provider:r0.provider||'',nick:r0.nick||'',last4:r0.last4||'',bal:String(r0.open||0),limit:r0.limit>0?String(r0.limit):'',dueDay:r0.dueDay>0?String(r0.dueDay):''};step=2}
+    else if(kind==='lent'){d={name:r0.name,princ:String(r0.princ),rate:String(r0.rate),intType:r0.intType||'simple',dateMode:'pick',date:r0.d,dueDate:r0.dueDate||'',recv:String(r0.recv||0),settled:!!r0.settled}}
+    else if(kind==='txn'){d={type:r0.type,amt:String(r0.amt),cat:r0.cat,dateMode:'pick',date:r0.d,acc:r0.acc||'',toAcc:r0.toAcc||'',note:r0.note||'',recOn:false,recDay:'1',recId:r0.recId||'',excl:!!r0.excl,feeAmt:'',refundCat:r0.refundCat||'',assetId:r0.assetId||'',lotId:r0.lotId||'',liabId:r0.liabId||'',prin:r0.prin||0,intr:r0.intr||0}}
     else if(kind==='budget'){d={cat:r0.cat,limit:String(r0.limit)}}
-    else if(kind==='goal'){d={name:r0.name,today:String(r0.today),years:String(r0.years),infl:String(r0.infl),ret:String(r0.ret),saved:String(r0.saved),links:(function(){var o={};(r0.links||[]).forEach(function(l){o[l.k]=l.p});return o})()}}
+    else if(kind==='goal'){d={name:r0.name,today:String(r0.today),years:String(r0.years),infl:String(r0.infl),ret:String(r0.ret),stepUp:String(r0.stepUp||0),saved:String(r0.saved),links:(function(){var o={};(r0.links||[]).forEach(function(l){o[l.k]=l.p});return o})()}}
   }
   ui.sheet={kind:kind,step:step,d:d,err:'',edit:kind==='del'?'':(edit||'')};
   document.body.style.overflow='hidden';
@@ -3749,6 +3949,7 @@ function sheetBody(){
     (d.dateMode==='pick'?'<div style="margin-top:8px"><input class="in" type="date" data-s="date" value="'+esc(d.date)+'" aria-label="Date"></div>':'')+
     '<div style="margin-top:12px"><input class="in" data-s="note" placeholder="Add a note (optional)" value="'+esc(d.note)+'" aria-label="Note"></div>'+
     ((d.type==='exp'||d.type==='inc')?'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><button type="button" class="chip" data-sa="txn-excl" aria-pressed="'+!!d.excl+'">'+ic('shield')+' Exclude from Cashflow (Pass-through / Friend / CC rotation)</button><p class="muted sm" style="margin-top:6px">'+(d.excl?'Account / card balance still updates, while monthly Income, Spending &amp; Analytics ignore this pass-through entry.':'Enable for temporary friend give-and-take or Credit Card service rotation.')+'</p>'+((d.excl&&!s.edit)?'<label style="margin-top:8px">Net business margin / fee earned (₹ optional)<input class="in num" data-s="feeAmt" inputmode="decimal" placeholder="0" value="'+esc(d.feeAmt)+'"><span class="muted sm">Logs this net profit separately as Business Income while keeping the principal excluded.</span></label>':'')+'</div>':'')+
+    (d.type==='inc'&&!d.excl?'<div class="row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap;gap:8px"><button type="button" class="chip" data-sa="txn-refund" aria-pressed="'+!!d.refundCat+'">'+ic('swap')+' Split / Refund back (offset expense)</button>'+(d.refundCat?'<select class="in" style="max-width:210px" data-s="refundCat" aria-label="Offset expense category">'+EXPCATS.map(function(c){return '<option value="'+esc(c[0])+'"'+(d.refundCat===c[0]?' selected':'')+'>Offset: '+esc(c[0])+'</option>'}).join('')+'</select>':'')+'</div>':'')+
     (!s.edit?'<div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><button type="button" class="chip" data-sa="txn-rec" aria-pressed="'+!!d.recOn+'">'+ic('repeat')+' Repeat every month</button>'+(d.recOn?'<label style="display:flex;align-items:center;gap:6px"><span>Day</span><input class="in num" style="width:68px" data-s="recDay" inputmode="numeric" value="'+esc(d.recDay)+'"></label>':'')+'</div>':'');
   }else if(k==='recur'){
     title='Add recurring monthly rule';
@@ -3788,7 +3989,8 @@ function sheetBody(){
           '<div class="two"><label>Interest rate (% p.a.)<input class="in num" data-s="fdRate" inputmode="decimal" placeholder="e.g. 7.25" value="'+esc(d.fdRate)+'"></label><label>Tenure (months)<input class="in num" data-s="fdTenure" inputmode="numeric" placeholder="e.g. 12" value="'+esc(d.fdTenure)+'"></label></div>'+
           (d.fdKind==='rd'?'<div class="two"><label>Monthly installment (₹)<input class="in num" data-s="fdInst" inputmode="decimal" placeholder="e.g. 5000" value="'+esc(d.fdInst)+'"></label><label>Installments paid<input class="in num" data-s="fdPaid" inputmode="numeric" placeholder="Auto from start date" value="'+esc(d.fdPaid)+'"></label></div>':'')+
           '<div class="two"><label>Compounding<select class="in" data-s="fdComp"><option value="4"'+(d.fdComp==='4'?' selected':'')+'>Quarterly (Std Bank FD/RD)</option><option value="12"'+(d.fdComp==='12'?' selected':'')+'>Monthly</option><option value="2"'+(d.fdComp==='2'?' selected':'')+'>Half-yearly</option><option value="1"'+(d.fdComp==='1'?' selected':'')+'>Annual</option></select></label><label>Payout mode<select class="in" data-s="fdPayout"><option value="cum"'+(d.fdPayout!=='noncum'?' selected':'')+'>Cumulative (Reinvested)</option><option value="noncum"'+(d.fdPayout==='noncum'?' selected':'')+'>Periodic Interest Payout</option></select></label></div>'+
-          '<div class="two"><label>Maturity date (optional)<input class="in" type="date" data-s="fdMatDate" value="'+esc(d.fdMatDate)+'"></label><div style="display:flex;align-items:flex-end"><button type="button" class="chip" style="width:100%;justify-content:center;padding:8px 10px" data-sa="fd-auto" aria-pressed="'+(d.fdAuto!==false)+'">'+ic('repeat')+' Auto-accrue interest</button></div></div>'+
+          '<div class="two"><label>Maturity date (optional)<input class="in" type="date" data-s="fdMatDate" value="'+esc(d.fdMatDate)+'"></label><label>TDS deducted so far (₹)<input class="in num" data-s="fdTds" inputmode="decimal" placeholder="0" value="'+esc(d.fdTds)+'"></label></div>'+
+          '<div style="margin-top:6px"><button type="button" class="chip" data-sa="fd-auto" aria-pressed="'+(d.fdAuto!==false)+'">'+ic('repeat')+' Auto-accrue interest</button></div>'+
           '<div id="asset-mat-prev">'+assetSheetPreviewHtml(d)+'</div>'):'<p class="sm muted">Turn on to auto-calculate accrued interest &amp; show maturity alerts.</p>')+'</div>';
       }
       var chitBox='';
@@ -3810,6 +4012,7 @@ function sheetBody(){
         mfBox='<div class="sim-box" style="margin:10px 0 12px"><div class="row"><b>Live AMFI NAV &amp; Units</b><button type="button" class="chip" data-sa="mf-auto" aria-pressed="'+(d.mfAuto!==false)+'">'+ic('repeat')+' Auto daily sync</button></div>'+
           '<div class="two"><label>Units held<input class="in num" id="s-units" data-s="mfUnits" inputmode="decimal" placeholder="Enter units (e.g. 125.4)" value="'+esc(d.mfUnits||'')+'"></label><label>Latest NAV (₹)<input class="in num" data-s="mfNav" inputmode="decimal" placeholder="Auto on pick" value="'+esc(d.mfNav||'')+'"></label></div>'+
           '<div class="two"><label>ISIN (for live NAV)<input class="in" data-s="mfIsin" placeholder="e.g. INF879O01027" value="'+esc(d.mfIsin||'')+'"></label><label>AMFI code / Folio<input class="in" data-s="mfFolio" placeholder="e.g. 122639 or folio" value="'+esc(d.mfFolio||d.mfCode||'')+'"></label></div>'+
+          '<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><span class="muted sm">Tax treatment</span><div class="chips"><button type="button" class="chip" data-sa="mf-tax" data-v="" aria-pressed="'+(!d.mfTax)+'">Auto ('+(mfTaxKind({cls:'mf',name:d.name})==='debt'?'Debt/Slab':'Equity 112A')+')</button><button type="button" class="chip" data-sa="mf-tax" data-v="eq" aria-pressed="'+(d.mfTax==='eq')+'">Equity (&ge;65%)</button><button type="button" class="chip" data-sa="mf-tax" data-v="debt" aria-pressed="'+(d.mfTax==='debt')+'">Debt / Slab</button></div></div>'+
           '<div id="asset-mat-prev">'+assetSheetPreviewHtml(d)+'</div></div>';
       }else if(MKT_CLS.indexOf(d.cls)>=0){
         if(d.mktBusy)mktLiveBar='<div class="sm muted" style="margin-top:6px">Fetching live exchange price…</div>';
@@ -3821,6 +4024,7 @@ function sheetBody(){
         mfBox='<div class="sim-box" style="margin:10px 0 12px"><div class="row"><b>Live Exchange Valuation &amp; Units</b><button type="button" class="chip" data-sa="mkt-auto" aria-pressed="'+(d.mktAuto!==false)+'">'+ic('repeat')+' Auto daily sync</button></div>'+
           '<div class="two"><label>Units / Shares<input class="in num" id="s-units" data-s="mktUnits" inputmode="decimal" placeholder="Enter qty (e.g. 10)" value="'+esc(d.mktUnits||'')+'"></label><label>Latest price ('+esc(d.cur||'INR')+')<input class="in num" data-s="mktPrice" inputmode="decimal" placeholder="Auto on pick" value="'+esc(d.mktPrice||'')+'"></label></div>'+
           '<div class="two"><label>'+symLbl+'<input class="in" data-s="'+(d.cls==='crypto'?'mktCoin':'mktSym')+'" placeholder="'+symPh+'" value="'+esc(symVal)+'"></label><label>Exchange / Quote date<input class="in" data-s="mktExch" placeholder="NSE / NASDAQ" value="'+esc(d.mktExch||(d.mktDate?('Synced '+d.mktDate):''))+'"></label></div>'+
+          (d.cls==='gold'?'<div class="two" style="margin-top:6px"><label>Physical Gold / SGB grams (optional)<input class="in num" data-s="mktGrams" inputmode="decimal" placeholder="e.g. 25" value="'+esc(d.mktGrams||'')+'"></label><label>Purity<select class="in" data-s="mktPurity"><option value="24"'+(d.mktPurity!=='22'?' selected':'')+'>24K / SGB (99.9%)</option><option value="22"'+(d.mktPurity==='22'?' selected':'')+'>22K Jewellery (91.6%)</option></select></label></div>':'')+
           '<div id="asset-mat-prev">'+assetSheetPreviewHtml(d)+'</div></div>';
       }
       var mktSearchBox=MKT_CLS.indexOf(d.cls)>=0?(
@@ -3950,20 +4154,23 @@ function sheetBody(){
       '<div class="fields" style="margin-top:14px">'+providerField(d.type,d.provider)+
       '<label>Nickname (optional)<input class="in" data-s="nick" value="'+esc(d.nick)+'" placeholder="e.g. Salary account"></label>'+
       (bankish?'<label>Last 4 digits (optional)<input class="in" data-s="last4" inputmode="numeric" maxlength="4" value="'+esc(d.last4)+'" placeholder="1234"></label>':'')+
-      '<label>'+(s.edit?(card?'Opening dues (₹)':'Opening balance (₹)'):(card?'Outstanding dues (₹)':'Current balance (₹)'))+'<input class="in num" data-s="bal" id="s-val" inputmode="decimal" placeholder="0" value="'+esc(d.bal)+'"></label></div>';
+      '<label>'+(s.edit?(card?'Opening dues (₹)':'Opening balance (₹)'):(card?'Outstanding dues (₹)':'Current balance (₹)'))+'<input class="in num" data-s="bal" id="s-val" inputmode="decimal" placeholder="0" value="'+esc(d.bal)+'"></label>'+
+      (card?'<div class="two"><label>Credit limit (₹, optional)<input class="in num" data-s="limit" inputmode="decimal" placeholder="e.g. 200000" value="'+esc(d.limit)+'"></label><label>Bill due day (1–31)<input class="in num" data-s="dueDay" inputmode="numeric" placeholder="e.g. 5" value="'+esc(d.dueDay)+'"></label></div>':'')+'</div>';
     }
   }else if(k==='lent'){
     title='Lend money';
     var names=[];S.lent.forEach(function(x){if(names.indexOf(x.name)<0)names.push(x.name)});
+    var imode=d.intType||'simple';
     body=(names.length?'<div class="lab" style="margin-top:8px">Existing borrower</div><div class="chips">'+names.slice(0,8).map(function(n){return '<button type="button" class="chip" data-sa="chip" data-v="'+esc(n)+'" aria-pressed="'+(d.name===n)+'">'+esc(n)+'</button>'}).join('')+'</div>':'')+
     '<div class="fields" style="margin-top:14px"><label>Borrower<input class="in" data-s="name" id="s-name" value="'+esc(d.name)+'" placeholder="Who did you lend to?"></label>'+
-    '<div class="two"><label>Principal (₹)<input class="in num" data-s="princ" inputmode="decimal" placeholder="0" value="'+esc(d.princ)+'"></label><label>Interest % a year<input class="in num" data-s="rate" inputmode="decimal" placeholder="0" value="'+esc(d.rate)+'"></label></div></div>'+
-    '<div class="chips" style="margin-top:8px">'+[12,18,24,36].map(function(r){return '<button type="button" class="chip" data-sa="rate" data-v="'+r+'" aria-pressed="'+(String(d.rate)===String(r))+'">'+r+'%</button>'}).join('')+'</div>'+
+    '<div class="two"><label>Principal (₹)<input class="in num" data-s="princ" inputmode="decimal" placeholder="0" value="'+esc(d.princ)+'"></label><label>Interest % a year<input class="in num" data-s="rate" inputmode="decimal" placeholder="0" value="'+esc(d.rate)+'"'+(imode==='free'?' disabled':'')+'></label></div></div>'+
+    '<div class="chips" style="margin-top:8px">'+[['simple','Simple'],['compound','Compound yrly'],['free','0% Friendly']].map(function(o){return '<button type="button" class="chip" data-sa="lent-mode" data-v="'+o[0]+'" aria-pressed="'+(imode===o[0])+'">'+o[1]+'</button>'}).join('')+[12,18,24].map(function(r){return '<button type="button" class="chip" data-sa="rate" data-v="'+r+'" aria-pressed="'+(imode!=='free'&&String(d.rate)===String(r))+'">'+r+'%</button>'}).join('')+'</div>'+
     '<div class="lab">Lent on</div><div class="chips"><button type="button" class="chip" data-sa="txn-date" data-v="today" aria-pressed="'+(d.dateMode==='today')+'">Today</button><button type="button" class="chip" data-sa="txn-date" data-v="yest" aria-pressed="'+(d.dateMode==='yest')+'">Yesterday</button><button type="button" class="chip" data-sa="txn-date" data-v="pick" aria-pressed="'+(d.dateMode==='pick')+'">Pick date</button></div>'+
     (d.dateMode==='pick'?'<div style="margin-top:8px"><input class="in" type="date" data-s="date" value="'+esc(d.date)+'" aria-label="Lent on"></div>':'')+
-    '<div class="fields" style="margin-top:14px"><label>Received so far (₹)<input class="in num" data-s="recv" inputmode="decimal" value="'+esc(d.recv)+'"></label>'+
+    '<div class="fields" style="margin-top:14px"><div class="two"><label>Expected due date (optional)<input class="in" type="date" data-s="dueDate" value="'+esc(d.dueDate||'')+'"></label><label>Received so far (₹)<input class="in num" data-s="recv" inputmode="decimal" value="'+esc(d.recv)+'"></label></div>'+
+    (s.edit?'<div style="padding-top:4px"><button type="button" class="chip" data-sa="lent-settle" aria-pressed="'+!!d.settled+'">'+(d.settled?'Marked settled / written off':'Mark settled / forgive balance')+'</button></div>':'')+
     (!s.edit?'<label>Deduct lent cash from account<select class="in" data-s="acc"><option value="">Historical / Already outside account</option>'+S.accounts.filter(function(a){return a.type!=='card'}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.acc?' selected':'')+'>'+esc(accName(a))+' ('+fmtINR(accBal(a))+')</option>'}).join('')+'</select></label>':'')+
-    '</div><p class="muted sm" style="margin-top:8px">Interest is simple, worked out daily from the lent date. Deducting from your bank keeps net worth exact.</p>';
+    '</div><p class="muted sm" style="margin-top:8px">Add a due date to see upcoming repayments in Upcoming 30 days. Compound mode compounds annually from the lent date.</p>';
   }else if(k==='pay'){
     var ln=S.lent.filter(function(x){return x.id===d.id})[0];
     title='Record payment';
@@ -4023,6 +4230,7 @@ function sheetBody(){
     body='<div class="fields" style="margin-top:10px"><label>Goal<input class="in" data-s="name" id="s-name" value="'+esc(d.name)+'" placeholder="e.g. Retirement, child education"></label>'+
       '<div class="two"><label>Cost today (₹)<input class="in num" data-s="today" inputmode="decimal" placeholder="0" value="'+esc(d.today)+'"></label><label>Years to go<input class="in num" data-s="years" inputmode="decimal" value="'+esc(d.years)+'"></label></div>'+
       '<div class="two"><label>Inflation % a year<input class="in num" data-s="infl" inputmode="decimal" value="'+esc(d.infl)+'"></label><label>Expected return %<input class="in num" data-s="ret" inputmode="decimal" value="'+esc(d.ret)+'"></label></div>'+
+      '<div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><label style="flex:1;min-width:150px">Annual SIP step-up %<input class="in num" data-s="stepUp" inputmode="decimal" value="'+esc(d.stepUp||'0')+'"></label><div class="chips" style="margin-top:16px">'+[0,5,10].map(function(spv){return '<button type="button" class="chip" data-sa="goal-stepup" data-v="'+spv+'" aria-pressed="'+(String(d.stepUp||'0')===String(spv))+'">'+spv+'%/yr</button>'}).join('')+'</div></div>'+
       '<div class="lab">Link holdings to this goal</div><p class="muted sm" style="margin:-4px 0 8px">Pick the holdings and accounts that are meant for this goal. Their current value counts as saved and keeps updating. A holding can be shared across goals.</p><div class="lkwrap">'+linkRows(d,s.edit)+'</div>'+
       '<label>Other savings for it (₹)<input class="in num" data-s="saved" inputmode="decimal" value="'+esc(d.saved)+'"><span class="muted sm">Only for money that is not in any holding above, such as cash at home.</span></label></div>';
   }
@@ -4156,7 +4364,7 @@ function saveSheet0(){
     if((!ed||oldF)&&d.type==='inv'&&d.assetId){
       nextLotId=creditAssetLot(d.assetId,a,dt,d.acc,String(d.note||catV).trim())||'';
     }
-    put('flows',{d:dt,type:d.type,cat:catV,note:String(d.note||'').trim(),amt:a,acc:d.acc||'',toAcc:d.type==='trf'?(d.toAcc||''):'',assetId:d.type==='inv'?(d.assetId||''):'',lotId:nextLotId,liabId:nextLiabId,prin:nextPrin,intr:nextIntr,excl:isExcl,recId:d.recId||rId});
+    put('flows',{d:dt,type:d.type,cat:catV,note:String(d.note||'').trim(),amt:a,acc:d.acc||'',toAcc:d.type==='trf'?(d.toAcc||''):'',assetId:d.type==='inv'?(d.assetId||''):'',lotId:nextLotId,liabId:nextLiabId,prin:nextPrin,intr:nextIntr,excl:isExcl,refundCat:(d.type==='inc'&&!isExcl&&d.refundCat)?d.refundCat:'',recId:d.recId||rId});
     var feeN=!ed&&isExcl?Math.round(num(d.feeAmt)):0;
     if(feeN>0)S.flows.push({id:uid(),d:dt,type:'inc',cat:'Business',note:(String(d.note||'').trim()?String(d.note).trim()+' · ':'')+'Net margin / fee',amt:feeN,acc:d.acc||'',toAcc:''});
     ui.month=monthKey(dt);
@@ -4274,7 +4482,7 @@ function saveSheet0(){
         var tmpRd=fdCalc({cls:'debt',name:n,cur:acur,inv:0,val:0,bd:d.bd||today(),fdMeta:{kind:'rd',rate:fRate,tenure:fTen,comp:fComp,inst:fInst,paid:fPaid,autoAccrue:d.fdAuto!==false}});
         if(tmpRd.paidPrincipal>0){ai=Math.round(tmpRd.paidPrincipal);fPaid=tmpRd.paidCount}
       }
-      nextFdMeta={kind:(d.fdKind==='rd'?'rd':'fd'),rate:fRate,tenure:fTen,comp:fComp,matDate:fMatD,inst:fInst,paid:fPaid,payout:(d.fdPayout==='noncum'?'noncum':'cum'),autoAccrue:d.fdAuto!==false,maturedHandled:false};
+      nextFdMeta={kind:(d.fdKind==='rd'?'rd':'fd'),rate:fRate,tenure:fTen,comp:fComp,matDate:fMatD,inst:fInst,paid:fPaid,payout:(d.fdPayout==='noncum'?'noncum':'cum'),autoAccrue:d.fdAuto!==false,tds:Math.max(0,num(d.fdTds)),maturedHandled:false};
       if(!(av>0)&&nextFdMeta.autoAccrue&&fRate>0&&(fTen>0||fMatD)){
         av=Math.round(fdCalc({cls:'debt',name:n,cur:acur,inv:ai,val:av,bd:d.bd||today(),fdMeta:nextFdMeta}).accruedVal);
       }
@@ -4291,22 +4499,24 @@ function saveSheet0(){
       var mIsin=String(d.mfIsin||'').trim().toUpperCase(), mFolRaw=String(d.mfFolio||'').trim();
       var mCode=/^\d{4,7}$/.test(mFolRaw)?mFolRaw:(d.mfCode||'');
       var mUnits=Math.max(0,num(d.mfUnits)), mNav=Math.max(0,num(d.mfNav));
-      if(mIsin||mCode||mFolRaw||mUnits>0||mNav>0){
+      if(mIsin||mCode||mFolRaw||mUnits>0||mNav>0||d.mfTax){
         nextMfMeta={isin:mIsin,schemeCode:mCode,folio:/^\d{4,7}$/.test(mFolRaw)?'':mFolRaw,units:mUnits,nav:mNav,navDate:d.mfNavDate||'',autoNav:d.mfAuto!==false};
+        if(d.mfTax==='eq'||d.mfTax==='debt')nextMfMeta.taxType=d.mfTax;
         if(!(av>0)&&mUnits>0&&mNav>0)av=Math.round(mUnits*mNav);
       }
     }else if(MKT_CLS.indexOf(d.cls)>=0){
       var kSym=String(d.mktSym||'').trim().toUpperCase(), kCoin=String(d.mktCoin||'').trim().toLowerCase(), kExch=String(d.mktExch||'').trim();
       if(d.cls==='crypto'&&kSym&&!kCoin){kCoin=kSym.toLowerCase();kSym=''}
-      var kUnits=Math.max(0,num(d.mktUnits)), kPrice=Math.max(0,num(d.mktPrice));
-      if(kSym||kCoin||kUnits>0||kPrice>0){
-        nextMktMeta={symbol:kSym,coinId:kCoin,exchange:kExch,units:kUnits,price:kPrice,priceDate:d.mktDate||'',autoPrice:d.mktAuto!==false};
+      var kUnits=Math.max(0,num(d.mktUnits)), kPrice=Math.max(0,num(d.mktPrice)), kGrams=d.cls==='gold'?Math.max(0,num(d.mktGrams)):0, kPur=d.mktPurity==='22'?22:24;
+      if(kSym||kCoin||kUnits>0||kPrice>0||kGrams>0){
+        nextMktMeta={symbol:kSym,coinId:kCoin,exchange:kExch,units:kUnits,price:kPrice,priceDate:d.mktDate||'',grams:kGrams,purity:kPur,autoPrice:d.mktAuto!==false};
         if(!(av>0)&&kUnits>0&&kPrice>0)av=(acur==='INR'?Math.round(kUnits*kPrice):Math.round(kUnits*kPrice*100)/100);
+        else if(!(av>0)&&kGrams>0&&(S.fx.gold24g||0)>0)av=Math.round(kGrams*S.fx.gold24g*(kPur===22?0.916:1));
       }
     }
     if(!ed){
       var aid=uid(), aiInr=Math.round(inr(ai,acur)), lidA=uid();
-      var newA={id:aid,name:n,cls:d.cls,cur:acur,val:av,inv:ai,bd:d.bd||'',lots:ai>0?[{id:lidA,d:d.bd||today(),kind:'buy',amt:aiInr,acc:d.acc||'',note:'Initial investment'}]:[],hist:av>0?[{d:d.bd||today(),val:av}]:[]};
+      var newA={id:aid,name:n,cls:d.cls,cur:acur,val:av,inv:ai,bd:d.bd||'',lots:(ai>0&&(d.bd||d.acc))?[{id:lidA,d:d.bd||today(),kind:'buy',amt:aiInr,acc:d.acc||'',note:'Initial investment'}]:[],hist:av>0?[{d:d.bd||today(),val:av}]:[]};
       if(nextFdMeta)newA.fdMeta=nextFdMeta;
       if(nextChitMeta)newA.chitMeta=nextChitMeta;
       if(nextMfMeta)newA.mfMeta=nextMfMeta;
@@ -4452,16 +4662,17 @@ function saveSheet0(){
     if(maxD)ui.month=monthKey(maxD);
     ui.note='Imported '+chosen.length+' statement transaction'+(chosen.length===1?'':'s')+'.';
   }else if(k==='acct'){
-    var t=atypeOf(d.type);
+    var t=atypeOf(d.type), isCard=(d.type==='card');
     if(t.p!=='none'&&!d.provider){s.err='Select a '+(t.p==='broker'?'broker':t.p==='wallet'?'wallet':'bank')+' from the list.';return renderSheet()}
-    put('accounts',{type:d.type,provider:t.p==='none'?'':d.provider,nick:String(d.nick||'').trim(),last4:String(d.last4||'').replace(/\D/g,'').slice(0,4),open:num(d.bal)});
+    put('accounts',{type:d.type,provider:t.p==='none'?'':d.provider,nick:String(d.nick||'').trim(),last4:String(d.last4||'').replace(/\D/g,'').slice(0,4),open:num(d.bal),limit:isCard?Math.max(0,num(d.limit)):0,dueDay:isCard?Math.min(31,Math.max(0,Math.round(num(d.dueDay)))):0});
   }else if(k==='lent'){
     var n4=String(d.name||'').trim(), pAmt=Math.max(0,num(d.princ));
     if(!n4){s.err='Enter the borrower name.';return renderSheet()}
     if(!(pAmt>0)){s.err='Enter the principal amount.';return renderSheet()}
     var dt2=d.dateMode==='today'?today():d.dateMode==='yest'?yesterday():d.date;
     if(!dt2){s.err='Pick the date you lent it.';return renderSheet()}
-    put('lent',{name:n4,princ:pAmt,rate:Math.max(0,num(d.rate)),d:dt2,recv:Math.max(0,num(d.recv))});
+    var im=(d.intType==='compound'||d.intType==='free')?d.intType:'simple';
+    put('lent',{name:n4,princ:pAmt,rate:im==='free'?0:Math.max(0,num(d.rate)),intType:im,d:dt2,dueDate:d.dueDate||'',recv:Math.max(0,num(d.recv)),settled:!!d.settled});
     if(!ed&&d.acc)S.flows.push({id:uid(),d:dt2,type:'trf',cat:'Lent out',note:'Lent to '+n4,amt:Math.round(pAmt),acc:d.acc,toAcc:''});
   }else if(k==='pay'){
     var ln2=S.lent.filter(function(x){return x.id===d.id})[0], pa=num(d.amt);
@@ -4473,7 +4684,7 @@ function saveSheet0(){
     var n3=String(d.name||'').trim();
     if(!n3){s.err='Give the goal a name.';return renderSheet()}
     if(!(num(d.today)>0)){s.err='Enter what the goal costs today.';return renderSheet()}
-    put('goals',{name:n3,today:Math.max(0,num(d.today)),years:Math.max(0,num(d.years)),infl:Math.max(0,num(d.infl)),ret:Math.max(0,num(d.ret)),saved:Math.max(0,num(d.saved)),links:Object.keys(d.links||{}).map(function(k){return {k:k,p:d.links[k]}}).filter(function(l){return l.p>0})});
+    put('goals',{name:n3,today:Math.max(0,num(d.today)),years:Math.max(0,num(d.years)),infl:Math.max(0,num(d.infl)),ret:Math.max(0,num(d.ret)),stepUp:Math.max(0,Math.min(50,num(d.stepUp))),saved:Math.max(0,num(d.saved)),links:Object.keys(d.links||{}).map(function(k){return {k:k,p:d.links[k]}}).filter(function(l){return l.p>0})});
   }
   var wasExAdd=(!ed&&['asset','acct','txn','lent','liab','budget','goal','cas','epf','stmt'].indexOf(k)>=0);
   closeSheet();
@@ -4553,6 +4764,7 @@ host.addEventListener('click',function(e){
   else if(a==='use-mf-nav'){d.val=v;d.mktValManual=false}
   else if(a==='use-mkt-val'){d.val=v;d.mktValManual=false}
   else if(a==='mf-auto'){d.mfAuto=(d.mfAuto===false)}
+  else if(a==='mf-tax'){d.mfTax=v||''}
   else if(a==='mkt-auto'){d.mktAuto=(d.mktAuto===false)}
   else if(a==='mkt-clear'){d.mktOpen=false;renderMktDropdown();return}
   else if(a==='mkt-pick'){applyMarketPick(Number(b.dataset.i||0));return}
@@ -4568,7 +4780,9 @@ host.addEventListener('click',function(e){
   else if(a==='chit-prized'){d.chitPrized=!d.chitPrized}
   else if(a==='chitpay-prized'){d.prized=!d.prized}
   else if(a==='fdsettle-mode'){d.mode=v||'redeem'}
-  else if(a==='rate'){d.rate=v}
+  else if(a==='rate'){d.rate=v;if(d.intType==='free')d.intType='simple'}
+  else if(a==='lent-mode'){d.intType=v||'simple';if(d.intType==='free')d.rate='0'}
+  else if(a==='lent-settle'){d.settled=!d.settled}
   else if(a==='pay-full'){var lf=S.lent.filter(function(x){return x.id===d.id})[0];if(lf)d.amt=String(Math.round(lentCalc(lf).due))}
   else if(a==='payemi-set'){d.amt=v}
   else if(a==='payemi-rec'){d.recOn=!d.recOn}
@@ -4580,8 +4794,10 @@ host.addEventListener('click',function(e){
     if(!(pv>0&&tv>pdv)){s.err='Enter Remaining principal and Total tenure > EMIs paid to calculate EMI.';return renderSheet()}
     d.emi=String(calcEMI(pv,rv,tv-pdv));
   }
-  else if(a==='txn-type'){if(d.type!==v){d.type=v;d.cat=v==='trf'?'Transfer':'';if(v==='trf'||v==='inv')d.excl=false}}
-  else if(a==='txn-excl'){d.excl=!d.excl}
+  else if(a==='txn-type'){if(d.type!==v){d.type=v;d.cat=v==='trf'?'Transfer':'';if(v==='trf'||v==='inv')d.excl=false;if(v!=='inc')d.refundCat=''}}
+  else if(a==='txn-excl'){d.excl=!d.excl;if(d.excl)d.refundCat=''}
+  else if(a==='txn-refund'){d.refundCat=d.refundCat?'':(EXPCATS[0]?EXPCATS[0][0]:'Food')}
+  else if(a==='goal-stepup'){d.stepUp=v||'0'}
   else if(a==='txn-rec'){d.recOn=!d.recOn}
   else if(a==='topup-kind'){d.kind=v}
   else if(a==='epf-mode'){d.mode=v;renderSheet();return}
@@ -4894,7 +5110,17 @@ app.addEventListener('input',function(e){
     ui.prepay=num(el.value);
     var pv=document.getElementById('prepay-val'), po=document.getElementById('prepay-out');
     if(pv)pv.textContent='+'+fmtINR(ui.prepay)+'/mo';
-    if(po)po.innerHTML=prepayHtml(ui.prepay);
+    if(po)po.innerHTML=prepayHtml(ui.prepay,ui.prepayLump||0,ui.prepayShock||0);
+  }else if(a==='prepay-lump'){
+    ui.prepayLump=Math.max(0,num(el.value));
+    var poL=document.getElementById('prepay-out');
+    if(poL)poL.innerHTML=prepayHtml(ui.prepay||0,ui.prepayLump,ui.prepayShock||0);
+  }else if(a==='tax-gross'){
+    ui.taxGross=Math.max(0,num(el.value));
+    var txLive=taxSummary(), scLive=safetyCalc(), grLive=(ui.taxGross>0)?ui.taxGross:Math.round((scLive.avgI||0)*12), rgLive=calcTaxRegime(grLive,txLive);
+    var rp=document.getElementById('tax-reg-pill'), ro=document.getElementById('tax-regime-out');
+    if(rp){rp.className='pill '+(rgLive.gross>0?'good':'mute');rp.textContent=rgLive.gross>0?(rgLive.better==='new'?'New Regime saves '+fmtINR(rgLive.save):'Old Regime saves '+fmtINR(rgLive.save)):'Enter annual income'}
+    if(ro)ro.innerHTML=taxRegimeBodyHtml(rgLive);
   }
 });
 app.addEventListener('click',function(e){
@@ -4931,6 +5157,7 @@ app.addEventListener('click',function(e){
     update();return;
   }
   if(act==='liab-f'){ui.liabF=b.dataset.v||'active';render();return}
+  if(act==='prepay-shock'){ui.prepayShock=Number(b.dataset.v)||0;render();return}
   if(act==='liab-schall'){ui.schAll=ui.schAll||{};ui.schAll[id]=!ui.schAll[id];render();return}
   if(act==='lent-f'){ui.lentF=b.dataset.v||'open';render();return}
   if(act==='nw-mode'){ui.nwMode=b.dataset.v||'nw';render();return}
@@ -6456,11 +6683,10 @@ function applyMarketPick(idx){
 function syncMarketPrices(silent){
   var mfs=(S&&S.assets||[]).filter(function(a){return a.cls==='mf'&&a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&(a.mfMeta.units>0)&&a.mfMeta.autoNav!==false});
   var mkts=(S&&S.assets||[]).filter(function(a){return MKT_CLS.indexOf(a.cls)>=0&&a.cls!=='mf'&&a.mktMeta&&(a.mktMeta.symbol||a.mktMeta.coinId)&&(a.mktMeta.units>0)&&a.mktMeta.autoPrice!==false});
-  if(!mfs.length&&!mkts.length){
-    if(!silent){ui.navSync={busy:false,msg:'No auto-tracked holdings yet. Search & pick a Mutual Fund, Stock or ETF and enter Units.',at:today()};render()}
-    return Promise.resolve(0);
-  }
-  ui.navSync={busy:true,msg:silent?'':'Refreshing live prices & NAVs…',at:today()};
+  var physGold=(S&&S.assets||[]).filter(function(a){return a.cls==='gold'&&a.mktMeta&&a.mktMeta.grams>0&&!(a.mktMeta.symbol)&&a.mktMeta.autoPrice!==false});
+  var hasFxAssets=(S&&S.assets||[]).some(function(a){return a.cur&&a.cur!=='INR'});
+  if(!mfs.length&&!mkts.length&&!physGold.length&&!hasFxAssets&&silent){return Promise.resolve(0)}
+  ui.navSync={busy:true,msg:silent?'':'Refreshing live prices, NAVs & FX…',at:today()};
   if(!silent)render();
   var isins=[], codes=[], syms=[], coins=[];
   mfs.forEach(function(a){
@@ -6474,8 +6700,26 @@ function syncMarketPrices(silent){
     else if(sy){if(syms.indexOf(sy)<0)syms.push(sy)}
   });
   function applyResults(navByIsin,navByCode,quotesBySym,cryptoByCoin,fxObj){
-    var usdRate=(fxObj&&fxObj.USD>0)?fxObj.USD:(S.fx.USD||88);
     var updated=0, dt=today();
+    if(fxObj){
+      ['USD','EUR','GBP','gold24g','nifty1y'].forEach(function(k){
+        if(typeof fxObj[k]==='number'&&isFinite(fxObj[k])&&(k==='nifty1y'||fxObj[k]>0)){
+          if(S.fx[k]!==fxObj[k]){S.fx[k]=fxObj[k];if(k!=='nifty1y')updated++}
+        }
+      });
+    }
+    var usdRate=S.fx.USD||88;
+    physGold.forEach(function(a){
+      var g24=S.fx.gold24g||0;if(!(g24>0))return;
+      var nv=Math.round(a.mktMeta.grams*g24*(a.mktMeta.purity===22?0.916:1));
+      if(nv>0&&(Math.abs(nv-(a.val||0))>=1||a.mktMeta.price!==g24)){
+        a.val=nv;a.mktMeta.price=g24;a.mktMeta.priceDate=dt;
+        if(!Array.isArray(a.hist))a.hist=[];
+        a.hist=a.hist.filter(function(h){return h.d!==dt});
+        a.hist.push({d:dt,val:nv});
+        updated++;
+      }
+    });
     mfs.forEach(function(a){
       var ix=String(a.mfMeta.isin||'').trim().toUpperCase(), sc=String(a.mfMeta.schemeCode||'').trim();
       var res=(ix&&navByIsin[ix])||(sc&&navByCode[sc]);
@@ -6527,7 +6771,7 @@ function syncMarketPrices(silent){
     render();
     return updated;
   }
-  var apiUrl='/api/market?op=quotes&isins='+encodeURIComponent(isins.join(','))+'&codes='+encodeURIComponent(codes.join(','))+'&symbols='+encodeURIComponent(syms.join(','))+'&coins='+encodeURIComponent(coins.join(','));
+  var apiUrl='/api/market?op=quotes&fx=1&bench=1&isins='+encodeURIComponent(isins.join(','))+'&codes='+encodeURIComponent(codes.join(','))+'&symbols='+encodeURIComponent(syms.join(','))+'&coins='+encodeURIComponent(coins.join(','));
   return withTimeout(fetch(apiUrl).then(function(r){if(!r.ok)throw new Error('api');return r.json()}),6500).catch(function(){return {}}).then(function(j){
     var navByIsin=Object.assign({},(j&&(j.byIsin||j.mfByIsin))||{});
     var navByCode=Object.assign({},(j&&(j.byCode||j.mfByCode))||{});
@@ -6554,7 +6798,7 @@ function syncMarketPrices(silent){
       }).catch(function(){}),4500));
     }
     return Promise.all(ps).then(function(){
-      if(!Object.keys(navByIsin).length&&!Object.keys(navByCode).length&&!Object.keys(quotesBySym).length&&!Object.keys(cryptoByCoin).length){
+      if(!Object.keys(navByIsin).length&&!Object.keys(navByCode).length&&!Object.keys(quotesBySym).length&&!Object.keys(cryptoByCoin).length&&!Object.keys((j&&j.fx)||{}).length){
         ui.navSync={busy:false,msg:silent?'':'Could not reach live quote feeds right now.',at:today()};
         if(!silent)render();
         return 0;

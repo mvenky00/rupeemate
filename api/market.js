@@ -250,20 +250,47 @@ module.exports = async function handler(req, res) {
     const symbols = (url.searchParams.get('symbols') || '').split(',').map((s) => s.trim().toUpperCase()).filter((s) => /^[A-Z0-9.\-^=]{1,24}$/.test(s)).slice(0, 30);
     const coins = (url.searchParams.get('coins') || '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => /^[a-z0-9\-]{2,40}$/.test(s)).slice(0, 20);
 
-    const [amfiRes, symPairs, coinRes] = await Promise.all([
+    const wantFx = url.searchParams.get('fx') === '1';
+    const wantBench = url.searchParams.get('bench') === '1';
+    const baseSyms = wantFx ? ['USDINR=X', 'EURINR=X', 'GBPINR=X', 'GC=F'] : [];
+    const reqSyms = Array.from(new Set([...symbols, ...baseSyms]));
+
+    const [amfiRes, symPairs, coinRes, benchData] = await Promise.all([
       lookupAMFI(isins, codes),
-      Promise.all(symbols.map(async (sym) => [sym, await fetchYahooQuote(sym)])),
+      Promise.all(reqSyms.map(async (sym) => [sym, await fetchYahooQuote(sym)])),
       coins.length
         ? fetch('https://api.coingecko.com/api/v3/simple/price?ids=' + encodeURIComponent(coins.join(',')) + '&vs_currencies=inr,usd', { headers: UA })
             .then((r) => (r.ok ? r.json() : {}))
             .catch(() => ({}))
         : Promise.resolve({}),
+      wantBench
+        ? fetch('https://query1.finance.yahoo.com/v8/finance/chart/%5ENSEI?range=1y&interval=1mo', { headers: UA })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((j) => {
+              const res0 = j && j.chart && j.chart.result && j.chart.result[0];
+              const cls = (res0 && res0.indicators && res0.indicators.quote && res0.indicators.quote[0] && res0.indicators.quote[0].close) || [];
+              const clean = cls.filter((v) => v > 0);
+              if (clean.length >= 2) return { nifty1y: (clean[clean.length - 1] - clean[0]) / clean[0] };
+              return null;
+            })
+            .catch(() => null)
+        : Promise.resolve(null),
     ]);
 
     const bySymbol = {};
     for (const [sym, val] of symPairs) {
-      if (val) bySymbol[sym] = val;
+      if (val && symbols.includes(sym)) bySymbol[sym] = val;
     }
+    const symMap = Object.fromEntries(symPairs.filter((p) => p[1]));
+    const fx = {};
+    if (symMap['USDINR=X'] && symMap['USDINR=X'].price > 0) fx.USD = Math.round(symMap['USDINR=X'].price * 100) / 100;
+    if (symMap['EURINR=X'] && symMap['EURINR=X'].price > 0) fx.EUR = Math.round(symMap['EURINR=X'].price * 100) / 100;
+    if (symMap['GBPINR=X'] && symMap['GBPINR=X'].price > 0) fx.GBP = Math.round(symMap['GBPINR=X'].price * 100) / 100;
+    if (symMap['GC=F'] && symMap['GC=F'].price > 0) {
+      const usdInr = fx.USD || 88;
+      fx.gold24g = Math.round((symMap['GC=F'].price * usdInr / 31.1034768) * 1.06);
+    }
+    if (benchData && typeof benchData.nifty1y === 'number') fx.nifty1y = Math.round(benchData.nifty1y * 10000) / 10000;
 
     res.setHeader('Cache-Control', 'no-store, max-age=0');
     return res.status(200).json({
@@ -272,6 +299,7 @@ module.exports = async function handler(req, res) {
       byCode: amfiRes.byCode,
       bySymbol,
       byCoin: coinRes || {},
+      fx,
     });
   } catch (err) {
     return res.status(502).json({ ok: false, error: err && err.message ? err.message : 'Market fetch error' });
