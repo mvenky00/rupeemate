@@ -68,6 +68,33 @@ async function lookupAMFI(wantIsin, wantCode) {
   return { byIsin, byCode };
 }
 
+async function fetchGrowwQuote(sym) {
+  const m = String(sym || '').trim().toUpperCase().match(/^([A-Z0-9.\-&]+)\.(NS|BO)$/);
+  if (!m) return null;
+  const code = m[1], exch = m[2] === 'BO' ? 'BSE' : 'NSE';
+  try {
+    const r = await fetch(
+      'https://groww.in/v1/api/stocks_data/v1/tr_live_prices/exchange/' + exch + '/segment/CASH/' + encodeURIComponent(code) + '/latest',
+      { headers: UA }
+    );
+    if (!r.ok) return null;
+    const j = await r.json();
+    const price = Number((j && (j.ltp || j.close)) || 0);
+    if (!(price > 0)) return null;
+    return {
+      symbol: sym,
+      price,
+      prevClose: Number((j && j.close) || 0),
+      currency: 'INR',
+      exchange: exch,
+      name: code,
+      date: new Date().toISOString().slice(0, 10),
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
 async function fetchYahooQuote(sym) {
   const hosts = ['query1.finance.yahoo.com', 'query2.finance.yahoo.com'];
   for (const host of hosts) {
@@ -99,7 +126,7 @@ async function fetchYahooQuote(sym) {
       };
     } catch (_) {}
   }
-  return null;
+  return fetchGrowwQuote(sym);
 }
 
 module.exports = async function handler(req, res) {
@@ -176,6 +203,20 @@ module.exports = async function handler(req, res) {
           sub: x.symbol + (ex ? ' · ' + ex : '') + (x.typeDisp ? ' · ' + x.typeDisp : ''),
         };
       });
+      if (!items.length && (kind === 'eq' || kind === 'gold')) {
+        try {
+          const gr = await fetch('https://groww.in/v1/api/search/v3/query/global/st_p_query?page=0&query=' + encodeURIComponent(q) + '&size=12&web=true', { headers: UA });
+          const gj = gr.ok ? await gr.json() : {};
+          const list = (gj && gj.data && gj.data.content) || [];
+          for (const g of list) {
+            const sc = g.nse_scrip_code || g.bse_scrip_code;
+            if (!sc || (g.entity_type !== 'Stocks' && g.entity_type !== 'ETF')) continue;
+            const suf = g.nse_scrip_code ? '.NS' : '.BO';
+            const ex = g.nse_scrip_code ? 'NSE' : 'BSE';
+            items.push({ kind, name: g.title || sc, symbol: sc + suf, exchange: ex, type: g.entity_type, cur: 'INR', sub: sc + suf + ' · ' + ex + ' · ' + g.entity_type });
+          }
+        } catch (_) {}
+      }
       res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
       return res.status(200).json({ ok: true, items });
     }
@@ -196,7 +237,7 @@ module.exports = async function handler(req, res) {
         nav: d0 ? parseFloat(d0.nav) : 0,
         date: d0 ? d0.date : '',
       };
-      res.setHeader('Cache-Control', 'public, s-maxage=1800');
+      res.setHeader('Cache-Control', 'no-store, max-age=0');
       return res.status(200).json(out);
     }
 
@@ -224,7 +265,7 @@ module.exports = async function handler(req, res) {
       if (val) bySymbol[sym] = val;
     }
 
-    res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=1800');
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
     return res.status(200).json({
       ok: true,
       byIsin: amfiRes.byIsin,

@@ -1725,6 +1725,16 @@ function chitCalc(a){
 function syncMaturityAssets(){
   var changed=false, dt=today();
   (S&&S.assets||[]).forEach(function(a){
+    if(a&&isChitAsset(a)&&a.chitMeta&&Array.isArray(a.chitMeta.entries)&&a.chitMeta.entries.length){
+      var ccM=chitCalc(a), ciN=Math.round(ccM.totalPaid), cvN=ccM.isPrized?0:Math.round(ccM.grossCredit);
+      if(ciN!==Math.round(a.inv||0)||cvN!==Math.round(a.val||0)){
+        a.inv=ciN; a.val=cvN;
+        if(!Array.isArray(a.hist))a.hist=[];
+        a.hist=a.hist.filter(function(h){return h.d!==dt});
+        a.hist.push({d:dt,val:cvN});
+        changed=true;
+      }
+    }
     if(!a||!a.fdMeta||a.fdMeta.autoAccrue===false||a.fdMeta.maturedHandled)return;
     var fc=fdCalc(a);
     if(!fc.hasTerms)return;
@@ -2465,10 +2475,10 @@ function vMaturity(){
   var fdSec=ma.fds.length?'<div class="stack-v">'+ma.fds.map(function(x){return fdCardHtml(x.a)}).join('')+'</div>':'<div class="anx-note">'+ic('bank')+'<span>No FD or RD holdings yet. Add one to auto-accrue daily interest and get maturity alerts.</span></div>';
   var chitSec=ma.chits.length?'<div class="stack-v">'+ma.chits.map(function(x){return chitCardHtml(x.a)}).join('')+'</div>':'<div class="anx-note">'+ic('coin')+'<span>No Chit Funds tracked yet. Add one to log monthly auction dividends and prized months.</span></div>';
   return '<div class="stack-v">'+
-  '<div class="card mob-hero-accent"><div class="row"><div><h2>Schedule &amp; maturity tracker</h2><h3 style="margin-top:2px">Chit Funds, Fixed &amp; Recurring Deposits</h3></div><div class="row" style="gap:8px">'+(ma.fds.length?'<button type="button" class="btn ghost sm" data-act="sync-mat">'+ic('repeat')+'Sync accrued values</button>':'')+'<button type="button" class="btn ghost sm" data-act="open-asset-cls" data-v="fd">'+ic('plus')+'Add FD / RD</button><button type="button" class="btn sm" data-act="open-asset-cls" data-v="chit">'+ic('plus')+'Add Chit fund</button></div></div>'+
+  '<div class="card mob-hero-accent"><div class="row"><div><h2>Schedule &amp; maturity tracker</h2><h3 style="margin-top:2px">Chit Funds, Fixed &amp; Recurring Deposits</h3></div><div class="row" style="gap:8px">'+(ma.fds.length||ma.chits.length?'<button type="button" class="btn ghost sm" data-act="sync-mat">'+ic('repeat')+'Sync accrued values</button>':'')+'<button type="button" class="btn ghost sm" data-act="open-asset-cls" data-v="fd">'+ic('plus')+'Add FD / RD</button><button type="button" class="btn sm" data-act="open-asset-cls" data-v="chit">'+ic('plus')+'Add Chit fund</button></div></div>'+
   '<div class="an-kpis" style="margin-top:12px">'+
     '<div class="card an-kpi" style="padding:12px 14px"><h2>Active FDs &amp; RDs</h2><div class="mid">'+fmtINR(fdValTot)+'</div><p class="muted sm">'+ma.fds.length+' deposit'+(ma.fds.length===1?'':'s')+' tracked</p></div>'+
-    '<div class="card an-kpi" style="padding:12px 14px"><h2>Auto-accrued interest</h2><div class="mid good">+'+fmtINR(fdAccInt)+'</div><p class="muted sm">~'+fmtINR(fdDailyTot)+'/day accruing</p></div>'+
+    '<div class="card an-kpi" style="padding:12px 14px"><h2>Interest &amp; Chit dividends</h2><div class="mid good">+'+fmtINR(fdAccInt+chitDivTot)+'</div><p class="muted sm">'+(fdAccInt>0?'FD +'+fmtINR(fdAccInt)+(fdDailyTot>0?' (~'+fmtINR(fdDailyTot)+'/d)':''):'FD ₹0')+(chitDivTot>0?' · Chit div +'+fmtINR(chitDivTot):'')+'</p></div>'+
     '<div class="card an-kpi" style="padding:12px 14px"><h2>Chit Funds (Paid / Div)</h2><div class="mid">'+fmtINR(chitPaidTot)+'</div><p class="good sm">+'+fmtINR(chitDivTot)+' dividends across '+ma.chits.length+' chit'+(ma.chits.length===1?'':'s')+'</p></div>'+
     '<div class="card an-kpi" style="padding:12px 14px"><h2>Maturity &amp; due alerts</h2><div class="mid '+(ma.matured.length?'bad':ma.urgentCount?'warn':'good')+'">'+ma.urgentCount+'</div><p class="muted sm">'+(ma.urgentCount?(ma.matured.length+' matured · '+ma.soon.length+' soon · '+ma.chitDue.length+' chit due'):'No maturities in next 60d')+'</p></div>'+
   '</div></div>'+
@@ -6042,7 +6052,7 @@ function fetchLiveMktSingle(item){
       var byI=(j&&(j.byIsin||j.mfByIsin))||{};
       var q=item.isin?byI[item.isin]:null;
       if(q&&q.nav>0)return {price:q.nav,date:mktNormDate(q.date),isin:item.isin,cur:'INR'};
-      return null;
+      throw new Error('empty');
     }).catch(function(){
       if(item.code){
         return withTimeout(fetch('https://api.mfapi.in/mf/'+encodeURIComponent(item.code)+'/latest').then(function(r){return r.ok?r.json():null}),4500).then(function(j){
@@ -6065,7 +6075,7 @@ function fetchLiveMktSingle(item){
     return withTimeout(fetch('/api/market?op=quotes&coins='+encodeURIComponent(item.coinId)).then(function(r){if(!r.ok)throw new Error('api');return r.json()}),5000).then(function(j){
       var byC=(j&&(j.byCoin||j.cryptoByCoin))||{};
       var c=byC[item.coinId];
-      if(!c)return null;
+      if(!c)throw new Error('empty');
       return {price:c.inr||c.usd||0,priceUsd:c.usd||0,priceInr:c.inr||0,date:mktNormDate(c.date),exch:'CoinGecko',cur:'INR'};
     }).catch(function(){
       return withTimeout(fetch('https://api.coingecko.com/api/v3/simple/price?ids='+encodeURIComponent(item.coinId)+'&vs_currencies=inr,usd').then(function(r){return r.ok?r.json():null}),4500).then(function(j){
@@ -6084,8 +6094,15 @@ function fetchLiveMktSingle(item){
   }
   return Promise.resolve(null);
 }
+function preserveSheetRender(){
+  var ae=document.activeElement, fId=ae&&ae.id?ae.id:'', fS=ae&&ae.dataset&&ae.dataset.s?ae.dataset.s:'', s0=ae&&typeof ae.selectionStart==='number'?ae.selectionStart:null;
+  renderSheet();
+  var el=fId?document.getElementById(fId):(fS?host.querySelector('[data-s="'+CSS.escape(fS)+'"]'):null);
+  if(el){el.focus({preventScroll:true});if(s0!=null&&el.setSelectionRange){try{el.setSelectionRange(s0,s0)}catch(e){}}}
+}
 function applyMarketPick(idx){
   if(!ui.sheet||ui.sheet.kind!=='asset')return;
+  syncSheet();
   var d=ui.sheet.d;
   var items=Array.isArray(d.mktItems)?d.mktItems:mktPresetFilter(d.cls,d.mktQ);
   var it=items[idx];
@@ -6104,8 +6121,10 @@ function applyMarketPick(idx){
     d.mfNavDate='';
     d.mktBusy=true;
     renderSheet();
+    var uF1=document.getElementById('s-units');if(uF1)uF1.focus({preventScroll:true});
     fetchLiveMktSingle(it).then(function(q){
       if(!ui.sheet||ui.sheet.kind!=='asset'||ui.sheet.d!==d)return;
+      syncSheet();
       d.mktBusy=false;
       if(q&&q.price>0){
         d.mfNav=String(Math.round(q.price*10000)/10000);
@@ -6114,7 +6133,7 @@ function applyMarketPick(idx){
         var u=Math.max(0,num(d.mfUnits));
         if(u>0&&!d.mktValManual)d.val=String(Math.round(u*q.price));
       }
-      renderSheet();
+      preserveSheetRender();
     });
   }else{
     d.mktSym=sym;
@@ -6125,8 +6144,10 @@ function applyMarketPick(idx){
     d.mktDate='';
     d.mktBusy=true;
     renderSheet();
+    var uF1=document.getElementById('s-units');if(uF1)uF1.focus({preventScroll:true});
     fetchLiveMktSingle(it).then(function(q){
       if(!ui.sheet||ui.sheet.kind!=='asset'||ui.sheet.d!==d)return;
+      syncSheet();
       d.mktBusy=false;
       if(q&&q.price>0){
         var pUse=d.cur==='USD'?(q.priceUsd||q.price):(q.priceInr||q.price);
@@ -6138,7 +6159,7 @@ function applyMarketPick(idx){
         var u=Math.max(0,num(d.mktUnits));
         if(u>0&&!d.mktValManual)d.val=String(d.cur==='INR'?Math.round(u*pUse):Math.round(u*pUse*100)/100);
       }
-      renderSheet();
+      preserveSheetRender();
     });
   }
 }
@@ -6217,33 +6238,38 @@ function syncMarketPrices(silent){
     return updated;
   }
   var apiUrl='/api/market?op=quotes&isins='+encodeURIComponent(isins.join(','))+'&codes='+encodeURIComponent(codes.join(','))+'&symbols='+encodeURIComponent(syms.join(','))+'&coins='+encodeURIComponent(coins.join(','));
-  return withTimeout(fetch(apiUrl).then(function(r){if(!r.ok)throw new Error('api');return r.json()}),6500).then(function(j){
-    return applyResults((j&&(j.byIsin||j.mfByIsin))||{},(j&&(j.byCode||j.mfByCode))||{},(j&&(j.bySymbol||j.quotesBySymbol))||{},(j&&(j.byCoin||j.cryptoByCoin))||{},(j&&j.fx)||{});
-  }).catch(function(){
-    var navByIsin={}, navByCode={}, cryptoByCoin={}, ps=[];
+  return withTimeout(fetch(apiUrl).then(function(r){if(!r.ok)throw new Error('api');return r.json()}),6500).catch(function(){return {}}).then(function(j){
+    var navByIsin=Object.assign({},(j&&(j.byIsin||j.mfByIsin))||{});
+    var navByCode=Object.assign({},(j&&(j.byCode||j.mfByCode))||{});
+    var quotesBySym=Object.assign({},(j&&(j.bySymbol||j.quotesBySymbol))||{});
+    var cryptoByCoin=Object.assign({},(j&&(j.byCoin||j.cryptoByCoin))||{});
+    var ps=[];
     isins.forEach(function(ix){
-      ps.push(withTimeout(fetch('https://mf.captnemo.in/nav/'+encodeURIComponent(ix)).then(function(r){return r.ok?r.json():null}).then(function(j){
-        if(j&&Number(j.nav)>0)navByIsin[ix]={nav:Number(j.nav),date:normISODate(j.date)||today()};
+      if(navByIsin[ix]&&navByIsin[ix].nav>0)return;
+      ps.push(withTimeout(fetch('https://mf.captnemo.in/nav/'+encodeURIComponent(ix)).then(function(r){return r.ok?r.json():null}).then(function(d){
+        if(d&&Number(d.nav)>0)navByIsin[ix]={nav:Number(d.nav),date:mktNormDate(d.date)};
       }).catch(function(){}),4500));
     });
     codes.forEach(function(sc){
-      ps.push(withTimeout(fetch('https://api.mfapi.in/mf/'+encodeURIComponent(sc)+'/latest').then(function(r){return r.ok?r.json():null}).then(function(j){
-        var rec=j&&j.data&&j.data[0], meta=j&&j.meta||{};
-        if(rec&&parseFloat(rec.nav)>0)navByCode[sc]={nav:parseFloat(rec.nav),date:parseFlexDate(rec.date)||today(),isin:String(meta.isin_growth||'').trim().toUpperCase()};
+      if(navByCode[sc]&&navByCode[sc].nav>0)return;
+      ps.push(withTimeout(fetch('https://api.mfapi.in/mf/'+encodeURIComponent(sc)+'/latest').then(function(r){return r.ok?r.json():null}).then(function(d){
+        var rec=d&&d.data&&d.data[0], meta=d&&d.meta||{};
+        if(rec&&parseFloat(rec.nav)>0)navByCode[sc]={nav:parseFloat(rec.nav),date:mktNormDate(rec.date),isin:String(meta.isin_growth||'').trim().toUpperCase()};
       }).catch(function(){}),4500));
     });
-    if(coins.length){
-      ps.push(withTimeout(fetch('https://api.coingecko.com/api/v3/simple/price?ids='+encodeURIComponent(coins.join(','))+'&vs_currencies=inr,usd').then(function(r){return r.ok?r.json():null}).then(function(j){
-        if(j)Object.keys(j).forEach(function(k){cryptoByCoin[k]={inr:j[k].inr||0,usd:j[k].usd||0,date:today()}});
+    var missCoins=coins.filter(function(ci){return !(cryptoByCoin[ci]&&(cryptoByCoin[ci].inr>0||cryptoByCoin[ci].usd>0))});
+    if(missCoins.length){
+      ps.push(withTimeout(fetch('https://api.coingecko.com/api/v3/simple/price?ids='+encodeURIComponent(missCoins.join(','))+'&vs_currencies=inr,usd').then(function(r){return r.ok?r.json():null}).then(function(d){
+        if(d)Object.keys(d).forEach(function(k){cryptoByCoin[k]={inr:d[k].inr||0,usd:d[k].usd||0,date:today()}});
       }).catch(function(){}),4500));
     }
     return Promise.all(ps).then(function(){
-      if(!Object.keys(navByIsin).length&&!Object.keys(navByCode).length&&!Object.keys(cryptoByCoin).length){
+      if(!Object.keys(navByIsin).length&&!Object.keys(navByCode).length&&!Object.keys(quotesBySym).length&&!Object.keys(cryptoByCoin).length){
         ui.navSync={busy:false,msg:silent?'':'Could not reach live quote feeds right now.',at:today()};
         if(!silent)render();
         return 0;
       }
-      return applyResults(navByIsin,navByCode,{},cryptoByCoin,{});
+      return applyResults(navByIsin,navByCode,quotesBySym,cryptoByCoin,(j&&j.fx)||{});
     });
   });
 }

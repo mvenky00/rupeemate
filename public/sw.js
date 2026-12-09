@@ -1,5 +1,5 @@
 /* Offline support. Change VERSION whenever you upload a new index.html so phones pick it up. */
-var VERSION='v53';
+var VERSION='v54';
 var CACHE='app-'+VERSION;
 var SHELL=['./','index.html','manifest.json','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL)}).then(function(){return self.skipWaiting()}))});
@@ -11,7 +11,7 @@ self.addEventListener('fetch',function(e){
     e.respondWith(caches.open('fonts').then(function(c){return c.match(r).then(function(m){return m||fetch(r).then(function(res){c.put(r,res.clone());return res}).catch(function(){return m})})}));
     return;
   }
-  if(u.origin!==location.origin||u.pathname==='/google-config.json')return;
+  if(u.origin!==location.origin||u.pathname==='/google-config.json'||u.pathname.indexOf('/api/')===0||u.pathname==='/mf-nav.json')return;
   if(r.mode==='navigate'){
     e.respondWith(fetch(new Request(r.url,{cache:'no-store'})).then(function(res){var cp=res.clone();caches.open(CACHE).then(function(c){c.put('index.html',cp)});return res}).catch(function(){return caches.match('index.html')}));
     return;
