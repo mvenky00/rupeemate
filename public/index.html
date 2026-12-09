@@ -913,12 +913,12 @@ var BANKS=[
 var BROKERS=['Zerodha','Groww','Upstox','Angel One','ICICI Direct','HDFC Securities','Kotak Securities','Axis Direct','5paisa','Dhan','Sharekhan','Motilal Oswal','Other broker'];
 var WALLETS=['Paytm','PhonePe','Google Pay','Amazon Pay','MobiKwik','FreeCharge','Other wallet'];
 var CUR={INR:'₹',USD:'$',EUR:'€',GBP:'£'};
-var VIEWS=['overview','analytics','cashflow','budgets','assets','maturity','liabilities','accounts','lent','health','goals','allocation','settings','news'];
-var MAINNAV=['overview','analytics','cashflow','budgets','assets','maturity','liabilities','accounts','lent'], PLANNAV=['health','goals','allocation'], FOOTNAV=['settings','news'];
-var VIEWNAMES={overview:'Overview',analytics:'Analytics',accounts:'Accounts',assets:'Assets',maturity:'FD & Chit tracker',liabilities:'Liabilities',budgets:'Budgets',settings:'Settings',news:"What's new",cashflow:'Cashflow',lent:'Money lent',goals:'Goals',health:'Financial health',allocation:'Allocation'};
+var VIEWS=['overview','analytics','cashflow','budgets','assets','maturity','liabilities','accounts','lent','health','goals','tax','allocation','settings','news'];
+var MAINNAV=['overview','analytics','cashflow','budgets','assets','maturity','liabilities','accounts','lent'], PLANNAV=['health','goals','tax'], FOOTNAV=['settings'];
+var VIEWNAMES={overview:'Overview',analytics:'Analytics',accounts:'Accounts',assets:'Assets',maturity:'FD & Chit tracker',liabilities:'Liabilities',budgets:'Budgets',settings:'Settings',news:"What's new",cashflow:'Cashflow',lent:'Money lent',goals:'Goals',health:'Financial health',tax:'Tax & LTCG',allocation:'Allocation & Rebalance'};
 
 var app=document.getElementById('app'), host=document.getElementById('sheet'), ctip=document.getElementById('ctip');
-var S, ui={view:'overview',month:'',sheet:null,collapsed:false,note:'',cfTab:'all',txnF:'all',txnCat:'',txnQ:'',txnLim:10,assetCls:'all',assetQ:'',clsView:'',clsRange:'1y',matTab:'all',matSchAll:{},navSync:{busy:false,msg:'',at:''},lentF:'open',liabF:'active',schAll:{},nwMode:'nw',nwRange:'all',anRange:'6m',anTab:'spending',anAcc:'',anCat:'',prepay:0,priv:false},
+var S, ui={view:'overview',month:'',sheet:null,collapsed:false,note:'',cfTab:'all',txnF:'all',txnCat:'',txnQ:'',txnLim:10,assetTab:'holdings',assetCls:'all',assetQ:'',clsView:'',clsRange:'1y',matTab:'all',matSchAll:{},navSync:{busy:false,msg:'',at:''},lentF:'open',liabF:'active',schAll:{},nwMode:'nw',nwRange:'all',anRange:'6m',anTab:'spending',anAcc:'',anCat:'',prepay:0,priv:false},
   isAppMode=function(){return window.innerWidth<=1023||(window.innerWidth<=1200&&window.innerHeight>window.innerWidth)}, remoteDoc=null, saveT=null, flushing=false, statusTxt='Connecting…', loadedLocal=false, installPrompt=null;
 
 /* ---------- helpers ---------- */
@@ -991,7 +991,7 @@ function loadLocal(){
   return null;
 }
 function examples(){
-  var s=defaults(), cur=monthKey(today()), dayNow=new Date().getDate();
+  var s=defaults(), cur=monthKey(today()), dayNow=new Date().getDate(), exN=0, euid=function(){return 'ex_'+(++exN)};
   s.examples=true;
   s.accounts=[
     {id:'ex1',type:'salary',provider:'HDFC Bank',nick:'',last4:'4821',open:15000},
@@ -1022,19 +1022,19 @@ function examples(){
     {id:'exa10',name:'Chit fund (₹5L)',cls:'oth',cur:'INR',val:200000,inv:chitPaidSum,bd:chitStart,chitMeta:{chitVal:500000,months:20,baseInst:25000,paidM:8,prized:false,entries:chitEntries}}
   ];
   s.lent=[
-    {id:uid(),name:'Ramesh Kumar',princ:200000,rate:18,d:yAgo(0.5),recv:20000},
-    {id:uid(),name:'Ramesh Kumar',princ:100000,rate:24,d:yAgo(0.25),recv:0},
-    {id:uid(),name:'Anita S',princ:150000,rate:12,d:yAgo(1),recv:30000},
-    {id:uid(),name:'Vikram R',princ:50000,rate:24,d:yAgo(0.34),recv:0}
+    {id:euid(),name:'Ramesh Kumar',princ:200000,rate:18,d:yAgo(0.5),recv:20000},
+    {id:euid(),name:'Ramesh Kumar',princ:100000,rate:24,d:yAgo(0.25),recv:0},
+    {id:euid(),name:'Anita S',princ:150000,rate:12,d:yAgo(1),recv:30000},
+    {id:euid(),name:'Vikram R',princ:50000,rate:24,d:yAgo(0.34),recv:0}
   ];
   s.liabs=[
-    {id:uid(),name:'Car loan (HDFC)',type:'car',orig:450000,val:320000,emi:14500,rate:9.5,start:shiftMonth(cur,-11)+'-05',tenure:36,paid:11,acc:'ex1'},
-    {id:uid(),name:'Education loan',type:'edu',orig:240000,val:180000,emi:6000,rate:8.5,start:shiftMonth(cur,-14)+'-10',tenure:48,paid:14,acc:'ex1'}
+    {id:euid(),name:'Car loan (HDFC)',type:'car',orig:450000,val:320000,emi:14500,rate:9.5,start:shiftMonth(cur,-11)+'-05',tenure:36,paid:11,acc:'ex1'},
+    {id:euid(),name:'Education loan',type:'edu',orig:240000,val:180000,emi:6000,rate:8.5,start:shiftMonth(cur,-14)+'-10',tenure:48,paid:14,acc:'ex1'}
   ];
   var A=[3880000,3960000,4035000,4050000,4210000], L=[570000,560000,545000,530000,515000];
   for(var i=0;i<5;i++){
     var mk=shiftMonth(cur,-(5-i)), p=mk.split('-').map(Number);
-    s.snaps.push({id:uid(),d:mk+'-'+pad(new Date(p[0],p[1],0).getDate()),a:A[i],l:L[i]});
+    s.snaps.push({id:euid(),d:mk+'-'+pad(new Date(p[0],p[1],0).getDate()),a:A[i],l:L[i]});
   }
   var plan=[[1,'inc','Salary','Monthly salary',125000,'ex1'],[3,'exp','Rent','Flat rent',28000,'ex1'],[5,'exp','EMI','Loan EMIs',20500,'ex1'],
     [6,'exp','Groceries','Weekly shop',6200,'ex1'],[8,'exp','Bills','Electricity, internet, phone',4500,'ex1'],[10,'exp','Insurance','Premiums',3200,'ex1'],
@@ -1047,26 +1047,31 @@ function examples(){
       if(b===0&&p[0]>dayNow)return;
       var amt=p[4];
       if(p[1]==='exp'&&vary.indexOf(p[2])>=0){amt=Math.round(p[4]*(1+(((b*7+idx*3)%9)-4)/100)/100)*100}
-      s.flows.push({id:uid(),d:m+'-'+pad(p[0]),type:p[1],cat:p[2],note:p[3],amt:amt,acc:p[5]});
+      s.flows.push({id:euid(),d:m+'-'+pad(p[0]),type:p[1],cat:p[2],note:p[3],amt:amt,acc:p[5]});
     });
   }
   s.budgets=[
-    {id:uid(),cat:'Groceries',limit:12000},{id:uid(),cat:'Food',limit:5000},{id:uid(),cat:'Travel',limit:6000},
-    {id:uid(),cat:'Bills',limit:5000},{id:uid(),cat:'Fun',limit:4000},{id:uid(),cat:'Shopping',limit:5000}
+    {id:euid(),cat:'Groceries',limit:12000},{id:euid(),cat:'Food',limit:5000},{id:euid(),cat:'Travel',limit:6000},
+    {id:euid(),cat:'Bills',limit:5000},{id:euid(),cat:'Fun',limit:4000},{id:euid(),cat:'Shopping',limit:5000}
   ];
   s.recur=[
-    {id:uid(),type:'inc',cat:'Salary',note:'Monthly salary',amt:125000,acc:'ex1',toAcc:'',day:1,lastRun:cur,active:true},
-    {id:uid(),type:'exp',cat:'Rent',note:'Flat rent',amt:28000,acc:'ex1',toAcc:'',day:3,lastRun:cur,active:true},
-    {id:uid(),type:'exp',cat:'EMI',note:'Loan EMIs',amt:20500,acc:'ex1',toAcc:'',day:5,lastRun:cur,active:true}
+    {id:euid(),type:'inc',cat:'Salary',note:'Monthly salary',amt:125000,acc:'ex1',toAcc:'',day:1,lastRun:cur,active:true},
+    {id:euid(),type:'exp',cat:'Rent',note:'Flat rent',amt:28000,acc:'ex1',toAcc:'',day:3,lastRun:cur,active:true},
+    {id:euid(),type:'exp',cat:'EMI',note:'Loan EMIs',amt:20500,acc:'ex1',toAcc:'',day:5,lastRun:cur,active:true}
   ];
-  s.flows.push({id:uid(),d:shiftMonth(cur,-1)+'-18',type:'trf',cat:'Transfer',note:'Card bill payment',amt:4500,acc:'ex1',toAcc:'ex3'});
+  s.flows.push({id:euid(),d:shiftMonth(cur,-1)+'-18',type:'trf',cat:'Transfer',note:'Card bill payment',amt:4500,acc:'ex1',toAcc:'ex3'});
   s.goals=[
-    {id:uid(),name:'Child education',today:2500000,years:12,infl:9,ret:12,saved:0,links:[{k:'a:exa2',p:100},{k:'a:exa3',p:100}]},
-    {id:uid(),name:'Home down payment',today:2000000,years:5,infl:6,ret:9,saved:0,links:[{k:'a:exa7',p:100},{k:'a:exa8',p:100},{k:'a:exa1',p:50}]},
-    {id:uid(),name:'Family trip abroad',today:400000,years:2,infl:6,ret:6,saved:30000,links:[{k:'c:ex2',p:50}]}
+    {id:euid(),name:'Child education',today:2500000,years:12,infl:9,ret:12,saved:0,links:[{k:'a:exa2',p:100},{k:'a:exa3',p:100}]},
+    {id:euid(),name:'Home down payment',today:2000000,years:5,infl:6,ret:9,saved:0,links:[{k:'a:exa7',p:100},{k:'a:exa8',p:100},{k:'a:exa1',p:50}]},
+    {id:euid(),name:'Family trip abroad',today:400000,years:2,infl:6,ret:6,saved:30000,links:[{k:'c:ex2',p:50}]}
   ];
   s.safety.term=15000000; s.safety.health=1000000;
   return s;
+}
+function isSampleId(id){return /^ex(_|\d+$|a\d+$)/.test(String(id||''))}
+function hasCustomData(){
+  var chk=function(arr){return (arr||[]).some(function(x){return x&&x.id&&!isSampleId(x.id)})};
+  return chk(S.assets)||chk(S.accounts)||chk(S.liabs)||chk(S.lent)||chk(S.flows)||chk(S.goals)||chk(S.budgets)||chk(S.recur);
 }
 
 /* ---------- derived numbers ---------- */
@@ -1769,6 +1774,125 @@ function maturityAlerts(){
   soon.sort(function(x,y){return (x.fc.daysLeft||0)-(y.fc.daysLeft||0)});
   return {fds:fds,chits:chits,matured:matured,soon:soon,chitDue:chitDue,urgentCount:matured.length+soon.length+chitDue.length};
 }
+function addDaysISO(iso,days){
+  var p=String(normISODate(iso)||today()).split('-').map(Number);
+  return isoDate(new Date(p[0],p[1]-1,p[2]+(days||0)));
+}
+function upcoming30Days(){
+  var t0=today(), t30=addDaysISO(t0,30), curM=monthKey(t0), nxtM=shiftMonth(curM,1), evs=[];
+  var linkedLiab={};
+  (S.recur||[]).forEach(function(r){
+    if(r.active===false)return;
+    if(r.liabId)linkedLiab[r.liabId]=1;
+    [curM,nxtM].forEach(function(m){
+      var dStr=m+'-'+pad(Math.min(Math.max(1,r.day||1),daysInMonth(m)));
+      if(dStr<t0||dStr>t30)return;
+      if(dStr===t0&&r.lastRun===curM)return;
+      var dir=r.type==='inc'?'in':'out', isTrf=(r.type==='trf');
+      evs.push({d:dStr,kind:r.type,title:r.note||r.cat||'Recurring',sub:(r.type==='inc'?'Expected income':isTrf?'Transfer / Bill':r.type==='inv'?'SIP / Recurring inv.':'Recurring bill'),amt:r.amt||0,dir:dir,isTrf:isTrf,href:'#cashflow',ico:(isTrf?'swap':catIcon(r.type,r.cat))});
+    });
+  });
+  (S.liabs||[]).forEach(function(l){
+    if(!(l.val>0)||!(l.emi>0)||l.type==='gold'||linkedLiab[l.id])return;
+    var day=l.start&&l.start.length>=10?Math.max(1,Math.min(28,+l.start.slice(8,10)||5)):5;
+    [curM,nxtM].forEach(function(m){
+      var dStr=m+'-'+pad(Math.min(day,daysInMonth(m)));
+      if(dStr<t0||dStr>t30)return;
+      evs.push({d:dStr,kind:'emi',title:'EMI · '+l.name,sub:'Loan installment',amt:Math.round(l.emi),dir:'out',href:'#liabilities',act:'open-payemi',aid:l.id,ico:ltypeOf(l.type).i});
+    });
+  });
+  (S.assets||[]).forEach(function(a){
+    if(isChitAsset(a)){
+      var cc=chitCalc(a);
+      if(cc.hasTerms&&cc.nextDueDate&&cc.nextDueDate<=t30){
+        var cAmt=Math.round((cc.prizedInst>0&&cc.isPrized)?cc.prizedInst:(cc.avgPaid>0?cc.avgPaid:cc.baseInst));
+        if(cAmt>0)evs.push({d:cc.nextDueDate,kind:'chit',title:a.name+' #'+cc.nextMonth,sub:(cc.nextDueDate<t0?'Chit overdue':'Chit installment'),amt:cAmt,dir:'out',href:'#maturity',act:'open-chitpay',aid:a.id+'|'+cc.nextMonth,ico:'coin',overdue:cc.nextDueDate<t0});
+      }
+    }
+    if(isFDAsset(a)){
+      var fc=fdCalc(a);
+      if(fc.hasTerms&&!fc.settled&&fc.matDate&&fc.matDate>=t0&&fc.matDate<=t30){
+        evs.push({d:fc.matDate,kind:'fd',title:'Maturity · '+a.name,sub:'FD/RD payout due',amt:Math.round(inr(fc.maturityVal,a.cur)),dir:'in',href:'#maturity',act:'open-fdsettle',aid:a.id,ico:'bank'});
+      }
+    }
+  });
+  evs.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+  var inTot=0, outTot=0, liqCash=0;
+  evs.forEach(function(e){if(e.isTrf)return;if(e.dir==='in')inTot+=e.amt;else outTot+=e.amt});
+  (S.accounts||[]).forEach(function(a){if(a.type!=='card')liqCash+=Math.max(0,accBal(a))});
+  return {events:evs,inTot:inTot,outTot:outTot,net:inTot-outTot,liqCash:liqCash,covered:liqCash>=outTot};
+}
+function taxSummary(){
+  var tNow=today(), yr=+tNow.slice(0,4), mo=+tNow.slice(5,7);
+  var fyStart=mo>=4?yr:yr-1, fyLbl='FY '+fyStart+'–'+String(fyStart+1).slice(2);
+  var fyStartISO=fyStart+'-04-01', fyEndISO=(fyStart+1)+'-03-31';
+  var daysLeft=Math.max(0,daysBetweenISO(tNow,fyEndISO));
+  var ltcg=0, stcg=0, undatedGain=0, rows=[];
+  (S.assets||[]).forEach(function(a){
+    if(['eq','mf','gl','gold'].indexOf(a.cls)<0)return;
+    var cv=inr(a.val,a.cur), iv=inr(a.inv,a.cur);
+    if(!(iv>0))return;
+    var gain=cv-iv, ltDays=(a.cls==='eq'||a.cls==='mf')?365:730;
+    var aLtcg=0, aStcg=0, aUn=0;
+    var buys=(Array.isArray(a.lots)?a.lots:[]).filter(function(l){return (l.kind==='buy'||l.kind==='epf')&&l.amt>0&&l.d});
+    var buySum=buys.reduce(function(s,l){return s+l.amt},0);
+    if(buys.length&&buySum>0){
+      var ltShare=0, stShare=0;
+      buys.forEach(function(l){
+        var age=daysBetweenISO(normISODate(l.d),tNow);
+        if(age>ltDays)ltShare+=l.amt/buySum; else stShare+=l.amt/buySum;
+      });
+      aLtcg=Math.round(gain*ltShare); aStcg=Math.round(gain*stShare);
+    }else if(a.bd){
+      var age0=daysBetweenISO(normISODate(a.bd),tNow);
+      if(age0>ltDays)aLtcg=Math.round(gain); else aStcg=Math.round(gain);
+    }else{
+      aUn=Math.round(gain);
+    }
+    ltcg+=aLtcg; stcg+=aStcg; undatedGain+=aUn;
+    rows.push({id:a.id,name:a.name,cls:a.cls,inv:Math.round(iv),val:Math.round(cv),gain:Math.round(gain),ltcg:aLtcg,stcg:aStcg,undated:aUn,ltDays:ltDays});
+  });
+  rows.sort(function(a,b){return b.ltcg-a.ltcg||b.gain-a.gain});
+  var ltcgEx=125000, harvestFree=Math.min(ltcgEx,Math.max(0,ltcg)), harvestRoom=Math.max(0,ltcgEx-Math.max(0,ltcg));
+  var estLtcgTax=ltcg>ltcgEx?Math.round((ltcg-ltcgEx)*0.125):0;
+  var fdFyInt=0, fdAnnualProj=0, fdCount=0;
+  (S.assets||[]).forEach(function(a){
+    if(!isFDAsset(a))return;
+    var fc=fdCalc(a);
+    if(!fc.hasTerms)return;
+    fdCount++;
+    fdFyInt+=Math.round(inr(fc.accruedInt,a.cur));
+    fdAnnualProj+=Math.round(inr(fc.principal*(fc.rate/100),a.cur));
+  });
+  var c80Ep=0, c80Elss=0, c80Ppf=0, nps80ccd=0;
+  (S.assets||[]).forEach(function(a){
+    var nm=String(a.name||'');
+    var fyBuy=(Array.isArray(a.lots)?a.lots:[]).filter(function(l){return (l.kind==='buy'||l.kind==='epf')&&l.d>=fyStartISO&&l.d<=fyEndISO}).reduce(function(s,l){return s+Math.max(0,l.amt)},0);
+    if(!(fyBuy>0))return;
+    if(a.cls==='ret'){
+      if(/\bnps\b/i.test(nm))nps80ccd+=fyBuy;
+      else if(/\bppf\b/i.test(nm))c80Ppf+=fyBuy;
+      else c80Ep+=fyBuy;
+    }else if(a.cls==='mf'&&/elss|tax\s*sav/i.test(nm)){
+      c80Elss+=fyBuy;
+    }
+  });
+  (S.flows||[]).forEach(function(f){
+    if(f.d<fyStartISO||f.d>fyEndISO||f.assetId)return;
+    var txt=((f.cat||'')+' '+(f.note||'')).toLowerCase();
+    if(f.type==='inv'){
+      if(/\bnps\b/.test(txt))nps80ccd+=(f.amt||0);
+      else if(/\belss\b|tax\s*sav/.test(txt))c80Elss+=(f.amt||0);
+      else if(/\bppf\b/.test(txt))c80Ppf+=(f.amt||0);
+      else if(/\bepf\b|\bvpf\b/.test(txt))c80Ep+=(f.amt||0);
+    }else if(f.type==='exp'&&f.cat==='Insurance'&&/term|life|lic/.test(txt)){
+      c80Elss+=(f.amt||0);
+    }
+  });
+  var sec80cTotal=Math.round(c80Ep+c80Elss+c80Ppf), sec80cCap=150000, sec80cRoom=Math.max(0,sec80cCap-sec80cTotal);
+  var sec80ccdCap=50000, npsRoom=Math.max(0,sec80ccdCap-Math.round(nps80ccd));
+  return {fyLbl:fyLbl,fyStartISO:fyStartISO,fyEndISO:fyEndISO,daysLeft:daysLeft,ltcg:Math.round(ltcg),stcg:Math.round(stcg),undatedGain:Math.round(undatedGain),ltcgEx:ltcgEx,harvestFree:Math.round(harvestFree),harvestRoom:Math.round(harvestRoom),estLtcgTax:estLtcgTax,rows:rows,fdFyInt:fdFyInt,fdAnnualProj:fdAnnualProj,fdCount:fdCount,c80Ep:Math.round(c80Ep),c80Elss:Math.round(c80Elss),c80Ppf:Math.round(c80Ppf),sec80cTotal:sec80cTotal,sec80cCap:sec80cCap,sec80cRoom:sec80cRoom,nps80ccd:Math.round(nps80ccd),sec80ccdCap:sec80ccdCap,npsRoom:npsRoom};
+}
 function portfolioPeriod(list,monthsBack){
   var src=list||S.assets;
   if(monthsBack==null){var pf=portfolio(src);return {gain:pf.ret,pct:pf.pct,est:false,has:pf.n>0}}
@@ -2158,7 +2282,7 @@ function paceChart(k,accF,catF){
 }
 
 /* ---------- views ---------- */
-var NAVICON={overview:'bars',analytics:'activity',assets:'trend',maturity:'cal',liabilities:'card',accounts:'bank',cashflow:'wallet',budgets:'pie',goals:'target',health:'shield',allocation:'percent',lent:'user',settings:'gear',news:'spark'};
+var NAVICON={overview:'bars',analytics:'activity',assets:'trend',maturity:'cal',liabilities:'card',accounts:'bank',cashflow:'wallet',budgets:'pie',goals:'target',health:'shield',tax:'percent',allocation:'percent',lent:'user',settings:'gear',news:'spark'};
 function navLink(v,bdg){return '<a href="#'+v+'" title="'+esc(VIEWNAMES[v])+'" aria-label="'+esc(VIEWNAMES[v])+'"'+(ui.view===v?' aria-current="page"':'')+'><span class="nl">'+ic(NAVICON[v])+'<span>'+esc(VIEWNAMES[v])+'</span></span>'+(bdg||'')+'</a>'}
 function isDark(){return document.documentElement.getAttribute('data-theme')==='dark'}
 function curTheme(){return document.documentElement.getAttribute('data-theme')||'system'}
@@ -2212,7 +2336,7 @@ function sidebar(){
     '<button type="button" class="side-find" data-act="open-cmd" aria-label="Find a page (Ctrl+K)" title="Find a page (Ctrl+K)"><span>'+ic('search')+'<span class="sf-t">Find a page</span></span><kbd>Ctrl K</kbd></button>'+
     '<div class="nav-grp">Pulse</div><nav aria-label="Overview and cash">'+['overview','analytics','cashflow','budgets'].map(glink).join('')+'</nav>'+
     '<div class="nav-grp">Net worth</div><nav aria-label="Assets and accounts">'+['assets','maturity','liabilities','accounts','lent'].map(glink).join('')+'</nav>'+
-    '<div class="nav-grp">Planning</div><nav aria-label="Planning">'+['health','goals','allocation'].map(glink).join('')+'</nav>'+
+    '<div class="nav-grp">Planning</div><nav aria-label="Planning">'+PLANNAV.map(glink).join('')+'</nav>'+
     '<div class="foot">'+appear+'<nav aria-label="More">'+FOOTNAV.map(glink).join('')+'</nav>'+sideAccount()+'<div class="status" id="status" role="status">'+esc(statusTxt)+'</div></div></aside>';
 }
 function mobileHead(){
@@ -2255,7 +2379,11 @@ function mobCard(o){
   '</div>';
 }
 function banner(){
-  return S.examples?'<div class="banner"><span>Previewing sample figures so you can explore every view.</span><button class="btn sm" data-act="clear-ex">Clear examples and start my own</button></div>':'';
+  if(!S.examples)return '';
+  if(hasCustomData()){
+    return '<div class="banner"><span>You have your own entries alongside sample figures.</span><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="keep-mine">Remove samples &amp; keep mine</button><button class="btn ghost sm" data-act="clear-ex">Clear all &amp; start empty</button></div></div>';
+  }
+  return '<div class="banner"><span>Previewing sample figures so you can explore every view.</span><button class="btn sm" data-act="clear-ex">Clear examples and start my own</button></div>';
 }
 function topSpendRows(cats,ms,prevMs,cmax,withShare){
   return cats.map(function(c){
@@ -2329,6 +2457,14 @@ function vOverview(){
     '<div class="g3 stat3" style="grid-template-columns:repeat(auto-fit,minmax(96px,1fr))"><div class="tile-link" role="button" tabindex="0" data-act="go-type" data-v="inc" title="View income in Cashflow"><p class="muted sm">Income</p><div class="mid">'+fmtC(ms.inc)+'</div></div><div class="tile-link" role="button" tabindex="0" data-act="go-type" data-v="exp" title="View spending in Cashflow"><p class="muted sm">Spending</p><div class="mid">'+fmtC(ms.exp)+'</div></div><div class="tile-link" role="button" tabindex="0" data-act="go-type" data-v="all" title="Open Cashflow"><p class="muted sm">Saved</p><div class="mid '+(ms.inc-ms.exp>=0?'good':'bad')+'">'+fmtC(ms.inc-ms.exp)+'</div></div></div>'+
     (cats.length?'<p class="muted sm" style="margin:16px 0 8px">Top spending · tap to filter</p>'+topSpendRows(cats,ms,prevMs,cmax,false):'<p class="muted" style="margin-top:14px">No spending logged this month.</p>')+'</div>'+
     '<div class="card ov-tips"><h2>Next steps</h2>'+(tips.length?tips.map(function(x){return '<a class="tip '+x.tone+'" href="'+x.href+'"><span class="ico">'+ic(x.icon)+'</span><span><b>'+esc(x.title)+'</b><span class="t">'+esc(x.text)+'</span></span></a>'}).join(''):'<p class="muted">Nothing needs attention right now. Keep logging and this list updates itself.</p>')+'</div></div>';
+  var up30=upcoming30Days(), t0Up=today();
+  var up30Rows=up30.events.slice(0,6).map(function(e){
+    var dDiff=daysBetweenISO(t0Up,e.d), dTag=e.overdue?'Overdue':dDiff===0?'Today':dDiff===1?'Tomorrow':'In '+dDiff+'d';
+    var actH=e.act?'<button type="button" class="btn ghost sm" data-act="'+esc(e.act)+'" data-id="'+esc(e.aid||'')+'">Log</button>':'';
+    return '<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line);gap:10px"><span class="cell" style="min-width:0;flex:1"><span class="ico sm" style="color:var('+(e.dir==='in'?'--good':'--c1')+')">'+ic(e.ico||'cal')+'</span><span class="min0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><a href="'+esc(e.href)+'" style="color:inherit;text-decoration:none">'+esc(e.title)+'</a></b><span class="muted sm">'+esc(fmtDate(e.d))+' · '+esc(dTag)+' · '+esc(e.sub)+'</span></span></span><span class="row" style="gap:8px;flex:none"><span class="mono '+(e.isTrf?'muted':e.dir==='in'?'good':'bad')+'">'+(e.dir==='in'?'+':'−')+fmtINR(e.amt)+'</span>'+actH+'</span></div>';
+  }).join('');
+  out+='<div class="card"><div class="row"><div><h2>Upcoming 30 days</h2><p class="muted sm">Scheduled EMIs, SIPs, recurring bills, Chits &amp; FD maturities</p></div>'+(up30.events.length?'<span class="pill '+(up30.covered?'good':'warn')+'">'+(up30.covered?'Liquid cash '+fmtC(up30.liqCash)+' covers bills':'Liquid cash '+fmtC(up30.liqCash)+' vs '+fmtC(up30.outTot)+' due')+'</span>':'')+'</div>'+
+    (up30.events.length?'<div class="nw-stats" style="margin:8px 0 6px"><span>Expected inflows: <b class="good">+'+fmtINR(up30.inTot)+'</b></span><span>Due outflows: <b class="bad">−'+fmtINR(up30.outTot)+'</b></span><span>Net 30d impact: <b class="'+(up30.net>=0?'good':'bad')+'">'+(up30.net>=0?'+':'−')+fmtINR(Math.abs(up30.net))+'</b></span></div><div>'+up30Rows+'</div>'+(up30.events.length>6?'<p class="muted sm" style="margin-top:8px">+'+(up30.events.length-6)+' more scheduled item'+(up30.events.length-6===1?'':'s')+' across Cashflow, Liabilities &amp; Tracker.</p>':''):'<p class="muted" style="margin-top:8px">No upcoming EMIs, Chits, FD maturities, or active recurring rules in the next 30 days.</p>')+'</div>';
   out+='<div class="sec-div desk-only">Protection &amp; goals</div>';
   out+='<div class="g2 ov-g2"><div class="card ov-safety"><div class="row"><h2>Protection &amp; runway</h2><a class="sm" href="#health">Financial health</a></div>'+
     (h.score==null?'<p class="muted">Log some spending and income to score your protection.</p>':'<div class="row"><div class="mid">'+h.score+'<span class="muted sm"> / 100</span></div><span class="pill '+hb[0]+'">'+hb[1]+'</span></div>'+
@@ -2562,7 +2698,7 @@ function vAssets(){
   if(ui.clsView&&ADDABLE.indexOf(ui.clsView)>=0)return vAssetClass(ui.clsView);
   var pf=portfolio(), t=totals(), cl=byClass(), ta=S.assets.reduce(function(s,x){return s+inr(x.val,x.cur)},0);
   var parts=CLS.map(function(c){return {k:c.k,n:c.n,v:cl[c.k],c:c.c}}).filter(function(p){return p.v>0}).sort(function(a,b){return b.v-a.v});
-  var acls=ui.assetCls||'all', fAssets=filteredAssets();
+  var acls=ui.assetCls||'all', fAssets=filteredAssets(), aTab=ui.assetTab||'holdings';
   var usedCls=[]; ADDABLE.forEach(function(k){if(S.assets.some(function(a){return a.cls===k}))usedCls.push(k)});
   var ar=assetRowsHtml(fAssets,true), mar=assetMobHtml(fAssets,ta);
   var cls=ADDABLE.map(function(k){var list=S.assets.filter(function(a){return a.cls===k});var pfC=portfolio(list), all=list.reduce(function(s,x){return s+inr(x.val,x.cur)},0);return {k:k,cnt:list.length,all:all,inv:pfC.inv,cur:pfC.cur,n:pfC.n,pct:pfC.pct,amt:pfC.ret,cagr:pfC.cagr}}).filter(function(x){return x.cnt>0});
@@ -2573,10 +2709,11 @@ function vAssets(){
   var spParts=parts.map(function(p){return {n:p.n,c:p.c,pct:t.a>0?p.v/t.a*100:0}});
   var invShare=pf.cur>0&&pf.ret>0?Math.min(95,Math.max(5,pf.inv/pf.cur*100)):100;
   var filterBar=S.assets.length>1?'<div class="cf-toolbar"><div class="txn-search">'+ic('search')+'<input class="in" type="search" id="asset-q" data-act="asset-q" placeholder="Search holdings…" value="'+esc(ui.assetQ||'')+'" aria-label="Search holdings"></div><div class="chips"><button type="button" class="chip" data-act="asset-cls" data-v="all" aria-pressed="'+(acls==='all')+'">All</button>'+usedCls.map(function(k){return '<button type="button" class="chip" data-act="asset-cls" data-v="'+k+'" aria-pressed="'+(acls===k)+'">'+esc(clsOf(k).n)+'</button>'}).join('')+'</div></div>':'';
-  var hero='<div class="card mob-hero-good"><h2>Total assets</h2><div class="hero2 hero-3"><div><div class="big">'+fmtINR(t.a)+'</div><p class="muted sm" style="margin-top:6px">'+fmtC(t.a)+' across '+parts.length+' asset class'+(parts.length===1?'':'es')+'</p>'+(pf.pct==null?'':'<p class="mono sm '+(pf.ret>=0?'good':'bad')+'" style="margin-top:8px">'+sp(pf.pct)+' return ('+(pf.ret>=0?'+':'−')+fmtC(Math.abs(pf.ret))+')</p>')+(pf.n>0&&pf.ret>0?'<div class="stack" style="margin-top:10px;height:7px" title="Invested vs Profit"><span style="width:'+invShare.toFixed(1)+'%;background:var(--c4)"></span><span style="width:'+(100-invShare).toFixed(1)+'%;background:var(--good)"></span></div><p class="muted sm" style="margin-top:4px">Principal '+pc(invShare/100,0)+' · Gains '+pc((100-invShare)/100,0)+'</p>':'')+'</div><div>'+donut(parts,fmtC(t.a),'Total assets')+'</div><div class="phone-only" style="margin:2px 0 4px">'+(parts.length?stackBar(spParts):'')+'</div><ul class="dlist">'+(parts.length?parts.map(function(p,idx){var hr=p.k==='cash'?'#accounts':p.k==='lent'?'#lent':'#assets/'+p.k;return '<li data-idx="'+idx+'"><span class="cell"><i class="dot" style="background:var('+p.c+')"></i><a href="'+hr+'" style="color:inherit;text-decoration:none">'+esc(p.n)+'</a></span><span class="mono">'+fmtC(p.v)+'</span><span class="mono muted">'+pc(p.v/t.a,0)+'</span></li>'}).join(''):'<li><span class="muted">Nothing added yet. Add an account or holding.</span></li>')+'</ul></div></div>';
+  var hero='<div class="card mob-hero-good"><div class="row" style="margin-bottom:8px"><h2>Total assets</h2><div class="seg-sm" role="tablist" aria-label="Assets sections"><button type="button" role="tab" data-act="asset-tab" data-v="holdings" aria-pressed="'+(aTab!=='allocation')+'">Holdings ('+S.assets.length+')</button><button type="button" role="tab" data-act="asset-tab" data-v="allocation" aria-pressed="'+(aTab==='allocation')+'">Allocation &amp; Rebalance</button></div></div><div class="hero2 hero-3"><div><div class="big">'+fmtINR(t.a)+'</div><p class="muted sm" style="margin-top:6px">'+fmtC(t.a)+' across '+parts.length+' asset class'+(parts.length===1?'':'es')+'</p>'+(pf.pct==null?'':'<p class="mono sm '+(pf.ret>=0?'good':'bad')+'" style="margin-top:8px">'+sp(pf.pct)+' return ('+(pf.ret>=0?'+':'−')+fmtC(Math.abs(pf.ret))+')</p>')+(pf.n>0&&pf.ret>0?'<div class="stack" style="margin-top:10px;height:7px" title="Invested vs Profit"><span style="width:'+invShare.toFixed(1)+'%;background:var(--c4)"></span><span style="width:'+(100-invShare).toFixed(1)+'%;background:var(--good)"></span></div><p class="muted sm" style="margin-top:4px">Principal '+pc(invShare/100,0)+' · Gains '+pc((100-invShare)/100,0)+'</p>':'')+'</div><div>'+donut(parts,fmtC(t.a),'Total assets')+'</div><div class="phone-only" style="margin:2px 0 4px">'+(parts.length?stackBar(spParts):'')+'</div><ul class="dlist">'+(parts.length?parts.map(function(p,idx){var hr=p.k==='cash'?'#accounts':p.k==='lent'?'#lent':'#assets/'+p.k;return '<li data-idx="'+idx+'"><span class="cell"><i class="dot" style="background:var('+p.c+')"></i><a href="'+hr+'" style="color:inherit;text-decoration:none">'+esc(p.n)+'</a></span><span class="mono">'+fmtC(p.v)+'</span><span class="mono muted">'+pc(p.v/t.a,0)+'</span></li>'}).join(''):'<li><span class="muted">Nothing added yet. Add an account or holding.</span></li>')+'</ul></div></div>';
   var hasMktTracked=S.assets.some(function(a){return (a.cls==='mf'&&a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&a.mfMeta.units>0)||(MKT_CLS.indexOf(a.cls)>=0&&a.mktMeta&&(a.mktMeta.symbol||a.mktMeta.coinId)&&a.mktMeta.units>0)});
   var lastMktDt='';try{lastMktDt=localStorage.getItem('kb-mkt-date')||''}catch(e){}
   var mktNoteH=ui.navSync&&ui.navSync.msg?esc(ui.navSync.msg):(hasMktTracked?('Auto-updates daily on first open'+(lastMktDt?' · Last synced '+esc(fmtDate(lastMktDt)):'')):'');
+  if(aTab==='allocation')return '<div class="stack-v">'+hero+vAllocation()+'</div>';
   return '<div class="stack-v">'+hero+
   '<div class="g3 mob-2col"><div class="card"><h2>Invested</h2><div class="mid" style="margin-top:12px">'+(pf.n?fmtINR(pf.inv):'–')+'</div><p class="muted sm">'+fmtC(pf.inv)+'</p></div>'+
   '<div class="card"><h2>Current value</h2><div class="mid" style="margin-top:12px">'+fmtINR(ta)+'</div><p class="muted sm">'+S.assets.length+' holdings, '+fmtC(ta)+'</p></div>'+
@@ -2692,7 +2829,7 @@ function vSettings(){
   '<div class="card"><div class="row"><h2>Export &amp; backups</h2><div class="qa"><button class="btn ghost sm" data-act="exp-csv-flows">'+ic('download')+'Transactions CSV</button><button class="btn ghost sm" data-act="exp-csv-nw">'+ic('download')+'Holdings CSV</button><button class="btn ghost sm" data-act="exp-json">'+ic('download')+'Download JSON</button><button class="btn ghost sm" data-act="copy-exp">'+ic('copy')+'Copy</button></div></div><p class="muted sm" style="margin:8px 0">Download spreadsheets for tax &amp; Excel, or keep a full JSON backup file.</p><textarea id="exp" readonly aria-label="Your data as text">'+esc(json)+'</textarea></div>'+
   '<div class="card"><h2>Restore from backup &amp; import statements</h2><div class="qa" style="margin-bottom:10px"><button class="btn ghost sm" data-act="imp-file-btn">'+ic('download')+'Restore .json backup</button><button class="btn ghost sm" data-act="open-stmt">'+ic('upload')+'Import bank / card statement (CSV, XLSX, PDF, SMS)</button></div><textarea id="imp" placeholder="Or paste JSON backup text here" aria-label="Paste backup"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="import">Restore</button><span class="sm '+(ui.note.indexOf('Could')===0?'bad':'good')+'" role="status">'+esc(ui.note)+'</span></div><p class="muted sm" style="margin-top:8px">Restoring JSON replaces everything currently in the app. Statement import adds selected transactions to Cashflow.</p></div>'+
   '<div class="card"><h2>Start over</h2><p class="muted sm" style="margin-bottom:10px">Load the example figures to explore, or clear everything and begin with your own.</p><div class="qa"><button class="btn ghost" data-act="load-ex">Load example data</button><button class="btn danger" data-act="ask-reset">Delete all my data</button></div></div>'+
-  '<div class="card"><h2>About your data</h2><p class="sm" style="color:var(--ink-2)">A ledger-first personal finance app with auto net worth snapshots, CSV/XLSX/PDF/SMS statement import, loan EMI schedules, financial health analytics, and goal projections. Your figures stay in this browser'+(g.state!=='off'?' and back up to your Google Drive app folder when signed in.':' until you export or clear them.')+'</p></div></div>';
+  '<div class="card"><h2>About your data</h2><p class="sm" style="color:var(--ink-2)">A ledger-first personal finance app with auto net worth snapshots, live MF/Stock/ETF valuation sync, CAS &amp; EPF passbook importers, loan EMI &amp; Chit schedules, financial health analytics, and Indian FY tax planning. Your figures stay in this browser'+(g.state!=='off'?' and back up to your Google Drive app folder when signed in.':' until you export or clear them.')+'</p><p class="sm" style="margin-top:8px"><a href="#news">Release notes &amp; What’s new ›</a></p></div></div>';
 }
 
 function vNews(){
@@ -3201,11 +3338,49 @@ function vAllocation(){
   '<p class="muted sm" style="margin-top:10px">A class is on target when it is within 2 points. Suggested moves are the rupee amount needed to match your target at today\'s total.</p></div></div>';
 }
 
+function vTax(){
+  var tx=taxSummary();
+  var pct80c=Math.min(100,tx.sec80cTotal/tx.sec80cCap*100), pctNps=Math.min(100,tx.nps80ccd/tx.sec80ccdCap*100), pctLtcg=Math.min(100,Math.max(0,tx.ltcg)/tx.ltcgEx*100);
+  var fdOver=(tx.fdAnnualProj>=40000);
+  var cgRows=tx.rows.map(function(r){
+    var c=clsOf(r.cls), gt=r.gain>=0?'good':'bad';
+    return '<tr><td><div class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><div><b>'+esc(r.name)+'</b><span class="muted sm" style="display:block">'+esc(c.n)+' · LTCG &gt;'+(r.ltDays===365?'12m':'24m')+'</span></div></div></td><td class="r mono">'+fmtINR(r.inv)+'</td><td class="r mono">'+fmtINR(r.val)+'</td><td class="r mono '+(r.ltcg>0?'good':r.ltcg<0?'bad':'')+'">'+(r.ltcg?(r.ltcg>0?'+':'−')+fmtINR(Math.abs(r.ltcg)):'–')+'</td><td class="r mono '+(r.stcg>0?'warn':r.stcg<0?'bad':'')+'">'+(r.stcg?(r.stcg>0?'+':'−')+fmtINR(Math.abs(r.stcg)):'–')+'</td><td class="r mono '+gt+'">'+(r.gain>=0?'+':'−')+fmtINR(Math.abs(r.gain))+(r.undated&&!r.ltcg&&!r.stcg?'<span class="muted sm" style="display:block">Add buy date</span>':'')+'</td></tr>';
+  }).join('');
+  var cgMob=tx.rows.map(function(r){
+    var c=clsOf(r.cls);
+    return mobCard({ico:c.i,col:c.c,title:r.name,sub:esc(c.n)+' · Cost '+fmtC(r.inv),val:(r.gain>=0?'+':'−')+fmtINR(Math.abs(r.gain)),tone:r.gain>=0?'good':'bad',rsub:r.ltcg?'LTCG '+(r.ltcg>0?'+':'−')+fmtC(Math.abs(r.ltcg)):r.stcg?'STCG '+(r.stcg>0?'+':'−')+fmtC(Math.abs(r.stcg)):'Add buy date'});
+  }).join('');
+  return '<div class="stack-v">'+
+  '<div class="card mob-hero-accent"><div class="row"><div><h2>Indian FY Tax &amp; Capital Gains Planner</h2><h3 style="margin-top:2px">'+esc(tx.fyLbl)+' · '+tx.daysLeft+' days left before 31 Mar</h3></div><a class="btn ghost sm" href="#assets">Review holdings ›</a></div>'+
+  '<div class="an-kpis" style="margin-top:12px">'+
+    '<div class="card an-kpi" style="padding:12px 14px"><h2>Unrealized LTCG</h2><div class="mid '+(tx.ltcg>=0?'good':'bad')+'">'+(tx.ltcg>=0?'+':'−')+fmtINR(Math.abs(tx.ltcg))+'</div><p class="muted sm">'+(tx.ltcg<=tx.ltcgEx?(fmtINR(tx.harvestRoom)+' tax-free room left'):('Est. 12.5% tax above ₹1.25L: '+fmtINR(tx.estLtcgTax)))+'</p></div>'+
+    '<div class="card an-kpi" style="padding:12px 14px"><h2>Unrealized STCG</h2><div class="mid '+(tx.stcg>0?'warn':'')+'">'+(tx.stcg>=0?'+':'−')+fmtINR(Math.abs(tx.stcg))+'</div><p class="muted sm">Listed Eq/MF taxed at 20%</p></div>'+
+    '<div class="card an-kpi" style="padding:12px 14px"><h2>Sec 80C ('+esc(tx.fyLbl)+')</h2><div class="mid">'+fmtINR(tx.sec80cTotal)+'</div><p class="muted sm">'+(tx.sec80cRoom>0?(fmtINR(tx.sec80cRoom)+' left of ₹1.50 L (Old Regime)'):'₹1.50 L limit utilized')+'</p></div>'+
+    '<div class="card an-kpi" style="padding:12px 14px"><h2>FD / RD interest est.</h2><div class="mid '+(fdOver?'warn':'')+'">'+fmtINR(tx.fdAnnualProj)+'/yr</div><p class="muted sm">'+(tx.fdCount?(fdOver?'Above ₹40k bank TDS limit':'Below ₹40k bank TDS limit'):'No active FDs / RDs')+'</p></div>'+
+  '</div></div>'+
+  '<div class="g2">'+
+    '<div class="card"><h2>Sec 112A Tax-Free LTCG Harvesting (₹1.25 L)</h2><p class="muted sm" style="margin:4px 0 10px">Book up to ₹1,25,000 of long-term equity / equity MF gains per FY at 0% tax and immediately reinvest to step up your cost basis.</p>'+
+      '<div class="row sm"><span>Taxable LTCG bucket used</span><span class="mono">'+(tx.ltcg>0?fmtINR(tx.harvestFree):'₹0')+' / ₹1,25,000</span></div>'+
+      '<div class="bar '+(tx.ltcg>tx.ltcgEx?'warn':'good')+'" style="margin:6px 0 10px"><i style="width:'+pctLtcg.toFixed(1)+'%"></i></div>'+
+      '<p class="sm muted">'+(tx.ltcg<=0?'No positive LTCG ready to harvest right now.':tx.ltcg<=tx.ltcgEx?('You can harvest up to <b>'+fmtINR(tx.harvestFree)+'</b> tax-free right now (plus <b>'+fmtINR(tx.harvestRoom)+'</b> spare exemption room this FY).'):('Unrealized LTCG exceeds ₹1.25 L — booking only ₹1.25 L keeps LTCG tax at ₹0 this FY.'))+'</p>'+
+    '</div>'+
+    '<div class="card"><h2>Sec 80C &amp; 80CCD(1B) Deductions ('+esc(tx.fyLbl)+')</h2>'+
+      '<div style="margin-top:8px"><div class="row sm"><span>Sec 80C (EPF/VPF '+fmtC(tx.c80Ep)+' · PPF '+fmtC(tx.c80Ppf)+' · ELSS '+fmtC(tx.c80Elss)+')</span><span class="mono">'+fmtINR(tx.sec80cTotal)+' / ₹1.50 L</span></div><div class="bar good" style="margin:6px 0 12px"><i style="width:'+pct80c.toFixed(1)+'%"></i></div></div>'+
+      '<div><div class="row sm"><span>Sec 80CCD(1B) NPS self-contribution</span><span class="mono">'+fmtINR(tx.nps80ccd)+' / ₹50,000</span></div><div class="bar" style="margin:6px 0 10px"><i style="width:'+pctNps.toFixed(1)+'%"></i></div></div>'+
+      '<p class="sm muted">Computed from dated lots &amp; cashflows between '+esc(fmtDate(tx.fyStartISO))+' and '+esc(fmtDate(tx.fyEndISO))+'. Sec 80C / 80CCD(1B) apply under the Old Tax Regime; Sec 112A ₹1.25L exemption applies to both regimes.</p>'+
+    '</div>'+
+  '</div>'+
+  '<div class="card"><div class="row"><h2>Equity, MF &amp; Gold Capital Gains Exposure</h2><span class="muted sm">Estimated unrealized split</span></div>'+
+    (tx.rows.length?'<div class="scroll desk-only"><table class="tbl" style="min-width:660px"><thead><tr><th>Holding</th><th class="r">Invested</th><th class="r">Current</th><th class="r">Est. LTCG</th><th class="r">Est. STCG</th><th class="r">Total gain</th></tr></thead><tbody>'+cgRows+'</tbody></table></div><div class="mob-block mob-list">'+cgMob+'</div>':'<p class="muted">Add Equity, Mutual Fund, Gold, or International holdings with invested cost &amp; buy dates to analyze LTCG vs STCG exposure.</p>')+
+  '</div>'+
+  '</div>';
+}
+
 /* ---------- render ---------- */
 function render(){
   if(ctip)ctip.hidden=true;
   var v=ui.view;
-  var body=v==='accounts'?vAccounts():v==='analytics'?vAnalytics():v==='assets'?vAssets():v==='maturity'?vMaturity():v==='liabilities'?vLiab():v==='budgets'?vBudgets():v==='settings'?vSettings():v==='news'?vNews():v==='cashflow'?vCashflow():v==='lent'?vLent():v==='goals'?vGoals():v==='health'?vHealth():v==='allocation'?vAllocation():vOverview();
+  var body=v==='accounts'?vAccounts():v==='analytics'?vAnalytics():v==='assets'?vAssets():v==='maturity'?vMaturity():v==='liabilities'?vLiab():v==='budgets'?vBudgets():v==='settings'?vSettings():v==='news'?vNews():v==='cashflow'?vCashflow():v==='lent'?vLent():v==='goals'?vGoals():v==='health'?vHealth():v==='tax'?vTax():v==='allocation'?vAssets():vOverview();
   app.innerHTML=banner()+'<div class="shell"><div class="side-sp"></div>'+sidebar()+mobileHead()+'<main class="main">'+desktopHead()+'<div class="main-in">'+body+'</div></main>'+bottomNav()+'</div>';
 }
 function setStatus(t){statusTxt=t;var el=document.getElementById('status');if(el)el.textContent=t}
@@ -3213,6 +3388,8 @@ function route(){
   var h=location.hash.slice(1);
   if(h==='holdings')h='assets';
   if(h==='safety')h='health';
+  if(h==='allocation'){ui.view='assets';ui.clsView='';ui.assetTab='allocation';return}
+  if(h==='assets')ui.assetTab='holdings';
   if(h.indexOf('assets/')===0){
     var ck=h.slice(7);
     if(ADDABLE.indexOf(ck)>=0){ui.view='assets';ui.clsView=ck;return}
@@ -4652,6 +4829,7 @@ app.addEventListener('click',function(e){
   if(act==='nw-range'){ui.nwRange=b.dataset.v||'all';render();return}
   if(act==='an-range'){ui.anRange=b.dataset.v||'6m';render();return}
   if(act==='an-tab'){ui.anTab=b.dataset.v||'spending';render();return}
+  if(act==='asset-tab'){ui.assetTab=b.dataset.v||'holdings';render();return}
   if(act==='an-clr'){ui.anAcc='';ui.anCat='';render();return}
   function goCashflow(tp,cat,q){
     if(ui.view==='overview'||ui.view==='budgets')ui.month=focusMonth();
@@ -4717,6 +4895,19 @@ app.addEventListener('click',function(e){
   else if(act==='m-next'){ui.month=shiftMonth(ui.month,1);ui.txnLim=10;render();return}
   else if(act==='m-now'){ui.month=monthKey(today());ui.txnLim=10;render();return}
   else if(act==='snap'){var t=totals(),d=today();S.snaps=S.snaps.filter(function(s){return s.d!==d});S.snaps.push({id:uid(),d:d,a:t.a,l:t.l});update(true);return}
+  else if(act==='keep-mine'){
+    ['accounts','lent','budgets','assets','liabs','snaps','flows','goals','recur'].forEach(function(k){
+      S[k]=(S[k]||[]).filter(function(x){return x&&!isSampleId(x.id)});
+    });
+    var ownMap=S.assets.reduce(function(m,a){m['a:'+a.id]=1;return m},{});
+    S.accounts.forEach(function(a){ownMap['c:'+a.id]=1});
+    S.goals.forEach(function(g){if(Array.isArray(g.links))g.links=g.links.filter(function(l){return ownMap[l.k]})});
+    if(!hasPortfolioData())S.safety=defaults().safety;
+    S.examples=false;
+    ui.month=focusMonth();
+    syncAutoSnapshots();
+    ui.note='Removed sample data and kept your entries.';
+  }
   else if(act==='clear-ex'){var keep=defaults();S.accounts=[];S.lent=[];S.budgets=[];S.assets=[];S.liabs=[];S.snaps=[];S.flows=[];S.goals=[];S.recur=[];S.safety=keep.safety;S.examples=false}
   else return;
   update();
