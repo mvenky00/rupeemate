@@ -1,0 +1,193 @@
+let amfiCache: { ts: number; text: string } | null = null;
+const CACHE_MS = 30 * 60 * 1000;
+const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; RupeeMate/1.0)' };
+
+async function getAMFIText(): Promise<string> {
+  if (amfiCache && Date.now() - amfiCache.ts < CACHE_MS) return amfiCache.text;
+  const r = await fetch('https://www.amfiindia.com/spages/NAVAll.txt', { headers: UA });
+  if (!r.ok) throw new Error('AMFI error ' + r.status);
+  const text = await r.text();
+  if (text && text.length > 1000) amfiCache = { ts: Date.now(), text };
+  return text;
+}
+
+async function lookupAMFI(wantIsin: Set<string>, wantCode: Set<string>) {
+  const byIsin: Record<string, Record<string, unknown>> = {};
+  const byCode: Record<string, Record<string, unknown>> = {};
+  if (!wantIsin.size && !wantCode.size) return { byIsin, byCode };
+  try {
+    const raw = await getAMFIText();
+    for (const line of raw.split(/\r?\n/)) {
+      if (!line || line.indexOf(';') < 0) continue;
+      const parts = line.split(';');
+      if (parts.length < 6) continue;
+      const code = parts[0].trim();
+      if (!/^\d{4,7}$/.test(code)) continue;
+      const nav = parseFloat(parts[parts.length - 2].trim());
+      const dateStr = parts[parts.length - 1].trim();
+      if (!isFinite(nav) || nav <= 0) continue;
+      const isins: string[] = [];
+      for (const f of [(parts[1] || '').toUpperCase(), (parts[2] || '').toUpperCase()]) {
+        const m = f.match(/INF[A-Z0-9]{9}/g);
+        if (m) isins.push(...m);
+      }
+      const hitCode = wantCode.has(code);
+      const hitIsins = isins.filter((x) => wantIsin.has(x));
+      if (!hitCode && !hitIsins.length) continue;
+      const entry = { isin: isins[0] || '', code, name: parts[3].trim(), nav, date: dateStr };
+      if (hitCode) byCode[code] = entry;
+      for (const ix of hitIsins) byIsin[ix] = { ...entry, isin: ix };
+    }
+  } catch (_) {}
+  for (const code of wantCode) {
+    if (byCode[code]) continue;
+    try {
+      const r = await fetch('https://api.mfapi.in/mf/' + encodeURIComponent(code) + '/latest', { headers: UA });
+      if (r.ok) {
+        const j = await r.json();
+        const d0 = j && j.data && j.data[0];
+        const meta = (j && j.meta) || {};
+        if (d0 && isFinite(parseFloat(d0.nav))) {
+          byCode[code] = {
+            isin: meta.isin_growth || meta.isin_div_reinvestment || '',
+            code,
+            name: meta.scheme_name || '',
+            nav: parseFloat(d0.nav),
+            date: d0.date || '',
+          };
+        }
+      }
+    } catch (_) {}
+  }
+  return { byIsin, byCode };
+}
+
+async function fetchYahooQuote(sym: string) {
+  try {
+    const r = await fetch(
+      'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=5d&interval=1d',
+      { headers: UA }
+    );
+    if (!r.ok) return null;
+    const j = await r.json();
+    const meta = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta;
+    if (!meta || !(meta.regularMarketPrice > 0)) return null;
+    const ts = meta.regularMarketTime ? new Date(meta.regularMarketTime * 1000).toISOString().slice(0, 10) : '';
+    return {
+      symbol: meta.symbol || sym,
+      price: Number(meta.regularMarketPrice),
+      prevClose: Number(meta.chartPreviousClose || meta.previousClose || 0),
+      currency: meta.currency || (sym.endsWith('.NS') || sym.endsWith('.BO') ? 'INR' : 'USD'),
+      exchange: meta.fullExchangeName || meta.exchangeName || '',
+      name: meta.shortName || meta.longName || sym,
+      date: ts,
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+export default async function market(request: Request): Promise<Response | void> {
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  const op = url.searchParams.get('op') || 'quotes';
+
+  try {
+    if (op === 'search') {
+      const q = (url.searchParams.get('q') || '').trim();
+      const kind = (url.searchParams.get('kind') || 'eq').trim().toLowerCase();
+      if (q.length < 2) return Response.json({ ok: true, items: [] });
+
+      if (kind === 'mf') {
+        const r = await fetch('https://api.mfapi.in/mf/search?q=' + encodeURIComponent(q), { headers: UA });
+        const arr = r.ok ? await r.json() : [];
+        const items = (Array.isArray(arr) ? arr : []).slice(0, 14).map((x: { schemeName: string; schemeCode: number }) => ({
+          kind: 'mf',
+          name: x.schemeName,
+          code: String(x.schemeCode),
+          sub: 'AMFI Code ' + x.schemeCode,
+        }));
+        return Response.json({ ok: true, items }, { headers: { 'Cache-Control': 'public, max-age=3600' } });
+      }
+
+      if (kind === 'crypto') {
+        const r = await fetch('https://api.coingecko.com/api/v3/search?query=' + encodeURIComponent(q), { headers: UA });
+        const j = r.ok ? await r.json() : {};
+        const items = ((j && j.coins) || []).slice(0, 12).map((c: { id: string; name: string; symbol: string }) => ({
+          kind: 'crypto',
+          name: c.name,
+          coinId: c.id,
+          symbol: String(c.symbol || '').toUpperCase(),
+          sub: 'Crypto · ' + String(c.symbol || '').toUpperCase(),
+        }));
+        return Response.json({ ok: true, items }, { headers: { 'Cache-Control': 'public, max-age=3600' } });
+      }
+
+      const r = await fetch(
+        'https://query1.finance.yahoo.com/v1/finance/search?q=' + encodeURIComponent(q) + '&quotesCount=18&newsCount=0',
+        { headers: UA }
+      );
+      const j = r.ok ? await r.json() : {};
+      let quotes = ((j && j.quotes) || []).filter((x: { symbol?: string; quoteType?: string }) => x.symbol && x.quoteType !== 'CURRENCY');
+      if (kind === 'eq' || kind === 'gold') {
+        const inQ = quotes.filter((x: { symbol: string; exchange?: string }) => /\.NS$|\.BO$/i.test(x.symbol) || x.exchange === 'NSI' || x.exchange === 'BSE' || x.exchange === 'BOM');
+        if (inQ.length) quotes = inQ;
+      } else if (kind === 'gl') {
+        const nonIn = quotes.filter((x: { symbol: string }) => !/\.NS$|\.BO$/i.test(x.symbol));
+        if (nonIn.length) quotes = nonIn;
+      }
+      const items = quotes.slice(0, 14).map((x: { symbol: string; shortname?: string; longname?: string; exchange?: string; exchDisp?: string; typeDisp?: string; quoteType?: string }) => {
+        const isIn = /\.NS$|\.BO$/i.test(x.symbol) || x.exchange === 'NSI' || x.exchange === 'BSE' || x.exchange === 'BOM';
+        const ex = x.exchange === 'NSI' ? 'NSE' : x.exchange === 'BSE' || x.exchange === 'BOM' ? 'BSE' : x.exchDisp || x.exchange || '';
+        return {
+          kind,
+          name: x.shortname || x.longname || x.symbol,
+          symbol: x.symbol,
+          exchange: ex,
+          type: x.typeDisp || x.quoteType || 'Equity',
+          cur: isIn ? 'INR' : 'USD',
+          sub: x.symbol + (ex ? ' · ' + ex : '') + (x.typeDisp ? ' · ' + x.typeDisp : ''),
+        };
+      });
+      return Response.json({ ok: true, items }, { headers: { 'Cache-Control': 'public, max-age=1800' } });
+    }
+
+    if (op === 'mfdetail') {
+      const code = (url.searchParams.get('code') || '').trim();
+      if (!/^\d{4,7}$/.test(code)) return Response.json({ ok: false, error: 'Invalid code' }, { status: 400 });
+      const r = await fetch('https://api.mfapi.in/mf/' + encodeURIComponent(code) + '/latest', { headers: UA });
+      if (!r.ok) return Response.json({ ok: false, error: 'Upstream error' }, { status: 502 });
+      const j = await r.json();
+      const d0 = j && j.data && j.data[0];
+      const meta = (j && j.meta) || {};
+      return Response.json(
+        { ok: true, code, name: meta.scheme_name || '', isin: meta.isin_growth || meta.isin_div_reinvestment || '', nav: d0 ? parseFloat(d0.nav) : 0, date: d0 ? d0.date : '' },
+        { headers: { 'Cache-Control': 'public, max-age=1800' } }
+      );
+    }
+
+    const isins = new Set((url.searchParams.get('isins') || '').split(',').map((s) => s.trim().toUpperCase()).filter((s) => /^INF[A-Z0-9]{9}$/.test(s)));
+    const codes = new Set((url.searchParams.get('codes') || '').split(',').map((s) => s.trim()).filter((s) => /^\d{4,7}$/.test(s)));
+    const symbols = (url.searchParams.get('symbols') || '').split(',').map((s) => s.trim().toUpperCase()).filter((s) => /^[A-Z0-9.\-^=]{1,24}$/.test(s)).slice(0, 30);
+    const coins = (url.searchParams.get('coins') || '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => /^[a-z0-9\-]{2,40}$/.test(s)).slice(0, 20);
+
+    const [amfiRes, symPairs, coinRes] = await Promise.all([
+      lookupAMFI(isins, codes),
+      Promise.all(symbols.map(async (sym) => [sym, await fetchYahooQuote(sym)])),
+      coins.length
+        ? fetch('https://api.coingecko.com/api/v3/simple/price?ids=' + encodeURIComponent(coins.join(',')) + '&vs_currencies=inr,usd', { headers: UA })
+            .then((r) => (r.ok ? r.json() : {}))
+            .catch(() => ({}))
+        : Promise.resolve({}),
+    ]);
+
+    const bySymbol: Record<string, unknown> = {};
+    for (const [sym, val] of symPairs) if (val) bySymbol[sym] = val;
+
+    return Response.json({ ok: true, byIsin: amfiRes.byIsin, byCode: amfiRes.byCode, bySymbol, byCoin: coinRes || {} }, { headers: { 'Cache-Control': 'public, max-age=900' } });
+  } catch (err) {
+    return Response.json({ ok: false, error: err instanceof Error ? err.message : 'Market fetch error' }, { status: 502 });
+  }
+}
+
+export const config = { path: '/api/market' };

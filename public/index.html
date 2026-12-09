@@ -771,6 +771,14 @@ button,a{-webkit-tap-highlight-color:transparent}
 .stat3 .mid{font-size:clamp(13px,11cqi,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .loan-kpi b{font-size:clamp(13.5px,9.5cqi,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .res div b{font-size:clamp(14px,9.5cqi,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkt-wrap{position:relative}
+.mkt-dd{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);box-shadow:0 12px 28px rgba(0,0,0,.16);max-height:240px;overflow-y:auto;padding:4px}
+.mkt-opt{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:0;background:transparent;color:var(--ink);text-align:left;border-radius:var(--r-sm);cursor:pointer;font:inherit}
+.mkt-opt:hover,.mkt-opt:focus-visible{background:var(--surface-2);outline:none}
+.mkt-opt .mkt-l{min-width:0;flex:1}
+.mkt-opt .mkt-l b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkt-opt .mkt-l span{display:block;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkt-opt .mkt-r{flex:0 0 auto;text-align:right;font-size:12px;font-weight:600}
 </style>
 </head>
 <body>
@@ -2340,6 +2348,9 @@ function assetRowsHtml(list,showClass){
     }else if(a.cls==='mf'&&a.mfMeta&&(a.mfMeta.units>0||a.mfMeta.nav>0)){
       var mm=a.mfMeta;
       subTag='<span class="muted" style="display:block;font-size:11px;font-family:var(--font)">'+(mm.units>0?nf2.format(Math.round(mm.units*1000)/1000)+' u':'')+(mm.nav>0?(mm.units>0?' · ':'')+'NAV ₹'+nf2.format(mm.nav)+(mm.navDate?' ('+esc(dayLabel(mm.navDate))+')':''):'')+'</span>';
+    }else if(MKT_CLS.indexOf(a.cls)>=0&&a.mktMeta&&(a.mktMeta.units>0||a.mktMeta.price>0)){
+      var mk=a.mktMeta;
+      subTag='<span class="muted" style="display:block;font-size:11px;font-family:var(--font)">'+(mk.units>0?nf2.format(Math.round(mk.units*1000)/1000)+' u':'')+(mk.price>0?(mk.units>0?' · ':'')+fmtVal(mk.price,a.cur)+(mk.priceDate?' ('+esc(dayLabel(mk.priceDate))+')':''):'')+'</span>';
     }
     return '<tr><td><div class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><div><a href="#assets/'+esc(a.cls)+'" style="color:inherit;text-decoration:none;font-weight:500">'+esc(a.name)+'</a>'+subTag+'</div></div></td>'+(showClass?'<td><a href="#assets/'+esc(a.cls)+'" class="muted" style="text-decoration:none">'+esc(c.n)+'</a></td>':'')+'<td class="r mono">'+(a.inv>0?fmtVal(a.inv,a.cur):'–')+'</td><td class="r mono">'+fmtVal(a.val,a.cur)+'</td><td class="r mono '+tone+'">'+(r?(r.amt>=0?'+':'−')+fmtINR(Math.abs(r.amt)):'–')+'</td><td class="r mono '+tone+'">'+(r?sp(r.pct):'–')+'</td><td class="r mono">'+(a.bd?esc(fmtDate(a.bd)):'–')+'</td><td class="r mono">'+(r&&r.cagr!=null?sp(r.cagr):'–')+epfSub+'</td><td class="r"><div class="acts">'+assetRowActs(a.id)+'</div></td></tr>';
   }).join('');
@@ -2355,6 +2366,7 @@ function assetMobHtml(list,totalAmt){
     if(isFDAsset(a)){var fcM=fdCalc(a);if(fcM.hasTerms&&fcM.alert)extraMeta+='<span class="'+fcM.alert.level+'">'+esc(fcM.alert.text)+'</span>'}
     else if(isChitAsset(a)){var ccM=chitCalc(a);if(ccM.hasTerms)extraMeta+='<span>'+ccM.paidCount+'/'+ccM.months+' paid'+(ccM.isPrized?' · Prized #'+ccM.prizeMonth:'')+'</span>'}
     else if(a.cls==='mf'&&a.mfMeta&&a.mfMeta.units>0){extraMeta+='<span>'+nf2.format(Math.round(a.mfMeta.units*100)/100)+' u'+(a.mfMeta.nav>0?' · NAV ₹'+nf2.format(a.mfMeta.nav):'')+'</span>'}
+    else if(MKT_CLS.indexOf(a.cls)>=0&&a.mktMeta&&a.mktMeta.units>0){extraMeta+='<span>'+nf2.format(Math.round(a.mktMeta.units*1000)/1000)+' u'+(a.mktMeta.price>0?' · '+fmtVal(a.mktMeta.price,a.cur):'')+(a.mktMeta.priceDate?' ('+fmtDate(a.mktMeta.priceDate)+')':'')+'</span>'}
     var meta=(a.inv>0?'<span>Invested '+fmtVal(a.inv,a.cur)+'</span>':'<span>No invested cost</span>')+
       (r&&r.cagr!=null?'<span>'+sp(r.cagr)+' / yr</span>':'')+
       extraMeta+(lotsN>1?'<span>'+lotsN+' entries</span>':'')+(share>0?'<span>'+share.toFixed(0)+'% share</span>':'');
@@ -2484,11 +2496,11 @@ function vAssetClass(clsK){
     var othChits=cAssets.filter(isChitAsset);
     if(othChits.length)schSection='<div class="card"><div class="row"><h2>Chit Fund Schedules &amp; Dividends ('+othChits.length+')</h2><a class="btn ghost sm" href="#maturity">Full Chit Tracker ›</a></div><div class="stack-v">'+othChits.map(chitCardHtml).join('')+'</div></div>';
   }
-  var hasMfSync=(clsK==='mf'&&cAssets.some(function(a){return a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&(a.mfMeta.units>0)}));
+  var hasMfSync=(MKT_CLS.indexOf(clsK)>=0&&cAssets.some(function(a){return (a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&a.mfMeta.units>0)||(a.mktMeta&&(a.mktMeta.symbol||a.mktMeta.coinId)&&a.mktMeta.units>0)}));
   return '<div class="stack-v">'+
   '<div class="card mob-hero-accent"><div class="row"><div class="cell"><a class="btn ghost sm" href="#assets">‹ All assets</a><span class="ico" style="color:var('+c.c+')">'+ic(c.i)+'</span><div><h2>Asset category</h2><h3 style="margin-top:2px">'+esc(c.n)+'</h3></div></div>'+
-  '<div class="row" style="gap:8px">'+(clsK==='ret'?'<button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'Import EPF passbook</button>':'')+(clsK==='mf'?'<button type="button" class="btn ghost sm" data-act="open-cas">'+ic('upload')+'Import CAS PDF</button>':'')+(hasMfSync?'<button type="button" class="btn ghost sm" data-act="refresh-navs"'+(ui.navSync&&ui.navSync.busy?' disabled':'')+'>'+ic('repeat')+(ui.navSync&&ui.navSync.busy?'Refreshing NAVs…':'Refresh NAVs')+'</button>':'')+(clsK==='debt'||clsK==='oth'?'<a class="btn ghost sm" href="#maturity">'+ic('cal')+'Schedule tracker</a>':'')+(cAssets.length?'<button type="button" class="btn ghost sm" data-act="open-topup" data-id="'+esc(cAssets[0].id)+'">'+ic('plus')+'Add contribution</button>':'')+'<button type="button" class="btn sm" data-act="open-asset-cls" data-v="'+esc(clsK)+'">'+ic('plus')+'New '+esc(c.n.toLowerCase())+'</button></div></div>'+
-  (clsK==='mf'&&ui.navSync&&ui.navSync.msg?'<p class="sm muted" style="margin-top:8px" role="status">'+esc(ui.navSync.msg)+'</p>':'')+
+  '<div class="row" style="gap:8px">'+(clsK==='ret'?'<button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'Import EPF passbook</button>':'')+(clsK==='mf'?'<button type="button" class="btn ghost sm" data-act="open-cas">'+ic('upload')+'Import CAS PDF</button>':'')+(hasMfSync?'<button type="button" class="btn ghost sm" data-act="refresh-navs"'+(ui.navSync&&ui.navSync.busy?' disabled':'')+'>'+ic('repeat')+(ui.navSync&&ui.navSync.busy?'Syncing…':(clsK==='mf'?'Refresh NAVs':'Refresh prices'))+'</button>':'')+(clsK==='debt'||clsK==='oth'?'<a class="btn ghost sm" href="#maturity">'+ic('cal')+'Schedule tracker</a>':'')+(cAssets.length?'<button type="button" class="btn ghost sm" data-act="open-topup" data-id="'+esc(cAssets[0].id)+'">'+ic('plus')+'Add contribution</button>':'')+'<button type="button" class="btn sm" data-act="open-asset-cls" data-v="'+esc(clsK)+'">'+ic('plus')+'New '+esc(c.n.toLowerCase())+'</button></div></div>'+
+  (MKT_CLS.indexOf(clsK)>=0&&ui.navSync&&ui.navSync.msg?'<p class="sm muted" style="margin-top:8px" role="status">'+esc(ui.navSync.msg)+'</p>':'')+
   '<div class="an-kpis" style="margin-top:12px">'+
     '<div class="card an-kpi" style="padding:12px 14px"><h2>Invested</h2><div class="mid">'+(pf.n?fmtINR(pf.inv):'–')+'</div><p class="muted sm">'+cAssets.length+' holding'+(cAssets.length===1?'':'s')+'</p></div>'+
     '<div class="card an-kpi" style="padding:12px 14px"><h2>Current value</h2><div class="mid">'+fmtINR(ta)+'</div><p class="muted sm">'+fmtC(ta)+'</p></div>'+
@@ -2541,7 +2553,7 @@ function vAssets(){
   '<div class="card"><h2>Current value</h2><div class="mid" style="margin-top:12px">'+fmtINR(ta)+'</div><p class="muted sm">'+S.assets.length+' holdings, '+fmtC(ta)+'</p></div>'+
   '<div class="card mob-span-hl '+tone+'"><h2>Returns (XIRR)</h2><div class="mid '+tone+'" style="margin-top:12px">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</div><p class="sm mono '+tone+'">'+(pf.pct==null?'Add invested amounts':sp(pf.pct)+(pf.cagr!=null?' · '+sp(pf.cagr)+'/yr':''))+'</p></div></div>'+
   (S.assets.length?'<div class="card"><h2>Portfolio performance over time</h2>'+periodTilesHtml(S.assets)+'</div>':'')+
-  '<div class="card"><div class="row"><h2>Holdings</h2><div class="row" style="gap:8px"><a class="btn ghost sm" href="#maturity">'+ic('cal')+'FD &amp; Chits'+(function(){var maA=maturityAlerts();return maA.urgentCount?' <span class="pill '+(maA.matured.length?'bad':'warn')+'" style="padding:1px 6px;font-size:10.5px">'+maA.urgentCount+'</span>':''})()+'</a>'+(S.assets.some(function(a){return a.cls==='mf'&&a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&(a.mfMeta.units>0)})?'<button type="button" class="btn ghost sm" data-act="refresh-navs"'+(ui.navSync&&ui.navSync.busy?' disabled':'')+'>'+ic('repeat')+(ui.navSync&&ui.navSync.busy?'Syncing NAVs…':'Refresh NAVs')+'</button>':'')+'<button type="button" class="btn ghost sm" data-act="open-cas">'+ic('upload')+'CAS PDF</button><button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'EPF passbook</button>'+(S.assets.length?'<button class="btn ghost sm" data-act="open-reconcile">'+ic('editAll')+'Update values</button>':'')+plusBtn('open-asset','Add asset')+'</div></div>'+(ui.navSync&&ui.navSync.msg?'<p class="sm muted" style="margin:-4px 0 8px" role="status">'+esc(ui.navSync.msg)+'</p>':'')+filterBar+
+  '<div class="card"><div class="row"><h2>Holdings</h2><div class="row" style="gap:8px"><a class="btn ghost sm" href="#maturity">'+ic('cal')+'FD &amp; Chits'+(function(){var maA=maturityAlerts();return maA.urgentCount?' <span class="pill '+(maA.matured.length?'bad':'warn')+'" style="padding:1px 6px;font-size:10.5px">'+maA.urgentCount+'</span>':''})()+'</a>'+(S.assets.some(function(a){return (a.cls==='mf'&&a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&a.mfMeta.units>0)||(MKT_CLS.indexOf(a.cls)>=0&&a.mktMeta&&(a.mktMeta.symbol||a.mktMeta.coinId)&&a.mktMeta.units>0)})?'<button type="button" class="btn ghost sm" data-act="refresh-navs"'+(ui.navSync&&ui.navSync.busy?' disabled':'')+'>'+ic('repeat')+(ui.navSync&&ui.navSync.busy?'Syncing prices…':'Refresh prices &amp; NAVs')+'</button>':'')+'<button type="button" class="btn ghost sm" data-act="open-cas">'+ic('upload')+'CAS PDF</button><button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'EPF passbook</button>'+(S.assets.length?'<button class="btn ghost sm" data-act="open-reconcile">'+ic('editAll')+'Update values</button>':'')+plusBtn('open-asset','Add asset')+'</div></div>'+(ui.navSync&&ui.navSync.msg?'<p class="sm muted" style="margin:-4px 0 8px" role="status">'+esc(ui.navSync.msg)+'</p>':'')+filterBar+
   '<div class="scroll desk-only"><table class="tbl" style="min-width:760px"><thead><tr><th style="width:16%">Name</th><th style="width:12%">Class</th><th class="r" style="width:10%">Invested</th><th class="r" style="width:10%">Current</th><th class="r" style="width:11%">Return (₹)</th><th class="r" style="width:8%">Return %</th><th class="r" style="width:9%">Bought on</th><th class="r" style="width:8%">Per year</th><th style="width:16%"></th></tr></thead><tbody id="assets-desk-body">'+(ar||'<tr><td colspan="9" class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</td></tr>')+'</tbody>'+(ar?'<tfoot><tr><td colspan="2">Total (tracked holdings)</td><td class="r mono">'+fmtINR(pf.inv)+'</td><td class="r mono">'+fmtINR(pf.cur)+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':sp(pf.pct))+'</td><td></td><td class="r mono">'+(pf.cagr==null?'–':sp(pf.cagr))+'</td><td></td></tr></tfoot>':'')+'</table></div>'+
   '<div class="mob-block mob-list" id="assets-mob-body">'+(mar||'<p class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</p>')+'</div>'+
   '<p class="muted sm" style="margin-top:10px">Tap any holding name or category tile below to view monthly growth &amp; dated contributions. Foreign holdings convert at your <a href="#settings">exchange rates</a>. Bank cash lives in <a href="#accounts">Accounts</a>.</p></div>'+
@@ -3204,7 +3216,7 @@ function openSheet(kind,preset,edit){
     S.accounts.forEach(function(a){d.c[a.id]=String(Math.round(accBal(a)))});
   }
   if(kind==='asset'){
-    var aBase={cls:'',name:'',cur:'INR',inv:'',val:'',bd:'',acc:'',fdOn:false,fdKind:'fd',fdRate:'',fdTenure:'12',fdComp:'4',fdMatDate:'',fdInst:'',fdPaid:'',fdPayout:'cum',fdAuto:true,chitOn:false,chitVal:'',chitMonths:'20',chitBase:'',chitPaidM:'0',chitPrized:false,chitPrizeMonth:'',chitPrizeAmt:'',chitPrizeDate:'',mfIsin:'',mfCode:'',mfFolio:'',mfUnits:'',mfNav:'',mfNavDate:'',mfAuto:true};
+    var aBase={cls:'',name:'',cur:'INR',inv:'',val:'',bd:'',acc:'',fdOn:false,fdKind:'fd',fdRate:'',fdTenure:'12',fdComp:'4',fdMatDate:'',fdInst:'',fdPaid:'',fdPayout:'cum',fdAuto:true,chitOn:false,chitVal:'',chitMonths:'20',chitBase:'',chitPaidM:'0',chitPrized:false,chitPrizeMonth:'',chitPrizeAmt:'',chitPrizeDate:'',mfIsin:'',mfCode:'',mfFolio:'',mfUnits:'',mfNav:'',mfNavDate:'',mfAuto:true,mktSym:'',mktCoin:'',mktExch:'',mktUnits:'',mktPrice:'',mktDate:'',mktAuto:true,mktQ:'',mktItems:null,mktOpen:false,mktBusy:false,mktValManual:false};
     if(preset==='fd'||preset==='rd'||preset==='debt'){
       d=Object.assign(aBase,{cls:'debt',name:preset==='rd'?'Recurring deposit':preset==='fd'?'Fixed deposit':'',fdOn:true,fdKind:preset==='rd'?'rd':'fd'});
       step=2;
@@ -3266,11 +3278,12 @@ function openSheet(kind,preset,edit){
     var r0=S[LISTOF[kind]].filter(function(x){return x.id===edit})[0];
     if(!r0)return;
     if(kind==='asset'){
-      var fmE=r0.fdMeta||{}, cmE=r0.chitMeta||{}, mmE=r0.mfMeta||{};
+      var fmE=r0.fdMeta||{}, cmE=r0.chitMeta||{}, mmE=r0.mfMeta||{}, mkE=r0.mktMeta||{};
       d={cls:r0.cls,name:r0.name,cur:r0.cur,inv:r0.inv>0?String(r0.inv):'',val:String(r0.val),bd:r0.bd||'',acc:'',
         fdOn:!!(r0.fdMeta||(r0.cls==='debt'&&isFDAsset(r0))),fdKind:fmE.kind||(/recurring|\brd\b/i.test(r0.name)?'rd':'fd'),fdRate:fmE.rate>0?String(fmE.rate):'',fdTenure:fmE.tenure>0?String(fmE.tenure):'12',fdComp:String(fmE.comp||4),fdMatDate:fmE.matDate||'',fdInst:fmE.inst>0?String(fmE.inst):'',fdPaid:fmE.paid>0?String(fmE.paid):'',fdPayout:fmE.payout||'cum',fdAuto:fmE.autoAccrue!==false,
         chitOn:!!(r0.chitMeta||(r0.cls==='oth'&&isChitAsset(r0))),chitVal:cmE.chitVal>0?String(cmE.chitVal):'',chitMonths:String(cmE.months||20),chitBase:cmE.baseInst>0?String(cmE.baseInst):'',chitPaidM:String(cmE.paidM||0),chitPrized:!!cmE.prized,chitPrizeMonth:cmE.prizeMonth>0?String(cmE.prizeMonth):'',chitPrizeAmt:cmE.prizeAmt>0?String(cmE.prizeAmt):'',chitPrizeDate:cmE.prizeDate||'',
-        mfIsin:mmE.isin||'',mfCode:mmE.schemeCode||'',mfFolio:mmE.folio||'',mfUnits:mmE.units>0?String(mmE.units):'',mfNav:mmE.nav>0?String(mmE.nav):'',mfNavDate:mmE.navDate||'',mfAuto:mmE.autoNav!==false};
+        mfIsin:mmE.isin||'',mfCode:mmE.schemeCode||'',mfFolio:mmE.folio||'',mfUnits:mmE.units>0?String(mmE.units):'',mfNav:mmE.nav>0?String(mmE.nav):'',mfNavDate:mmE.navDate||'',mfAuto:mmE.autoNav!==false,
+        mktSym:mkE.symbol||'',mktCoin:mkE.coinId||'',mktExch:mkE.exchange||'',mktUnits:mkE.units>0?String(mkE.units):'',mktPrice:mkE.price>0?String(mkE.price):'',mktDate:mkE.priceDate||'',mktAuto:mkE.autoPrice!==false,mktQ:'',mktItems:null,mktOpen:false,mktBusy:false,mktValManual:true};
       step=2;
     }
     else if(kind==='liab'){d={type:r0.type||'oth',name:r0.name,orig:r0.orig>0?String(r0.orig):String(r0.val),val:String(r0.val),emi:String(r0.emi||0),rate:r0.rate>0?String(r0.rate):'',start:r0.start||'',tenure:r0.tenure>0?String(r0.tenure):'',paid:String(r0.paid||0),acc:r0.acc||'',creditDisb:false,goldG:r0.goldG>0?String(r0.goldG):''};step=2}
@@ -3337,7 +3350,7 @@ function cmdItems(q){
     ['budget','Set budget','Monthly category limit','pie','--c2'],
     ['goal','Add goal','Savings target & SIP planner','target','--c9']
   ].forEach(function(a){all.push({k:'add',v:a[0],title:a[1],sub:a[2],ic:a[3],col:a[4],r:'Action'})});
-  all.push({k:'act',v:'refresh-navs',title:'Refresh Mutual Fund NAVs',sub:'Sync live AMFI NAVs by ISIN / Scheme code',ic:'repeat',col:'--c2',r:'Sync'});
+  all.push({k:'act',v:'refresh-navs',title:'Refresh live prices & NAVs',sub:'Sync AMFI NAVs, NSE/US stocks & ETFs, crypto',ic:'repeat',col:'--c2',r:'Sync'});
   all.push({k:'act',v:'priv-toggle',title:(ui.priv?'Show rupee amounts':'Hide rupee amounts (Privacy mode)'),sub:'Shortcut: Shift+H',ic:(ui.priv?'eye':'eyeOff'),col:'--ink-2',r:'Privacy'});
   all.push({k:'act',v:'exp-csv-flows',title:'Export Transactions CSV',sub:'Download cashflow history for Excel',ic:'download',col:'--c1',r:'Export'});
   all.push({k:'act',v:'exp-csv-nw',title:'Export Holdings & Net Worth CSV',sub:'Download assets, accounts & loans',ic:'download',col:'--c7',r:'Export'});
@@ -3426,7 +3439,16 @@ function assetSheetPreviewHtml(d){
       return '<div class="res" style="grid-template-columns:1fr 1fr"><div><span>Units × NAV value</span><b class="good">'+fmtINR(mCalc)+'</b></div><div><span>Units held</span><b>'+nf2.format(muN)+' u @ ₹'+nf2.format(mnavN)+'</b></div></div>'+
         '<div style="margin-top:8px"><button type="button" class="chip" data-sa="use-mf-nav" data-v="'+mCalc+'">Fill calculated value ('+fmtINR(mCalc)+')</button></div>';
     }
-    return '<p class="sm muted">Enter ISIN (e.g. INF879O01027) and units to enable live AMFI NAV refresh.</p>';
+    return '<p class="sm muted">'+(d.mktBusy?'Fetching live AMFI NAV…':'Pick a Mutual Fund above or enter ISIN / scheme code and units to auto-update daily from AMFI.')+'</p>';
+  }
+  if(MKT_CLS.indexOf(d.cls)>=0){
+    var kuN=Math.max(0,num(d.mktUnits)), kpN=Math.max(0,num(d.mktPrice)), kCur=d.cur||'INR';
+    if(kuN>0&&kpN>0){
+      var kCalc=kCur==='INR'?Math.round(kuN*kpN):Math.round(kuN*kpN*100)/100;
+      return '<div class="res" style="grid-template-columns:1fr 1fr"><div><span>Units × exchange price</span><b class="good">'+fmtVal(kCalc,kCur)+'</b></div><div><span>Units held</span><b>'+nf2.format(kuN)+' × '+fmtVal(kpN,kCur)+'</b></div></div>'+
+        '<div style="margin-top:8px"><button type="button" class="chip" data-sa="use-mkt-val" data-v="'+kCalc+'">Fill calculated value ('+fmtVal(kCalc,kCur)+')</button></div>';
+    }
+    return '<p class="sm muted">'+(d.mktBusy?'Fetching live exchange price…':'Pick a stock, ETF or coin above and enter units/shares to auto-update every day.')+'</p>';
   }
   return '';
 }
@@ -3505,11 +3527,25 @@ function sheetBody(){
       var mfBox='';
       if(d.cls==='mf'){
         mfBox='<div class="sim-box" style="margin-top:12px"><div class="row"><b>Live AMFI NAV &amp; CAS Unit Tracking</b><button type="button" class="chip" data-sa="mf-auto" aria-pressed="'+(d.mfAuto!==false)+'">'+ic('repeat')+' Auto NAV sync</button></div>'+
-          '<div class="two"><label>ISIN (for live NAV)<input class="in" data-s="mfIsin" placeholder="e.g. INF879O01027" value="'+esc(d.mfIsin||'')+'"></label><label>Units held<input class="in num" data-s="mfUnits" inputmode="decimal" placeholder="0.000" value="'+esc(d.mfUnits||'')+'"></label></div>'+
-          '<div class="two"><label>Latest NAV (₹)<input class="in num" data-s="mfNav" inputmode="decimal" placeholder="Auto on Refresh NAV" value="'+esc(d.mfNav||'')+'"></label><label>Folio / AMFI code (optional)<input class="in" data-s="mfFolio" placeholder="e.g. 10145892/14" value="'+esc(d.mfFolio||d.mfCode||'')+'"></label></div>'+
+          '<div class="two"><label>ISIN (for live NAV)<input class="in" data-s="mfIsin" placeholder="e.g. INF879O01027" value="'+esc(d.mfIsin||'')+'"></label><label>Units held<input class="in num" id="s-units" data-s="mfUnits" inputmode="decimal" placeholder="0.000" value="'+esc(d.mfUnits||'')+'"></label></div>'+
+          '<div class="two"><label>Latest NAV (₹)<input class="in num" data-s="mfNav" inputmode="decimal" placeholder="Auto on pick / daily" value="'+esc(d.mfNav||'')+'"></label><label>AMFI code / Folio<input class="in" data-s="mfFolio" placeholder="e.g. 122639 or folio" value="'+esc(d.mfFolio||d.mfCode||'')+'"></label></div>'+
+          '<div id="asset-mat-prev">'+assetSheetPreviewHtml(d)+'</div></div>';
+      }else if(MKT_CLS.indexOf(d.cls)>=0){
+        var symVal=d.cls==='crypto'?(d.mktCoin||d.mktSym||''):(d.mktSym||'');
+        var symLbl=d.cls==='crypto'?'Coin ID / Symbol':(d.cls==='gl'?'US Ticker (NYSE/NASDAQ)':'Exchange Ticker (.NS / .BO)');
+        var symPh=d.cls==='crypto'?'bitcoin, ethereum, solana':(d.cls==='gl'?'AAPL, VOO, QQQ':(d.cls==='gold'?'GOLDBEES.NS, SILVERBEES.NS':'RELIANCE.NS, NIFTYBEES.NS'));
+        mfBox='<div class="sim-box" style="margin-top:12px"><div class="row"><b>Live Exchange Valuation &amp; Units</b><button type="button" class="chip" data-sa="mkt-auto" aria-pressed="'+(d.mktAuto!==false)+'">'+ic('repeat')+' Auto daily update</button></div>'+
+          '<div class="two"><label>'+symLbl+'<input class="in" data-s="'+(d.cls==='crypto'?'mktCoin':'mktSym')+'" placeholder="'+symPh+'" value="'+esc(symVal)+'"></label><label>Units / Shares<input class="in num" id="s-units" data-s="mktUnits" inputmode="decimal" placeholder="0" value="'+esc(d.mktUnits||'')+'"></label></div>'+
+          '<div class="two"><label>Latest price ('+esc(d.cur||'INR')+')<input class="in num" data-s="mktPrice" inputmode="decimal" placeholder="Auto on pick / daily" value="'+esc(d.mktPrice||'')+'"></label><label>Exchange / Quote date<input class="in" data-s="mktExch" placeholder="NSE / NASDAQ" value="'+esc(d.mktExch||(d.mktDate?('Synced '+d.mktDate):''))+'"></label></div>'+
           '<div id="asset-mat-prev">'+assetSheetPreviewHtml(d)+'</div></div>';
       }
+      var mktSearchBox=MKT_CLS.indexOf(d.cls)>=0?(
+        '<div class="mkt-wrap" style="margin-bottom:12px"><label class="lab" for="mkt-q" style="display:block;margin-bottom:4px">'+(d.cls==='mf'?'Search all Mutual Funds (AMFI live)':d.cls==='crypto'?'Search Cryptocurrencies':d.cls==='gold'?'Search Gold / Silver ETFs &amp; Funds':'Search Stocks &amp; ETFs (NSE / BSE / Global)')+'</label>'+
+        '<div style="display:flex;gap:6px;align-items:center"><input class="in" id="mkt-q" autocomplete="off" placeholder="'+esc(mktSearchPlaceholder(d.cls))+'" value="'+esc(d.mktQ||'')+'">'+(d.mktQ||d.mktOpen?'<button type="button" class="chip" data-sa="mkt-clear">Close</button>':'')+'</div>'+
+        '<div class="mkt-dd" id="mkt-dd"'+(d.mktOpen?'':' hidden')+'>'+mktDDHtml(d)+'</div></div>'
+      ):'';
       body='<button type="button" class="back" data-sa="back">‹ Change class</button><div class="sel"><span class="ico" style="color:var('+c.c+')">'+ic(c.i)+'</span><b>'+esc(c.n)+'</b></div>'+
+      mktSearchBox+
       '<div class="lab">Quick pick</div><div class="chips">'+(NAMECHIPS[d.cls]||[]).map(function(n){return '<button type="button" class="chip" data-sa="chip" data-v="'+esc(n)+'" aria-pressed="'+(d.name===n)+'">'+esc(n)+'</button>'}).join('')+'</div>'+
       '<div class="fields" style="margin-top:14px"><label>Name<input class="in" data-s="name" id="s-name" value="'+esc(d.name)+'" placeholder="Name this holding"></label>'+
       '<div class="two"><label>Currency<select class="in" data-s="cur">'+CUROPTS.map(function(o){return '<option'+(o[0]===d.cur?' selected':'')+'>'+o[0]+'</option>'}).join('')+'</select></label><label>'+(d.cls==='debt'&&d.fdOn&&d.fdKind!=='rd'?'Principal deposited':'Invested amount')+'<input class="in num" data-s="inv" inputmode="decimal" placeholder="0" value="'+esc(d.inv)+'"></label></div>'+
@@ -3940,7 +3976,7 @@ function saveSheet0(){
     var n=String(d.name||'').trim();
     if(!n){s.err='Give the holding a name, or tap a quick pick.';return renderSheet()}
     var av=Math.max(0,num(d.val)), ai=Math.max(0,num(d.inv)), acur=d.cur||'INR';
-    var nextFdMeta=null, nextChitMeta=null, nextMfMeta=null;
+    var nextFdMeta=null, nextChitMeta=null, nextMfMeta=null, nextMktMeta=null;
     if(d.cls==='debt'&&d.fdOn){
       var fRate=Math.max(0,num(d.fdRate)), fTen=Math.max(0,Math.round(num(d.fdTenure))), fInst=Math.max(0,num(d.fdInst)), fPaid=Math.max(0,Math.round(num(d.fdPaid))), fComp=Math.max(1,Number(d.fdComp)||4);
       var fMatD=d.fdMatDate||(d.bd&&fTen>0?addMonthsISO(normISODate(d.bd),fTen):'');
@@ -3968,6 +4004,14 @@ function saveSheet0(){
         nextMfMeta={isin:mIsin,schemeCode:mCode,folio:/^\d{4,7}$/.test(mFolRaw)?'':mFolRaw,units:mUnits,nav:mNav,navDate:d.mfNavDate||'',autoNav:d.mfAuto!==false};
         if(!(av>0)&&mUnits>0&&mNav>0)av=Math.round(mUnits*mNav);
       }
+    }else if(MKT_CLS.indexOf(d.cls)>=0){
+      var kSym=String(d.mktSym||'').trim().toUpperCase(), kCoin=String(d.mktCoin||'').trim().toLowerCase(), kExch=String(d.mktExch||'').trim();
+      if(d.cls==='crypto'&&kSym&&!kCoin){kCoin=kSym.toLowerCase();kSym=''}
+      var kUnits=Math.max(0,num(d.mktUnits)), kPrice=Math.max(0,num(d.mktPrice));
+      if(kSym||kCoin||kUnits>0||kPrice>0){
+        nextMktMeta={symbol:kSym,coinId:kCoin,exchange:kExch,units:kUnits,price:kPrice,priceDate:d.mktDate||'',autoPrice:d.mktAuto!==false};
+        if(!(av>0)&&kUnits>0&&kPrice>0)av=(acur==='INR'?Math.round(kUnits*kPrice):Math.round(kUnits*kPrice*100)/100);
+      }
     }
     if(!ed){
       var aid=uid(), aiInr=Math.round(inr(ai,acur)), lidA=uid();
@@ -3975,6 +4019,7 @@ function saveSheet0(){
       if(nextFdMeta)newA.fdMeta=nextFdMeta;
       if(nextChitMeta)newA.chitMeta=nextChitMeta;
       if(nextMfMeta)newA.mfMeta=nextMfMeta;
+      if(nextMktMeta)newA.mktMeta=nextMktMeta;
       S.assets.push(newA);
       if(d.acc&&aiInr>0)S.flows.push({id:uid(),d:d.bd||today(),type:'inv',cat:nextChitMeta?'Chit fund':clsToInvCat(d.cls),note:'Invested · '+n,amt:aiInr,acc:d.acc,toAcc:'',assetId:aid,lotId:lidA});
     }else{
@@ -3989,10 +4034,14 @@ function saveSheet0(){
         if(nextFdMeta){nextFdMeta.maturedHandled=prevHandled&&(nextFdMeta.matDate<=(today()));exA.fdMeta=nextFdMeta}else if(exA.fdMeta)delete exA.fdMeta;
         if(nextChitMeta)exA.chitMeta=nextChitMeta;else if(exA.chitMeta)delete exA.chitMeta;
         if(nextMfMeta)exA.mfMeta=nextMfMeta;else if(exA.mfMeta)delete exA.mfMeta;
+        if(nextMktMeta)exA.mktMeta=nextMktMeta;else if(exA.mktMeta)delete exA.mktMeta;
         if(Math.round(av)!==prevAv||!exA.hist){if(!Array.isArray(exA.hist))exA.hist=[];exA.hist=exA.hist.filter(function(h){return h.d!==today()});exA.hist.push({d:today(),val:av})}
       }
     }
     syncMaturityAssets();
+    if((nextMfMeta&&nextMfMeta.units>0&&!(nextMfMeta.nav>0))||(nextMktMeta&&nextMktMeta.units>0&&!(nextMktMeta.price>0))){
+      setTimeout(function(){syncMarketPrices(true)},80);
+    }
   }else if(k==='chitpay'){
     var caSv=S.assets.filter(function(x){return x.id===d.id})[0];
     if(!caSv){closeSheet();return}
@@ -4151,7 +4200,7 @@ host.addEventListener('click',function(e){
     if(ck==='go'){closeSheet();if(location.hash!=='#'+v)location.hash='#'+v;else{route();render();window.scrollTo(0,0)}}
     else if(ck==='add'){closeSheet();var avP=v.split('|');openSheet(avP[0],avP[1]||'')}
     else if(ck==='theme'){closeSheet();setTheme(v)}
-    else if(ck==='act'){closeSheet();if(v==='priv-toggle')togglePriv();else if(v==='exp-csv-flows')exportFlowsCSV();else if(v==='exp-csv-nw')exportHoldingsCSV();else if(v==='refresh-navs')syncMFNavs(false)}
+    else if(ck==='act'){closeSheet();if(v==='priv-toggle')togglePriv();else if(v==='exp-csv-flows')exportFlowsCSV();else if(v==='exp-csv-nw')exportHoldingsCSV();else if(v==='refresh-navs')syncMarketPrices(false)}
     return;
   }
   if(a==='menu-theme'){setTheme(v);renderSheet();return}
@@ -4160,8 +4209,8 @@ host.addEventListener('click',function(e){
   if(a==='sheet-del'&&s.edit){openSheet('del',s.kind,s.edit);return}
   syncSheet(); s.err='';
   if(a==='save'){saveSheet();var er=host.querySelector('.err');if(er)er.scrollIntoView({block:'nearest'});return}
-  if(a==='back'){s.step=1}
-  else if(a==='pick-cls'){d.cls=v;if(!s.edit){d.cur=v==='gl'?'USD':'INR';d.name='';d.fdOn=(v==='debt');d.chitOn=false}s.step=2}
+  if(a==='back'){d.mktOpen=false;s.step=1}
+  else if(a==='pick-cls'){if(d.cls!==v){d.mktItems=null;d.mktQ='';d.mktOpen=false;d.mktBusy=false;if(!s.edit){d.mktSym='';d.mktCoin='';d.mktExch='';d.mktPrice='';d.mktDate='';d.mfIsin='';d.mfCode='';d.mfNav='';d.mfNavDate=''}}d.cls=v;if(!s.edit){d.cur=v==='gl'?'USD':'INR';d.name='';d.fdOn=(v==='debt');d.chitOn=false}s.step=2}
   else if(a==='pick-ltype'){d.type=v;if(!s.edit)d.name=ltypeOf(v).n;if(v==='gold'&&!s.edit&&!d.tenure)d.tenure='12';s.step=2}
   else if(a==='pick-atype'){if(d.type!==v)d.provider='';d.type=v;s.step=2}
   else if(a==='chip'){
@@ -4173,8 +4222,12 @@ host.addEventListener('click',function(e){
   else if(a==='fd-kind'){d.fdKind=v||'fd'}
   else if(a==='fd-auto'){d.fdAuto=(d.fdAuto===false)}
   else if(a==='use-fd-accrued'){d.val=v}
-  else if(a==='use-mf-nav'){d.val=v}
+  else if(a==='use-mf-nav'){d.val=v;d.mktValManual=false}
+  else if(a==='use-mkt-val'){d.val=v;d.mktValManual=false}
   else if(a==='mf-auto'){d.mfAuto=(d.mfAuto===false)}
+  else if(a==='mkt-auto'){d.mktAuto=(d.mktAuto===false)}
+  else if(a==='mkt-clear'){d.mktOpen=false;renderMktDropdown();return}
+  else if(a==='mkt-pick'){applyMarketPick(Number(b.dataset.i||0));return}
   else if(a==='cas-mode'){d.mode=v;renderSheet();return}
   else if(a==='cas-merge'){d.mergeMode=(v==='1');renderSheet();return}
   else if(a==='cas-parse-txt'){
@@ -4265,6 +4318,17 @@ host.addEventListener('change',function(e){
   else if(f==='cat')r.cat=e.target.value;
   renderSheet();
 });
+host.addEventListener('focusin',function(e){
+  if(!ui.sheet||ui.sheet.kind!=='asset'||ui.sheet.step!==2)return;
+  if(e.target&&e.target.id==='mkt-q'){
+    ui.sheet.d.mktOpen=true;
+    if(!Array.isArray(ui.sheet.d.mktItems))ui.sheet.d.mktItems=mktPresetFilter(ui.sheet.d.cls,ui.sheet.d.mktQ);
+    renderMktDropdown();
+  }else if(ui.sheet.d.mktOpen&&(!e.target||!e.target.closest||!e.target.closest('.mkt-wrap'))){
+    ui.sheet.d.mktOpen=false;
+    renderMktDropdown();
+  }
+});
 host.addEventListener('input',function(e){
   if(!ui.sheet)return;
   if(e.target&&e.target.id==='cmd-q'&&ui.sheet.kind==='cmd'){
@@ -4290,13 +4354,28 @@ host.addEventListener('input',function(e){
       if(pEl)pEl.textContent=fmtINR(pp);
       if(bEl)bEl.textContent=fmtINR(Math.max(0,lpLive.val-pp));
     }
+  }else if(ui.sheet.kind==='asset'&&ui.sheet.step===2&&e.target&&e.target.id==='mkt-q'){
+    ui.sheet.d.mktQ=e.target.value;
+    ui.sheet.d.mktOpen=true;
+    scheduleMktSearch(ui.sheet.d.mktQ);
   }else if(ui.sheet.kind==='asset'&&ui.sheet.step===2&&e.target&&e.target.dataset.s){
     syncSheet();
-    if(ui.sheet.d.cls==='oth'&&!ui.sheet.d.chitOn&&e.target.dataset.s==='name'&&/\bchit\b/i.test(ui.sheet.d.name||'')){
-      ui.sheet.d.chitOn=true;renderSheet();return;
+    var adKey=e.target.dataset.s, ad=ui.sheet.d;
+    if(adKey==='val')ad.mktValManual=true;
+    if(adKey==='mfUnits'||adKey==='mfNav'||adKey==='mktUnits'||adKey==='mktPrice'){
+      var uLive=ad.cls==='mf'?Math.max(0,num(ad.mfUnits)):Math.max(0,num(ad.mktUnits));
+      var pLive=ad.cls==='mf'?Math.max(0,num(ad.mfNav)):Math.max(0,num(ad.mktPrice));
+      if(uLive>0&&pLive>0&&(!ad.mktValManual||!String(ad.val||'').trim())){
+        var cVal=(ad.cls==='mf'||ad.cur==='INR')?Math.round(uLive*pLive):Math.round(uLive*pLive*100)/100;
+        ad.val=String(cVal);
+        var valEl=host.querySelector('[data-s="val"]');if(valEl)valEl.value=ad.val;
+      }
+    }
+    if(ad.cls==='oth'&&!ad.chitOn&&adKey==='name'&&/\bchit\b/i.test(ad.name||'')){
+      ad.chitOn=true;renderSheet();return;
     }
     var aPrev=document.getElementById('asset-mat-prev');
-    if(aPrev)aPrev.innerHTML=assetSheetPreviewHtml(ui.sheet.d);
+    if(aPrev)aPrev.innerHTML=assetSheetPreviewHtml(ad);
   }else if(ui.sheet.kind==='chitpay'&&e.target&&e.target.dataset.s){
     var dsKey=e.target.dataset.s;
     syncSheet();
@@ -4561,7 +4640,7 @@ app.addEventListener('click',function(e){
   if(act==='sync-mat'){var mChg=syncMaturityAssets();if(mChg)update();else render();return}
   if(act==='open-epf'){openSheet('epf',id||'');return}
   if(act==='open-cas'){openSheet('cas',id||'');return}
-  if(act==='refresh-navs'){syncMFNavs(false);return}
+  if(act==='refresh-navs'){syncMarketPrices(false);return}
   if(act==='open-liab'){openSheet('liab');return}
   if(act==='open-stmt'){openSheet('stmt');return}
   if(act==='open-payemi'){openSheet('payemi',id);return}
@@ -4574,7 +4653,7 @@ app.addEventListener('click',function(e){
   if(act==='copy-exp'){var ta=document.getElementById('exp');if(ta){ta.select();var okc=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(function(){ui.note='Copied to clipboard.';render()},function(){});okc=true}}catch(er){}if(!okc){try{document.execCommand('copy')}catch(er2){}}}return}
   if(act==='import'){
     var tx=document.getElementById('imp'), raw=tx?tx.value.trim():'';
-    try{var o=JSON.parse(raw);if(!o||!Array.isArray(o.assets))throw new Error('x');S=normalize(o);S.examples=false;ui.month=focusMonth();ui.note='Restored your data.';commit();render()}catch(er3){ui.note='Could not read that backup. Paste the full text you copied.';render()}
+    try{var o=JSON.parse(raw);if(!o||!Array.isArray(o.assets))throw new Error('x');S=normalize(o);S.examples=false;try{localStorage.removeItem('kb-mkt-date')}catch(em){}mktBootDay='';ui.month=focusMonth();ui.note='Restored your data.';commit();render();maybeAutoMarketSync()}catch(er3){ui.note='Could not read that backup. Paste the full text you copied.';render()}
     return}
   if(act==='g-in'){gSignIn('');return}
   if(act==='g-out'){gSignOut();return}
@@ -5755,68 +5834,381 @@ function processCASQueue(buf,name,pw){
     catch(e){onErr(e)}
   }
 }
-function syncMFNavs(silent){
+var MKT_CLS=['mf','eq','gold','gl','crypto'];
+var MKT_PRESETS={
+  mf:[
+    {kind:'mf',code:'122639',isin:'INF879O01027',name:'Parag Parikh Flexi Cap Fund - Direct Plan - Growth',sub:'AMFI 122639 · Flexi Cap',cur:'INR'},
+    {kind:'mf',code:'118955',isin:'INF179K01UT0',name:'HDFC Flexi Cap Fund - Direct Plan - Growth',sub:'AMFI 118955 · Flexi Cap',cur:'INR'},
+    {kind:'mf',code:'119835',isin:'INF200K01RA9',name:'SBI Contra Fund - Direct Plan - Growth',sub:'AMFI 119835 · Contra',cur:'INR'},
+    {kind:'mf',code:'118778',isin:'INF204K01K15',name:'Nippon India Small Cap Fund - Direct Plan - Growth',sub:'AMFI 118778 · Small Cap',cur:'INR'},
+    {kind:'mf',code:'120828',isin:'INF966L01689',name:'Quant Small Cap Fund - Direct Plan - Growth',sub:'AMFI 120828 · Small Cap',cur:'INR'},
+    {kind:'mf',code:'118834',isin:'INF769K01BI1',name:'Mirae Asset Large & Midcap Fund - Direct Plan - Growth',sub:'AMFI 118834 · Large & Mid',cur:'INR'},
+    {kind:'mf',code:'120716',isin:'INF789F01XA0',name:'UTI Nifty 50 Index Fund - Direct Plan - Growth',sub:'AMFI 120716 · Index',cur:'INR'},
+    {kind:'mf',code:'147622',isin:'',name:'Motilal Oswal Nifty Midcap 150 Index Fund - Direct Plan - Growth',sub:'AMFI 147622 · Midcap Index',cur:'INR'},
+    {kind:'mf',code:'120503',isin:'INF846K01EW2',name:'Axis ELSS Tax Saver Fund - Direct Plan - Growth',sub:'AMFI 120503 · ELSS',cur:'INR'}
+  ],
+  eq:[
+    {kind:'eq',sym:'NIFTYBEES.NS',exch:'NSE',name:'Nippon India ETF Nifty 50 BeES',sub:'NIFTYBEES.NS · Nifty 50 ETF',cur:'INR'},
+    {kind:'eq',sym:'JUNIORBEES.NS',exch:'NSE',name:'Nippon India ETF Nifty Next 50 Junior BeES',sub:'JUNIORBEES.NS · Next 50 ETF',cur:'INR'},
+    {kind:'eq',sym:'BANKBEES.NS',exch:'NSE',name:'Nippon India ETF Bank BeES',sub:'BANKBEES.NS · Bank ETF',cur:'INR'},
+    {kind:'eq',sym:'MON100.NS',exch:'NSE',name:'Motilal Oswal Nasdaq 100 ETF',sub:'MON100.NS · Intl ETF',cur:'INR'},
+    {kind:'eq',sym:'LIQUIDBEES.NS',exch:'NSE',name:'Nippon India ETF Liquid BeES',sub:'LIQUIDBEES.NS · Liquid ETF',cur:'INR'},
+    {kind:'eq',sym:'RELIANCE.NS',exch:'NSE',name:'Reliance Industries Ltd',sub:'RELIANCE.NS · NSE Equity',cur:'INR'},
+    {kind:'eq',sym:'TCS.NS',exch:'NSE',name:'Tata Consultancy Services Ltd',sub:'TCS.NS · NSE Equity',cur:'INR'},
+    {kind:'eq',sym:'HDFCBANK.NS',exch:'NSE',name:'HDFC Bank Ltd',sub:'HDFCBANK.NS · NSE Equity',cur:'INR'},
+    {kind:'eq',sym:'INFY.NS',exch:'NSE',name:'Infosys Ltd',sub:'INFY.NS · NSE Equity',cur:'INR'},
+    {kind:'eq',sym:'ICICIBANK.NS',exch:'NSE',name:'ICICI Bank Ltd',sub:'ICICIBANK.NS · NSE Equity',cur:'INR'},
+    {kind:'eq',sym:'SBIN.NS',exch:'NSE',name:'State Bank of India',sub:'SBIN.NS · NSE Equity',cur:'INR'},
+    {kind:'eq',sym:'ITC.NS',exch:'NSE',name:'ITC Ltd',sub:'ITC.NS · NSE Equity',cur:'INR'}
+  ],
+  gold:[
+    {kind:'gold',sym:'GOLDBEES.NS',exch:'NSE',name:'Nippon India ETF Gold BeES',sub:'GOLDBEES.NS · Gold ETF',cur:'INR'},
+    {kind:'gold',sym:'SILVERBEES.NS',exch:'NSE',name:'Nippon India ETF Silver BeES',sub:'SILVERBEES.NS · Silver ETF',cur:'INR'},
+    {kind:'gold',sym:'SETFGOLD.NS',exch:'NSE',name:'SBI Gold ETF',sub:'SETFGOLD.NS · Gold ETF',cur:'INR'},
+    {kind:'gold',sym:'HDFCGOLD.NS',exch:'NSE',name:'HDFC Gold ETF',sub:'HDFCGOLD.NS · Gold ETF',cur:'INR'}
+  ],
+  gl:[
+    {kind:'gl',sym:'VOO',exch:'NYSE',name:'Vanguard S&P 500 ETF',sub:'VOO · US ETF',cur:'USD'},
+    {kind:'gl',sym:'QQQ',exch:'NASDAQ',name:'Invesco QQQ Trust (Nasdaq 100)',sub:'QQQ · US ETF',cur:'USD'},
+    {kind:'gl',sym:'VTI',exch:'NYSE',name:'Vanguard Total Stock Market ETF',sub:'VTI · US ETF',cur:'USD'},
+    {kind:'gl',sym:'AAPL',exch:'NASDAQ',name:'Apple Inc',sub:'AAPL · US Stock',cur:'USD'},
+    {kind:'gl',sym:'MSFT',exch:'NASDAQ',name:'Microsoft Corp',sub:'MSFT · US Stock',cur:'USD'},
+    {kind:'gl',sym:'NVDA',exch:'NASDAQ',name:'NVIDIA Corp',sub:'NVDA · US Stock',cur:'USD'},
+    {kind:'gl',sym:'GOOGL',exch:'NASDAQ',name:'Alphabet Inc',sub:'GOOGL · US Stock',cur:'USD'},
+    {kind:'gl',sym:'AMZN',exch:'NASDAQ',name:'Amazon.com Inc',sub:'AMZN · US Stock',cur:'USD'}
+  ],
+  crypto:[
+    {kind:'crypto',coinId:'bitcoin',sym:'BTC',exch:'CoinGecko',name:'Bitcoin (BTC)',sub:'bitcoin · CoinGecko',cur:'INR'},
+    {kind:'crypto',coinId:'ethereum',sym:'ETH',exch:'CoinGecko',name:'Ethereum (ETH)',sub:'ethereum · CoinGecko',cur:'INR'},
+    {kind:'crypto',coinId:'solana',sym:'SOL',exch:'CoinGecko',name:'Solana (SOL)',sub:'solana · CoinGecko',cur:'INR'},
+    {kind:'crypto',coinId:'ripple',sym:'XRP',exch:'CoinGecko',name:'XRP (XRP)',sub:'ripple · CoinGecko',cur:'INR'},
+    {kind:'crypto',coinId:'binancecoin',sym:'BNB',exch:'CoinGecko',name:'BNB (BNB)',sub:'binancecoin · CoinGecko',cur:'INR'}
+  ]
+};
+function isAutoTrackedAsset(a){
+  if(!a)return false;
+  if(a.cls==='mf'&&a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&a.mfMeta.units>0&&a.mfMeta.autoNav!==false)return true;
+  if(MKT_CLS.indexOf(a.cls)>=0&&a.cls!=='mf'&&a.mktMeta&&(a.mktMeta.symbol||a.mktMeta.coinId)&&a.mktMeta.units>0&&a.mktMeta.autoPrice!==false)return true;
+  return false;
+}
+function mktSearchPlaceholder(cls){
+  if(cls==='mf')return 'Type fund name or scheme code (e.g. Parag Parikh, Nifty 50, SBI)…';
+  if(cls==='gold')return 'Type Gold/Silver ETF (e.g. GOLDBEES, SILVERBEES, SETFGOLD)…';
+  if(cls==='gl')return 'Type US stock or ETF (e.g. VOO, QQQ, AAPL, NVDA)…';
+  if(cls==='crypto')return 'Type coin name (e.g. Bitcoin, Ethereum, Solana)…';
+  return 'Type stock or ETF name / symbol (e.g. NIFTYBEES, RELIANCE, TCS)…';
+}
+function mktPresetFilter(cls,q){
+  var base=MKT_PRESETS[cls]||[];
+  var qt=String(q||'').trim().toLowerCase();
+  if(!qt)return base.slice(0,10);
+  return base.filter(function(it){
+    return (it.name+' '+(it.sym||'')+' '+(it.code||'')+' '+(it.isin||'')+' '+(it.coinId||'')).toLowerCase().indexOf(qt)>=0;
+  });
+}
+function mktDDHtml(d){
+  if(!d)return '';
+  var items=Array.isArray(d.mktItems)?d.mktItems:mktPresetFilter(d.cls,d.mktQ);
+  var h=items.map(function(it,idx){
+    var tag=it.code?('AMFI '+it.code):(it.sym||it.coinId||'');
+    return '<button type="button" class="mkt-opt" data-sa="mkt-pick" data-i="'+idx+'"><span class="mkt-l"><b>'+esc(it.name)+'</b><span>'+esc(it.sub||((tag?tag+' · ':'')+(it.exch||'')))+'</span></span><span class="mkt-r muted mono">'+esc(it.cur||'')+'</span></button>';
+  }).join('');
+  if(!h){
+    h='<div class="sm muted" style="padding:10px 12px">'+(d.mktBusy?'Searching live market…':'No matches in quick list. You can still type a ticker or name below.')+'</div>';
+  }else if(d.mktBusy){
+    h='<div class="sm muted" style="padding:4px 10px 6px">Searching live exchange &amp; AMFI…</div>'+h;
+  }
+  return h;
+}
+var mktSearchT=0, mktSearchSeq=0;
+function renderMktDropdown(){
+  var d=ui.sheet&&ui.sheet.d;if(!d)return;
+  var dd=document.getElementById('mkt-dd');
+  if(!dd)return;
+  dd.hidden=!d.mktOpen;
+  if(d.mktOpen)dd.innerHTML=mktDDHtml(d);
+}
+function scheduleMktSearch(q){
+  clearTimeout(mktSearchT);
+  var d=ui.sheet&&ui.sheet.d;if(!d)return;
+  var presets=mktPresetFilter(d.cls,q);
+  d.mktItems=presets;
+  var qt=String(q||'').trim();
+  if(qt.length<2){d.mktBusy=false;renderMktDropdown();return}
+  d.mktBusy=true;renderMktDropdown();
+  var seq=++mktSearchSeq, cls=d.cls;
+  mktSearchT=setTimeout(function(){
+    searchMarket(qt,cls).then(function(res){
+      if(seq!==mktSearchSeq||!ui.sheet||ui.sheet.kind!=='asset'||ui.sheet.d.cls!==cls)return;
+      ui.sheet.d.mktBusy=false;
+      if(res&&res.length)ui.sheet.d.mktItems=res;
+      renderMktDropdown();
+    });
+  },220);
+}
+function mergeMktResults(apiList,presets){
+  var seen={}, out=[];
+  function add(it){
+    var k=String(it.code||it.coinId||it.sym||it.name||'').toUpperCase();
+    if(!k||seen[k])return;
+    seen[k]=1; out.push(it);
+  }
+  (apiList||[]).forEach(add);
+  (presets||[]).forEach(add);
+  return out.slice(0,12);
+}
+function searchMarket(q,cls){
+  var presets=mktPresetFilter(cls,q);
+  return withTimeout(fetch('/api/market?op=search&q='+encodeURIComponent(q)+'&kind='+encodeURIComponent(cls)).then(function(r){
+    if(!r.ok)throw new Error('api');
+    return r.json();
+  }),4500).then(function(j){
+    var list=(j&&Array.isArray(j.items))?j.items:[];
+    return mergeMktResults(list,presets);
+  }).catch(function(){
+    if(cls==='mf'){
+      return withTimeout(fetch('https://api.mfapi.in/mf/search?q='+encodeURIComponent(q)).then(function(r){return r.ok?r.json():[]}),4500).then(function(arr){
+        var list=(Array.isArray(arr)?arr:[]).slice(0,10).map(function(x){
+          return {kind:'mf',code:String(x.schemeCode||''),isin:'',name:String(x.schemeName||''),sub:'AMFI '+x.schemeCode,cur:'INR'};
+        });
+        return mergeMktResults(list,presets);
+      }).catch(function(){return presets});
+    }
+    if(cls==='crypto'){
+      return withTimeout(fetch('https://api.coingecko.com/api/v3/search?query='+encodeURIComponent(q)).then(function(r){return r.ok?r.json():null}),4500).then(function(j){
+        var coins=(j&&Array.isArray(j.coins))?j.coins.slice(0,10).map(function(c){
+          return {kind:'crypto',coinId:String(c.id||''),sym:String(c.symbol||'').toUpperCase(),exch:'CoinGecko',name:String(c.name||'')+(c.symbol?' ('+String(c.symbol).toUpperCase()+')':''),sub:String(c.id||'')+' · CoinGecko',cur:'INR'};
+        }):[];
+        return mergeMktResults(coins,presets);
+      }).catch(function(){return presets});
+    }
+    return presets;
+  });
+}
+function fetchLiveMktSingle(item){
+  if(!item)return Promise.resolve(null);
+  if(item.kind==='mf'){
+    var url=item.code?('/api/market?op=mfdetail&code='+encodeURIComponent(item.code)):('/api/market?op=quotes&isins='+encodeURIComponent(item.isin||''));
+    return withTimeout(fetch(url).then(function(r){if(!r.ok)throw new Error('api');return r.json()}),5000).then(function(j){
+      if(item.code&&j&&j.nav>0)return {price:j.nav,date:j.date||today(),isin:j.isin||item.isin||'',cur:'INR'};
+      var q=j&&j.mfByIsin&&item.isin?j.mfByIsin[item.isin]:null;
+      if(q&&q.nav>0)return {price:q.nav,date:q.date||today(),isin:item.isin,cur:'INR'};
+      return null;
+    }).catch(function(){
+      if(item.code){
+        return withTimeout(fetch('https://api.mfapi.in/mf/'+encodeURIComponent(item.code)+'/latest').then(function(r){return r.ok?r.json():null}),4500).then(function(j){
+          var rec=j&&j.data&&j.data[0], meta=j&&j.meta||{};
+          var nav=rec?parseFloat(rec.nav):0;
+          if(!(nav>0))return null;
+          return {price:nav,date:parseFlexDate(rec.date)||today(),isin:String(meta.isin_growth||meta.isin_div_reinvestment||item.isin||'').trim().toUpperCase(),cur:'INR'};
+        }).catch(function(){return null});
+      }
+      if(item.isin){
+        return withTimeout(fetch('https://mf.captnemo.in/nav/'+encodeURIComponent(item.isin)).then(function(r){return r.ok?r.json():null}),4500).then(function(j){
+          var nav=j&&Number(j.nav);
+          return nav>0?{price:nav,date:normISODate(j.date)||today(),isin:item.isin,cur:'INR'}:null;
+        }).catch(function(){return null});
+      }
+      return null;
+    });
+  }
+  if(item.kind==='crypto'&&item.coinId){
+    return withTimeout(fetch('/api/market?op=quotes&coins='+encodeURIComponent(item.coinId)).then(function(r){if(!r.ok)throw new Error('api');return r.json()}),5000).then(function(j){
+      var c=j&&j.cryptoByCoin&&j.cryptoByCoin[item.coinId];
+      if(!c)return null;
+      return {price:c.inr||c.usd||0,priceUsd:c.usd||0,priceInr:c.inr||0,date:c.date||today(),exch:'CoinGecko',cur:'INR'};
+    }).catch(function(){
+      return withTimeout(fetch('https://api.coingecko.com/api/v3/simple/price?ids='+encodeURIComponent(item.coinId)+'&vs_currencies=inr,usd').then(function(r){return r.ok?r.json():null}),4500).then(function(j){
+        var c=j&&j[item.coinId];
+        return c?{price:c.inr||c.usd||0,priceUsd:c.usd||0,priceInr:c.inr||0,date:today(),exch:'CoinGecko',cur:'INR'}:null;
+      }).catch(function(){return null});
+    });
+  }
+  if(item.sym){
+    return withTimeout(fetch('/api/market?op=quotes&symbols='+encodeURIComponent(item.sym)).then(function(r){if(!r.ok)throw new Error('api');return r.json()}),5000).then(function(j){
+      var q=j&&j.quotesBySymbol&&j.quotesBySymbol[item.sym];
+      if(q&&q.price>0)return {price:q.price,date:q.date||today(),exch:q.exchange||item.exch||'',cur:q.currency||item.cur||'INR'};
+      return null;
+    }).catch(function(){return null});
+  }
+  return Promise.resolve(null);
+}
+function applyMarketPick(idx){
+  if(!ui.sheet||ui.sheet.kind!=='asset')return;
+  var d=ui.sheet.d;
+  var items=Array.isArray(d.mktItems)?d.mktItems:mktPresetFilter(d.cls,d.mktQ);
+  var it=items[idx];
+  if(!it)return;
+  d.name=it.name;
+  d.mktQ=it.name;
+  d.mktOpen=false;
+  d.mktValManual=false;
+  if(it.cur==='USD'||it.cur==='INR')d.cur=it.cur;
+  if(d.cls==='mf'){
+    d.mfCode=it.code||'';
+    d.mfIsin=it.isin||'';
+    d.mfAuto=true;
+    d.mfNav='';
+    d.mfNavDate='';
+    d.mktBusy=true;
+    renderSheet();
+    fetchLiveMktSingle(it).then(function(q){
+      if(!ui.sheet||ui.sheet.kind!=='asset'||ui.sheet.d!==d)return;
+      d.mktBusy=false;
+      if(q&&q.price>0){
+        d.mfNav=String(Math.round(q.price*10000)/10000);
+        d.mfNavDate=q.date||today();
+        if(q.isin&&!d.mfIsin)d.mfIsin=q.isin;
+        var u=Math.max(0,num(d.mfUnits));
+        if(u>0&&!d.mktValManual)d.val=String(Math.round(u*q.price));
+      }
+      renderSheet();
+    });
+  }else{
+    d.mktSym=it.sym||'';
+    d.mktCoin=it.coinId||'';
+    d.mktExch=it.exch||'';
+    d.mktAuto=true;
+    d.mktPrice='';
+    d.mktDate='';
+    d.mktBusy=true;
+    renderSheet();
+    fetchLiveMktSingle(it).then(function(q){
+      if(!ui.sheet||ui.sheet.kind!=='asset'||ui.sheet.d!==d)return;
+      d.mktBusy=false;
+      if(q&&q.price>0){
+        var pUse=d.cur==='USD'?(q.priceUsd||q.price):(q.priceInr||q.price);
+        if(q.cur==='USD'&&d.cur==='INR'&&!(q.priceInr>0))pUse=q.price*(S.fx.USD||88);
+        else if(q.cur==='INR'&&d.cur==='USD'&&!(q.priceUsd>0))pUse=q.price/(S.fx.USD||88);
+        d.mktPrice=String(Math.round(pUse*100)/100);
+        d.mktDate=q.date||today();
+        if(q.exch&&!d.mktExch)d.mktExch=q.exch;
+        var u=Math.max(0,num(d.mktUnits));
+        if(u>0&&!d.mktValManual)d.val=String(d.cur==='INR'?Math.round(u*pUse):Math.round(u*pUse*100)/100);
+      }
+      renderSheet();
+    });
+  }
+}
+function syncMarketPrices(silent){
   var mfs=(S&&S.assets||[]).filter(function(a){return a.cls==='mf'&&a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&(a.mfMeta.units>0)&&a.mfMeta.autoNav!==false});
-  if(!mfs.length){
-    if(!silent){ui.navSync={busy:false,msg:'Add an ISIN & units to a Mutual Fund (or import a CAS PDF) to sync live NAVs.',at:today()};render()}
+  var mkts=(S&&S.assets||[]).filter(function(a){return MKT_CLS.indexOf(a.cls)>=0&&a.cls!=='mf'&&a.mktMeta&&(a.mktMeta.symbol||a.mktMeta.coinId)&&(a.mktMeta.units>0)&&a.mktMeta.autoPrice!==false});
+  if(!mfs.length&&!mkts.length){
+    if(!silent){ui.navSync={busy:false,msg:'No auto-tracked holdings yet. Search & pick a Mutual Fund, Stock or ETF and enter Units.',at:today()};render()}
     return Promise.resolve(0);
   }
-  if(!silent){ui.navSync={busy:true,msg:'Fetching live AMFI NAVs…',at:''};render()}
-  var isins=[], codes=[];
+  ui.navSync={busy:true,msg:silent?'':'Refreshing live prices & NAVs…',at:today()};
+  if(!silent)render();
+  var isins=[], codes=[], syms=[], coins=[];
   mfs.forEach(function(a){
     var ix=String(a.mfMeta.isin||'').trim().toUpperCase(), sc=String(a.mfMeta.schemeCode||'').trim();
     if(ix&&isins.indexOf(ix)<0)isins.push(ix);
     if(sc&&codes.indexOf(sc)<0)codes.push(sc);
   });
-  var byIsin={}, byCode={};
-  var edgeTry=fetch('/mf-nav.json?isins='+encodeURIComponent(isins.join(','))+'&codes='+encodeURIComponent(codes.join(',')))
-    .then(function(r){if(!r.ok)throw new Error('edge');return r.json()})
-    .then(function(j){if(j&&j.ok){Object.assign(byIsin,j.byIsin||{});Object.assign(byCode,j.byCode||{})}})
-    .catch(function(){});
-  return edgeTry.then(function(){
-    var remJobs=[];
+  mkts.forEach(function(a){
+    var sy=String(a.mktMeta.symbol||'').trim().toUpperCase(), ci=String(a.mktMeta.coinId||'').trim().toLowerCase();
+    if(a.cls==='crypto'&&ci){if(coins.indexOf(ci)<0)coins.push(ci)}
+    else if(sy){if(syms.indexOf(sy)<0)syms.push(sy)}
+  });
+  function applyResults(navByIsin,navByCode,quotesBySym,cryptoByCoin,fxObj){
+    var usdRate=(fxObj&&fxObj.USD>0)?fxObj.USD:(S.fx.USD||88);
+    var updated=0, dt=today();
     mfs.forEach(function(a){
       var ix=String(a.mfMeta.isin||'').trim().toUpperCase(), sc=String(a.mfMeta.schemeCode||'').trim();
-      if((ix&&byIsin[ix])||(sc&&byCode[sc]))return;
-      if(ix){
-        remJobs.push(fetch('https://mf.captnemo.in/nav/'+encodeURIComponent(ix))
-          .then(function(r){if(!r.ok)throw new Error('404');return r.json()})
-          .then(function(j){if(j&&isFinite(Number(j.nav))&&Number(j.nav)>0)byIsin[ix]={isin:ix,nav:Number(j.nav),date:j.date||''}})
-          .catch(function(){}));
-      }else if(sc){
-        remJobs.push(fetch('https://api.mfapi.in/mf/'+encodeURIComponent(sc)+'/latest')
-          .then(function(r){if(!r.ok)throw new Error('404');return r.json()})
-          .then(function(j){var d0=j&&j.data&&j.data[0];if(d0&&isFinite(parseFloat(d0.nav)))byCode[sc]={code:sc,nav:parseFloat(d0.nav),date:d0.date||''}})
-          .catch(function(){}));
-      }
-    });
-    return Promise.all(remJobs);
-  }).then(function(){
-    var updated=0, dt=today(), lastDt='';
-    mfs.forEach(function(a){
-      var ix=String(a.mfMeta.isin||'').trim().toUpperCase(), sc=String(a.mfMeta.schemeCode||'').trim();
-      var hit=(ix&&byIsin[ix])||(sc&&byCode[sc]);
-      if(!hit||!(hit.nav>0))return;
-      var newNav=Math.round(hit.nav*10000)/10000;
-      var nd=hit.date?(parseFlexDate(hit.date)||(/^\d{4}-\d{2}-\d{2}$/.test(hit.date)?hit.date:dt)):dt;
-      if(nd>lastDt)lastDt=nd;
+      var res=(ix&&navByIsin[ix])||(sc&&navByCode[sc]);
+      if(!res||!(res.nav>0))return;
+      var newNav=Math.round(res.nav*10000)/10000, nd=res.date||dt;
       var nv=Math.round(a.mfMeta.units*newNav);
+      if(res.isin&&!a.mfMeta.isin)a.mfMeta.isin=res.isin;
       if(nv!==Math.round(a.val||0)||newNav!==a.mfMeta.nav){
-        a.mfMeta.nav=newNav; a.mfMeta.navDate=nd;
-        a.val=nv;
+        a.val=nv; a.mfMeta.nav=newNav; a.mfMeta.navDate=nd;
         if(!Array.isArray(a.hist))a.hist=[];
         a.hist=a.hist.filter(function(h){return h.d!==dt});
         a.hist.push({d:dt,val:nv});
         updated++;
       }else if(nd&&nd!==a.mfMeta.navDate){a.mfMeta.navDate=nd}
     });
-    var msg=updated>0?('Updated '+updated+' MF NAV'+(updated===1?'':'s')+(lastDt?' ('+fmtDate(lastDt)+')':'')):(Object.keys(byIsin).length||Object.keys(byCode).length?'All MF NAVs are already up to date'+(lastDt?' ('+fmtDate(lastDt)+')':''):'Could not reach live NAV feed right now.');
-    ui.navSync={busy:false,msg:msg,at:lastDt||dt};
-    if(updated>0&&!S.examples)commit(true);
+    mkts.forEach(function(a){
+      var mk=a.mktMeta, rawP=0, rawCur='', nd=dt;
+      if(a.cls==='crypto'&&mk.coinId&&cryptoByCoin[mk.coinId]){
+        var cr=cryptoByCoin[mk.coinId];
+        rawP=(a.cur==='USD')?(cr.usd||0):(cr.inr||0);
+        rawCur=a.cur||'INR'; nd=cr.date||dt;
+      }else if(mk.symbol&&quotesBySym[mk.symbol]){
+        var qt=quotesBySym[mk.symbol];
+        rawP=qt.price||0; rawCur=qt.currency||''; nd=qt.date||dt;
+        if(qt.exchange&&!mk.exchange)mk.exchange=qt.exchange;
+      }
+      if(!(rawP>0))return;
+      var pCur=rawP;
+      if(rawCur==='USD'&&a.cur==='INR')pCur=rawP*usdRate;
+      else if(rawCur==='INR'&&a.cur==='USD')pCur=rawP/usdRate;
+      pCur=Math.round(pCur*100)/100;
+      var nv=(a.cur==='INR')?Math.round(mk.units*pCur):Math.round(mk.units*pCur*100)/100;
+      if(Math.abs(nv-(a.val||0))>=0.5||pCur!==mk.price){
+        a.val=nv; mk.price=pCur; mk.priceDate=nd;
+        if(!Array.isArray(a.hist))a.hist=[];
+        a.hist=a.hist.filter(function(h){return h.d!==dt});
+        a.hist.push({d:dt,val:nv});
+        updated++;
+      }else if(nd&&nd!==mk.priceDate){mk.priceDate=nd}
+    });
+    try{if(Object.keys(navByIsin).length||Object.keys(navByCode).length||Object.keys(quotesBySym).length||Object.keys(cryptoByCoin).length)localStorage.setItem('kb-mkt-date',dt)}catch(e){}
+    if(updated>0){
+      syncAutoSnapshots();
+      if(!S.examples)commit(true,true);
+      else{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+    }
+    var msg=updated>0?('Auto-updated '+updated+' holding'+(updated>1?'s':'')+' to latest market prices.'):'All tracked holdings are already at latest prices.';
+    ui.navSync={busy:false,msg:(silent&&updated===0)?'':msg,at:dt};
     render();
     return updated;
+  }
+  var apiUrl='/api/market?op=quotes&isins='+encodeURIComponent(isins.join(','))+'&codes='+encodeURIComponent(codes.join(','))+'&symbols='+encodeURIComponent(syms.join(','))+'&coins='+encodeURIComponent(coins.join(','));
+  return withTimeout(fetch(apiUrl).then(function(r){if(!r.ok)throw new Error('api');return r.json()}),6500).then(function(j){
+    return applyResults((j&&j.mfByIsin)||{},(j&&j.mfByCode)||{},(j&&j.quotesBySymbol)||{},(j&&j.cryptoByCoin)||{},(j&&j.fx)||{});
+  }).catch(function(){
+    var navByIsin={}, navByCode={}, cryptoByCoin={}, ps=[];
+    isins.forEach(function(ix){
+      ps.push(withTimeout(fetch('https://mf.captnemo.in/nav/'+encodeURIComponent(ix)).then(function(r){return r.ok?r.json():null}).then(function(j){
+        if(j&&Number(j.nav)>0)navByIsin[ix]={nav:Number(j.nav),date:normISODate(j.date)||today()};
+      }).catch(function(){}),4500));
+    });
+    codes.forEach(function(sc){
+      ps.push(withTimeout(fetch('https://api.mfapi.in/mf/'+encodeURIComponent(sc)+'/latest').then(function(r){return r.ok?r.json():null}).then(function(j){
+        var rec=j&&j.data&&j.data[0], meta=j&&j.meta||{};
+        if(rec&&parseFloat(rec.nav)>0)navByCode[sc]={nav:parseFloat(rec.nav),date:parseFlexDate(rec.date)||today(),isin:String(meta.isin_growth||'').trim().toUpperCase()};
+      }).catch(function(){}),4500));
+    });
+    if(coins.length){
+      ps.push(withTimeout(fetch('https://api.coingecko.com/api/v3/simple/price?ids='+encodeURIComponent(coins.join(','))+'&vs_currencies=inr,usd').then(function(r){return r.ok?r.json():null}).then(function(j){
+        if(j)Object.keys(j).forEach(function(k){cryptoByCoin[k]={inr:j[k].inr||0,usd:j[k].usd||0,date:today()}});
+      }).catch(function(){}),4500));
+    }
+    return Promise.all(ps).then(function(){
+      if(!Object.keys(navByIsin).length&&!Object.keys(navByCode).length&&!Object.keys(cryptoByCoin).length){
+        ui.navSync={busy:false,msg:silent?'':'Could not reach live quote feeds right now.',at:today()};
+        if(!silent)render();
+        return 0;
+      }
+      return applyResults(navByIsin,navByCode,{},cryptoByCoin,{});
+    });
   });
 }
+var mktBootDay='';
+function maybeAutoMarketSync(){
+  var t=today();
+  if(mktBootDay===t||!S||!S.assets)return;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
+  var hasUserTracked=S.assets.some(function(a){return isAutoTrackedAsset(a)&&(!S.examples||String(a.id||'').indexOf('exa')!==0)});
+  if(!hasUserTracked)return;
+  var last='';
+  try{last=localStorage.getItem('kb-mkt-date')||''}catch(e){}
+  if(last===t){mktBootDay=t;return}
+  mktBootDay=t;
+  syncMarketPrices(true);
+}
+function syncMFNavs(silent){return syncMarketPrices(silent)}
 function handleStmtBuffer(name,buf,pw){
   if(!ui.sheet||(ui.sheet.kind!=='stmt'&&ui.sheet.kind!=='epf'&&ui.sheet.kind!=='cas'))return;
   var kind=ui.sheet.kind, d=ui.sheet.d, ext=String(name||'').split('.').pop().toLowerCase();
@@ -6063,7 +6455,11 @@ function syncBootAutomation(skipTs){
     render();
     if(nRec>0)setStatus('Logged '+nRec+' due recurring item'+(nRec>1?'s':''));
   }
+  maybeAutoMarketSync();
 }
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible')maybeAutoMarketSync();
+});
 
 function withTimeout(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},ms)})])}
 setStatus(g.state==='in'?(gTokenValid()?'Connecting to your Google Drive…':'Drive sync paused · Tap Reconnect'):'Saved in this browser only');
