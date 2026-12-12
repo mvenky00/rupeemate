@@ -938,13 +938,13 @@ var BANKS=[
 var BROKERS=['Zerodha','Groww','Upstox','Angel One','ICICI Direct','HDFC Securities','Kotak Securities','Axis Direct','5paisa','Dhan','Sharekhan','Motilal Oswal','Other broker'];
 var WALLETS=['Paytm','PhonePe','Google Pay','Amazon Pay','MobiKwik','FreeCharge','Other wallet'];
 var CUR={INR:'₹',USD:'$',EUR:'€',GBP:'£'};
-var APP_VER='v63';
+var APP_VER='v64';
 var VIEWS=['overview','analytics','cashflow','budgets','assets','maturity','liabilities','accounts','lent','health','goals','tax','allocation','settings','news'];
 var MAINNAV=['overview','analytics','cashflow','assets','maturity','liabilities','accounts','lent'], PLANNAV=['health','goals','tax'], FOOTNAV=['settings'];
 var VIEWNAMES={overview:'Overview',analytics:'Analytics',accounts:'Accounts',assets:'Assets',maturity:'FD & Chit tracker',liabilities:'Liabilities',budgets:'Budgets (in Cashflow)',settings:'Settings',news:"What's new",cashflow:'Cashflow',lent:'Money lent',goals:'Goals',health:'Financial health',tax:'Tax & LTCG',allocation:'Allocation & Rebalance'};
 
 var app=document.getElementById('app'), host=document.getElementById('sheet'), ctip=document.getElementById('ctip'), toastEl=document.getElementById('toast'), toastTimer=null, activeToast=null;
-var S, ui={view:'overview',month:'',sheet:null,collapsed:false,note:'',cfTab:'all',txnF:'all',txnCat:'',txnQ:'',txnLim:10,assetTab:'classes',assetCls:'all',assetQ:'',clsView:'',clsRange:'1y',matTab:'all',matSchAll:{},navSync:{busy:false,msg:'',at:''},lentF:'open',liabF:'active',schAll:{},nwMode:'nw',nwRange:'all',anRange:'6m',anTab:'spending',anAcc:'',anCat:'',prepay:0,prepayLump:0,prepayShock:0,taxRegime:'new',taxGross:0,priv:false},
+var S, ui={view:'overview',month:'',sheet:null,collapsed:false,note:'',cfTab:'all',txnF:'all',txnCat:'',txnQ:'',txnLim:10,assetTab:'holdings',assetSub:'classes',assetCls:'all',assetQ:'',clsView:'',clsRange:'1y',matTab:'all',matSchAll:{},navSync:{busy:false,msg:'',at:''},lentF:'open',liabF:'active',schAll:{},nwMode:'nw',nwRange:'all',anRange:'6m',anTab:'spending',anAcc:'',anCat:'',prepay:0,prepayLump:0,prepayShock:0,taxRegime:'new',taxGross:0,priv:false},
   isAppMode=function(){return window.innerWidth<=1023||(window.innerWidth<=1200&&window.innerHeight>window.innerWidth)}, remoteDoc=null, saveT=null, flushing=false, statusTxt='Connecting…', loadedLocal=false, installPrompt=null;
 
 /* ---------- helpers ---------- */
@@ -2691,7 +2691,7 @@ function banner(){
   }
   var seen='';try{seen=localStorage.getItem('kb-seen-ver')||''}catch(e){}
   if(seen!==APP_VER&&!ui.hideUpdBanner){
-    return '<div class="banner" style="background:var(--surface-2);color:var(--ink);border-bottom:1px solid var(--line)"><span><span class="pill good" style="margin-right:8px;display:inline-flex;align-items:center;gap:4px">'+ic('spark')+' '+APP_VER+'</span>RupeeMate updated — Assets class-first view, Chit funds as main asset class, multi-installment Chit editing &amp; delete confirmations.</span><div class="row" style="gap:6px"><button type="button" class="btn ghost sm" style="color:var(--ink);border-color:var(--line-2)" data-act="open-ver-news">What’s new</button><button type="button" class="iconbtn" data-act="dismiss-ver" aria-label="Dismiss update banner" title="Dismiss">'+ic('x')+'</button></div></div>';
+    return '<div class="banner" style="background:var(--surface-2);color:var(--ink);border-bottom:1px solid var(--line)"><span><span class="pill good" style="margin-right:8px;display:inline-flex;align-items:center;gap:4px">'+ic('spark')+' '+APP_VER+'</span>RupeeMate updated — Assets restores Holdings | Allocation above the donut &amp; adds By class | Holdings under Portfolio performance.</span><div class="row" style="gap:6px"><button type="button" class="btn ghost sm" style="color:var(--ink);border-color:var(--line-2)" data-act="open-ver-news">What’s new</button><button type="button" class="iconbtn" data-act="dismiss-ver" aria-label="Dismiss update banner" title="Dismiss">'+ic('x')+'</button></div></div>';
   }
   return '';
 }
@@ -3016,7 +3016,7 @@ function vAssets(){
   if(ui.clsView&&ADDABLE.indexOf(ui.clsView)>=0)return vAssetClass(ui.clsView);
   var pf=portfolio(), t=totals(), cl=byClass(), ta=S.assets.reduce(function(s,x){return s+inr(x.val,x.cur)},0);
   var parts=CLS.map(function(c){return {k:c.k,n:c.n,v:cl[c.k],c:c.c}}).filter(function(p){return p.v>0}).sort(function(a,b){return b.v-a.v});
-  var acls=ui.assetCls||'all', fAssets=filteredAssets(), aTab=ui.assetTab||'classes';
+  var acls=ui.assetCls||'all', fAssets=filteredAssets(), aTab=ui.assetTab||'holdings', subTab=ui.assetSub||'classes';
   var usedCls=[]; ADDABLE.forEach(function(k){if(S.assets.some(function(a){return a.cls===k}))usedCls.push(k)});
   var ar=assetRowsHtml(fAssets,true), mar=assetMobHtml(fAssets,ta);
   var cls=ADDABLE.map(function(k){var list=S.assets.filter(function(a){return a.cls===k});var pfC=portfolio(list), all=list.reduce(function(s,x){return s+inr(x.val,x.cur)},0);return {k:k,cnt:list.length,all:all,inv:pfC.inv,cur:pfC.cur,n:pfC.n,pct:pfC.pct,amt:pfC.ret,cagr:pfC.cagr}}).filter(function(x){return x.cnt>0});
@@ -3027,8 +3027,8 @@ function vAssets(){
   var spParts=parts.map(function(p){return {n:p.n,c:p.c,pct:t.a>0?p.v/t.a*100:0}});
   var invShare=pf.cur>0&&pf.ret>0?Math.min(95,Math.max(5,pf.inv/pf.cur*100)):100;
   var filterBar=S.assets.length>1?'<div class="cf-toolbar"><div class="txn-search">'+ic('search')+'<input class="in" type="search" id="asset-q" data-act="asset-q" placeholder="Search holdings…" value="'+esc(ui.assetQ||'')+'" aria-label="Search holdings"></div><div class="chips"><button type="button" class="chip" data-act="asset-cls" data-v="all" aria-pressed="'+(acls==='all')+'">All</button>'+usedCls.map(function(k){return '<button type="button" class="chip" data-act="asset-cls" data-v="'+k+'" aria-pressed="'+(acls===k)+'">'+esc(clsOf(k).n)+'</button>'}).join('')+'</div></div>':'';
-  var isHoldTab=(aTab==='holdings'), isAllocTab=(aTab==='allocation'), isClsTab=(!isHoldTab&&!isAllocTab);
-  var hero='<div class="card mob-hero-good"><div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:8px"><h2>Total assets</h2><div class="seg-sm" role="tablist" aria-label="Assets sections"><button type="button" role="tab" data-act="asset-tab" data-v="classes" aria-pressed="'+isClsTab+'">By class'+(cls.length?' ('+cls.length+')':'')+'</button><button type="button" role="tab" data-act="asset-tab" data-v="holdings" aria-pressed="'+isHoldTab+'">Holdings ('+S.assets.length+')</button><button type="button" role="tab" data-act="asset-tab" data-v="allocation" aria-pressed="'+isAllocTab+'">Allocation &amp; Rebalance</button></div></div><div class="hero2 hero-3"><div><div class="big">'+fmtINR(t.a)+'</div><p class="muted sm" style="margin-top:6px">'+fmtC(t.a)+' across '+parts.length+' asset class'+(parts.length===1?'':'es')+'</p>'+(pf.pct==null?'':'<p class="mono sm '+(pf.ret>=0?'good':'bad')+'" style="margin-top:8px">'+sp(pf.pct)+' return ('+(pf.ret>=0?'+':'−')+fmtC(Math.abs(pf.ret))+')</p>')+(pf.n>0&&pf.ret>0?'<div class="stack" style="margin-top:10px;height:7px" title="Invested vs Profit"><span style="width:'+invShare.toFixed(1)+'%;background:var(--c4)"></span><span style="width:'+(100-invShare).toFixed(1)+'%;background:var(--good)"></span></div><p class="muted sm" style="margin-top:4px">Principal '+pc(invShare/100,0)+' · Gains '+pc((100-invShare)/100,0)+'</p>':'')+'</div><div>'+donut(parts,fmtC(t.a),'Total assets')+'</div><div class="phone-only" style="margin:2px 0 4px">'+(parts.length?stackBar(spParts):'')+'</div><ul class="dlist">'+(parts.length?parts.map(function(p,idx){var hr=p.k==='cash'?'#accounts':p.k==='lent'?'#lent':'#assets/'+p.k;return '<li data-idx="'+idx+'"><span class="cell"><i class="dot" style="background:var('+p.c+')"></i><a href="'+hr+'" style="color:inherit;text-decoration:none">'+esc(p.n)+'</a></span><span class="mono">'+fmtC(p.v)+'</span><span class="mono muted">'+pc(p.v/t.a,0)+'</span></li>'}).join(''):'<li><span class="muted">Nothing added yet. Add an account or holding.</span></li>')+'</ul></div></div>';
+  var isAllocTab=(aTab==='allocation'), isSubCls=(subTab!=='holdings');
+  var hero='<div class="card mob-hero-good"><div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:8px"><h2>Total assets</h2><div class="seg-sm" role="tablist" aria-label="Assets sections"><button type="button" role="tab" data-act="asset-tab" data-v="holdings" aria-pressed="'+(!isAllocTab)+'">Holdings ('+S.assets.length+')</button><button type="button" role="tab" data-act="asset-tab" data-v="allocation" aria-pressed="'+isAllocTab+'">Allocation &amp; Rebalance</button></div></div><div class="hero2 hero-3"><div><div class="big">'+fmtINR(t.a)+'</div><p class="muted sm" style="margin-top:6px">'+fmtC(t.a)+' across '+parts.length+' asset class'+(parts.length===1?'':'es')+'</p>'+(pf.pct==null?'':'<p class="mono sm '+(pf.ret>=0?'good':'bad')+'" style="margin-top:8px">'+sp(pf.pct)+' return ('+(pf.ret>=0?'+':'−')+fmtC(Math.abs(pf.ret))+')</p>')+(pf.n>0&&pf.ret>0?'<div class="stack" style="margin-top:10px;height:7px" title="Invested vs Profit"><span style="width:'+invShare.toFixed(1)+'%;background:var(--c4)"></span><span style="width:'+(100-invShare).toFixed(1)+'%;background:var(--good)"></span></div><p class="muted sm" style="margin-top:4px">Principal '+pc(invShare/100,0)+' · Gains '+pc((100-invShare)/100,0)+'</p>':'')+'</div><div>'+donut(parts,fmtC(t.a),'Total assets')+'</div><div class="phone-only" style="margin:2px 0 4px">'+(parts.length?stackBar(spParts):'')+'</div><ul class="dlist">'+(parts.length?parts.map(function(p,idx){var hr=p.k==='cash'?'#accounts':p.k==='lent'?'#lent':'#assets/'+p.k;return '<li data-idx="'+idx+'"><span class="cell"><i class="dot" style="background:var('+p.c+')"></i><a href="'+hr+'" style="color:inherit;text-decoration:none">'+esc(p.n)+'</a></span><span class="mono">'+fmtC(p.v)+'</span><span class="mono muted">'+pc(p.v/t.a,0)+'</span></li>'}).join(''):'<li><span class="muted">Nothing added yet. Add an account or holding.</span></li>')+'</ul></div></div>';
   var hasMktTracked=S.assets.some(function(a){return (a.cls==='mf'&&a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&a.mfMeta.units>0)||(MKT_CLS.indexOf(a.cls)>=0&&a.mktMeta&&(a.mktMeta.symbol||a.mktMeta.coinId)&&a.mktMeta.units>0)});
   var lastMktDt='';try{lastMktDt=localStorage.getItem('kb-mkt-date')||''}catch(e){}
   var mktNoteH=ui.navSync&&ui.navSync.msg?esc(ui.navSync.msg):(hasMktTracked?('Auto-updates daily on first open'+(lastMktDt?' · Last synced '+esc(fmtDate(lastMktDt)):'')):'');
@@ -3037,20 +3037,24 @@ function vAssets(){
     '<div class="card"><h2>Current value</h2><div class="mid" style="margin-top:12px">'+fmtINR(ta)+'</div><p class="muted sm">'+S.assets.length+' holdings, '+fmtC(ta)+'</p></div>'+
     '<div class="card mob-span-hl '+tone+'"><h2>Returns (XIRR)</h2><div class="mid '+tone+'" style="margin-top:12px">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</div><p class="sm mono '+tone+'">'+(pf.pct==null?'Add invested amounts':sp(pf.pct)+(pf.cagr!=null?(' · '+sp(pf.cagr)+'/yr'+(pf.undatedN?' (excl. '+pf.undatedN+' undated)':'')):' · Add buy date'))+'</p></div></div>';
   var assetActs='<div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost sm" href="#maturity">'+ic('cal')+'FD &amp; Chits'+(function(){var maA=maturityAlerts();return maA.urgentCount?' <span class="pill '+(maA.matured.length?'bad':'warn')+'" style="padding:1px 6px;font-size:10.5px">'+maA.urgentCount+'</span>':''})()+'</a>'+(hasMktTracked?'<button type="button" class="btn ghost sm" data-act="refresh-navs"'+(ui.navSync&&ui.navSync.busy?' disabled':'')+'>'+ic('repeat')+(ui.navSync&&ui.navSync.busy?'Syncing prices…':'Refresh prices &amp; NAVs')+'</button>':'')+'<button type="button" class="btn ghost sm" data-act="open-cas">'+ic('upload')+'CAS PDF</button><button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'EPF passbook</button>'+(S.assets.length?'<button type="button" class="btn ghost sm" data-act="open-reconcile">'+ic('editAll')+'Update values</button>':'')+plusBtn('open-asset','Add asset')+'</div>';
-  if(isClsTab){
+  var subSeg='<div class="seg-sm" role="tablist" aria-label="Portfolio breakdown"><button type="button" role="tab" data-act="asset-sub" data-v="classes" aria-pressed="'+isSubCls+'">By class'+(cls.length?' ('+cls.length+')':'')+'</button><button type="button" role="tab" data-act="asset-sub" data-v="holdings" aria-pressed="'+(!isSubCls)+'">Holdings ('+S.assets.length+')</button></div>';
+  if(isSubCls){
     var clsTiles=cls.map(function(x){
       var c=clsOf(x.k), t2=x.pct==null?'':x.amt>=0?'good':'bad', shareA=ta>0?x.all/ta*100:0;
       return '<a class="cls-card-link" style="margin-bottom:0" href="#assets/'+x.k+'"><div class="row"><span class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><span><b>'+esc(c.n)+'</b><span class="muted sm" style="display:block">'+x.cnt+' holding'+(x.cnt>1?'s':'')+(shareA>0?' · '+shareA.toFixed(0)+'% of portfolio':'')+'</span></span></span><span style="text-align:right"><b class="mono" style="display:block">'+fmtC(x.all)+'</b><span class="mono sm '+t2+'">'+(x.pct==null?'No cost basis':(x.amt>=0?'+':'−')+fmtC(Math.abs(x.amt))+' · '+sp(x.pct))+(x.cagr!=null?' ('+sp(x.cagr)+'/yr)':'')+'</span></span></div><div class="bar '+(x.pct==null?'':x.amt>=0?'good':'bad')+'" style="margin-top:8px"><i style="width:'+(x.pct==null?0:Math.abs(x.amt)/maxg*100).toFixed(1)+'%"></i></div><p class="muted sm" style="margin-top:6px;display:flex;justify-content:space-between"><span>'+(x.inv>0?'Invested '+fmtC(x.inv):esc(c.d))+'</span><span>View '+esc(c.n)+' details ›</span></p></a>';
     }).join('');
     return '<div class="stack-v">'+hero+kpiRow+
     (S.assets.length?'<div class="card"><h2>Portfolio performance over time</h2>'+periodTilesHtml(S.assets)+'</div>':'')+
-    '<div class="card"><div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><div><h2>Wealth gained by class · tap a tile for details</h2><p class="muted sm">Pick any asset class to inspect its holdings, monthly growth chart &amp; dated entries</p></div>'+assetActs+'</div>'+(mktNoteH?'<p class="sm muted" style="margin:-2px 0 10px" role="status">'+mktNoteH+'</p>':'')+
+    '<div class="card"><div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:10px">'+subSeg+assetActs+'</div>'+(mktNoteH?'<p class="sm muted" style="margin:-2px 0 10px" role="status">'+mktNoteH+'</p>':'')+
+    '<div style="margin-bottom:10px"><h2>Wealth gained by class · tap a tile for details</h2><p class="muted sm">Pick any asset class to inspect its holdings, monthly growth chart &amp; dated entries</p></div>'+
     (cls.length?'<div class="g2">'+clsTiles+'</div>':'<p class="muted">No holdings yet. Tap the plus button to add Mutual funds, Equity, Chit funds, FD/RD, Gold, or Property.</p>')+'</div>'+
     (ranked.length?'<div class="card"><h2>Top wealth contributors</h2><div class="g2"><div><p class="muted sm" style="margin-bottom:8px">Highest profit (₹)</p><ul style="list-style:none;margin:0;padding:0">'+ranked.slice(0,4).map(lrow).join('')+'</ul></div>'+(ranked.length>4?'<div><p class="muted sm" style="margin:0 0 8px">Trailing</p><ul style="list-style:none;margin:0;padding:0">'+ranked.slice(-Math.min(3,ranked.length-4)).reverse().map(lrow).join('')+'</ul></div>':'')+'</div></div>':'')+
     '</div>';
   }
   return '<div class="stack-v">'+hero+kpiRow+
-  '<div class="card"><div class="row" style="flex-wrap:wrap;gap:8px"><h2>Holdings ('+S.assets.length+')</h2>'+assetActs+'</div>'+(mktNoteH?'<p class="sm muted" style="margin:4px 0 8px" role="status">'+mktNoteH+'</p>':'')+filterBar+
+  (S.assets.length?'<div class="card"><h2>Portfolio performance over time</h2>'+periodTilesHtml(S.assets)+'</div>':'')+
+  '<div class="card"><div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:10px">'+subSeg+assetActs+'</div>'+(mktNoteH?'<p class="sm muted" style="margin:-2px 0 8px" role="status">'+mktNoteH+'</p>':'')+
+  '<h2 style="margin-bottom:10px">Holdings ('+S.assets.length+')</h2>'+filterBar+
   '<div class="scroll desk-only"><table class="tbl" style="min-width:860px"><thead><tr><th style="width:18%">Name</th><th style="width:11%">Class</th><th class="r" style="width:10%">Invested</th><th class="r" style="width:10%">Current</th><th class="r" style="width:10%">Return (₹)</th><th class="r" style="width:8%">Return %</th><th class="r" style="width:10%">Bought on</th><th class="r" style="width:10%">Per year</th><th style="width:13%"></th></tr></thead><tbody id="assets-desk-body">'+(ar||'<tr><td colspan="9" class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</td></tr>')+'</tbody>'+(ar?'<tfoot><tr><td colspan="2">Total (tracked holdings)</td><td class="r mono">'+fmtINR(pf.inv)+'</td><td class="r mono">'+fmtINR(pf.cur)+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':sp(pf.pct))+'</td><td></td><td class="r mono">'+(pf.cagr==null?(pf.n?'<span class="muted sm">Add buy date</span>':'–'):sp(pf.cagr))+'</td><td></td></tr></tfoot>':'')+'</table></div>'+
   '<div class="mob-block mob-list" id="assets-mob-body">'+(mar||'<p class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</p>')+'</div>'+
   '<p class="muted sm" style="margin-top:10px">Tap any holding name to open its asset class view &amp; dated entries. Foreign holdings convert at your <a href="#settings">exchange rates</a>. Bank cash lives in <a href="#accounts">Accounts</a>.</p></div>'+
@@ -3177,8 +3181,12 @@ function vSettings(){
 
 function vNews(){
   var items=[
-    ['12 Dec 2026 ('+APP_VER+')','Class-First Assets, First-Class Chit Funds & Safe Installment Editing',[
-      'Assets now opens on the visual By class view (Wealth gained by class) with Holdings right next to it and Allocation & Rebalance as the third tab.',
+    ['12 Dec 2026 ('+APP_VER+')','Assets Switcher Relocation Under Portfolio Performance',[
+      'Restored Holdings | Allocation & Rebalance above the Total assets donut chart exactly as before.',
+      'Moved the By class (Wealth gained by class) | Holdings toggle directly beneath Portfolio performance over time, defaulting to By class.'
+    ]],
+    ['12 Dec 2026 (v63)','Class-First Assets, First-Class Chit Funds & Safe Installment Editing',[
+      'Assets added visual By class view (Wealth gained by class) with direct links into each asset class.',
       'Chit funds promoted to a primary asset class with dedicated color, allocation row, and #assets/chit category page.',
       'Full multi-installment Chit editing: pick or edit any installment #1–#N in-place without duplicating transactions/lots, plus confirmation modals before deleting installments, holding lots, recurring rules, or snapshots.'
     ]],
@@ -3854,12 +3862,12 @@ function render(){
 function setStatus(t){statusTxt=t;var el=document.getElementById('status');if(el)el.textContent=t}
 function route(){
   var h=location.hash.slice(1);
-  if(h==='holdings'||h==='assets/holdings'){ui.view='assets';ui.clsView='';ui.assetTab='holdings';return}
+  if(h==='holdings'||h==='assets/holdings'){ui.view='assets';ui.clsView='';ui.assetTab='holdings';ui.assetSub='holdings';return}
   if(h==='safety')h='health';
   if(h==='allocation'){ui.view='assets';ui.clsView='';ui.assetTab='allocation';return}
   if(h==='budgets'||h==='cashflow/budgets'){ui.view='cashflow';ui.clsView='';ui.cfTab='budgets';return}
   if(h==='upcoming'||h==='cashflow/upcoming'){ui.view='cashflow';ui.clsView='';ui.cfTab='upcoming';return}
-  if(h==='assets')ui.assetTab='classes';
+  if(h==='assets'){ui.assetTab='holdings';ui.assetSub='classes';}
   if(h==='cashflow'&&(ui.cfTab==='budgets'||ui.cfTab==='upcoming'))ui.cfTab='all';
   if(h.indexOf('assets/')===0){
     var ck=h.slice(7);
@@ -5543,6 +5551,7 @@ app.addEventListener('click',function(e){
   if(act==='an-range'){ui.anRange=b.dataset.v||'6m';render();return}
   if(act==='an-tab'){ui.anTab=b.dataset.v||'spending';render();return}
   if(act==='asset-tab'){ui.assetTab=b.dataset.v||'holdings';render();return}
+  if(act==='asset-sub'){ui.assetSub=b.dataset.v||'classes';render();return}
   if(act==='an-clr'){ui.anAcc='';ui.anCat='';render();return}
   function goCashflow(tp,cat,q){
     if(ui.view==='overview'||ui.view==='budgets'||ui.cfTab==='budgets')ui.month=focusMonth();
