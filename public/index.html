@@ -28,7 +28,7 @@ window.APP_TAGLINE='Every rupee, with a purpose';
   --bg:#f6f6f3; --canvas:#fcfcfa; --surface:#ffffff; --surface-2:#f2f3ef; --ink:#111c18; --ink-2:#44524c; --ink-3:#6b7973; --line:#e3e5df;
   --accent:#0e6f50; --accent-soft:#e3f3ec;
   --good:#0e7a53; --good-soft:#dcf5ea; --warn:#b56500; --warn-soft:#fef1d6; --bad:#cc332b; --bad-soft:#fde8e6;
-  --c1:#0e6f50; --c2:#2563eb; --c3:#0d9488; --c4:#5b6b65; --c5:#d97706; --c6:#b45309; --c7:#10b981; --c8:#db2777; --c9:#65a30d; --c10:#854d0e; --c11:#e11d48;
+  --c1:#0e6f50; --c2:#2563eb; --c3:#0d9488; --c4:#5b6b65; --c5:#d97706; --c6:#b45309; --c7:#10b981; --c8:#db2777; --c9:#65a30d; --c10:#854d0e; --c11:#e11d48; --c12:#0891b2;
   --scrim:rgba(10,18,15,.60); --line-2:var(--line);
   --serif:'Cormorant SC','Cormorant Garamond',Georgia,'Times New Roman',serif;
   --font:'IBM Plex Sans','Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
@@ -37,7 +37,7 @@ window.APP_TAGLINE='Every rupee, with a purpose';
   --bg:#0d1316; --canvas:#10171b; --surface:#151f25; --surface-2:#1b272f; --ink:#ebf0f2; --ink-2:#a8b6bd; --ink-3:#7f9099; --line:#25333c;
   --accent:#34d399; --accent-soft:#123026;
   --good:#34d399; --good-soft:#123026; --warn:#f5b041; --warn-soft:#38290d; --bad:#f87171; --bad-soft:#3d1b1e;
-  --c1:#34d399; --c2:#60a5fa; --c3:#2dd4bf; --c4:#94a3b8; --c5:#f59e0b; --c6:#fb923c; --c7:#10b981; --c8:#f472b6; --c9:#a3e635; --c10:#d6b27c; --c11:#fb7185;
+  --c1:#34d399; --c2:#60a5fa; --c3:#2dd4bf; --c4:#94a3b8; --c5:#f59e0b; --c6:#fb923c; --c7:#10b981; --c8:#f472b6; --c9:#a3e635; --c10:#d6b27c; --c11:#fb7185; --c12:#22d3ee;
   --scrim:rgba(0,0,0,.68);
   color-scheme:dark;
 }
@@ -166,7 +166,7 @@ button{font-family:inherit}
   --bg:#ece5cb; --canvas:#ece5cb; --surface:#f6f1de; --surface-2:#ebe5ca; --ink:#16281d; --ink-2:#3f4e40; --ink-3:#66705a; --line:#b9c4a6; --line-2:#1f4d34;
   --accent:#1f4d34; --accent-soft:#d9e4cc;
   --good:#1f6b3f; --good-soft:#d6e8d0; --warn:#85560a; --warn-soft:#efdfb0; --bad:#9c2a22; --bad-soft:#efd4cb;
-  --c1:#1f4d34; --c2:#7a4a2b; --c3:#3d7a7a; --c4:#7d7f6b; --c5:#b8892a; --c6:#a3522a; --c7:#4f8a4a; --c8:#9a4a6a; --c9:#8a9a2f; --c10:#6d5a3d; --c11:#b0483f;
+  --c1:#1f4d34; --c2:#7a4a2b; --c3:#3d7a7a; --c4:#7d7f6b; --c5:#b8892a; --c6:#a3522a; --c7:#4f8a4a; --c8:#9a4a6a; --c9:#8a9a2f; --c10:#6d5a3d; --c11:#b0483f; --c12:#2b6e7f;
   --scrim:rgba(22,40,29,.55);
   color-scheme:light;
 }
@@ -215,7 +215,7 @@ button{font-family:inherit}
 .tabs a:hover{color:var(--ink)}
 .tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.stack-v{display:grid;gap:16px}
+.stack-v{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0;box-shadow:0 1px 2px rgba(17,28,24,.03),0 4px 14px rgba(17,28,24,.025)}
 :root[data-theme="dark"] .card{box-shadow:0 4px 16px rgba(0,0,0,.22)}
 .card h2{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:700}
@@ -336,7 +336,8 @@ label{display:grid;gap:4px;font-size:12px;color:var(--ink-2)}
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;background:var(--surface-2);border-radius:4px;padding:12px}
 .res div span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .res div b{font:700 17px var(--font);font-variant-numeric:tabular-nums}
-details summary{cursor:pointer;color:var(--ink-2);font-size:13px}
+details{min-width:0;max-width:100%}
+details summary{cursor:pointer;color:var(--ink-2);font-size:13px;overflow-wrap:anywhere}
 .acc{display:grid;gap:12px}
 .acc .head{display:flex;gap:12px;align-items:center;min-width:0}
 .acc .head>div:nth-child(2){min-width:0;flex:1}
@@ -745,14 +746,20 @@ button,a{-webkit-tap-highlight-color:transparent}
 @media (max-width:1120px) and (min-width:1024px) and (orientation:landscape){.pillar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.an-kpis{grid-template-columns:1fr 1fr;gap:10px}.an-kpi .mid{font-size:18px;white-space:nowrap}.pillar-grid{grid-template-columns:1fr}}
 :root[data-theme="heritage"] .wk-bar{border-radius:2px 2px 0 0}
-.loan-card{border:1px solid var(--line);border-radius:16px;background:var(--surface-2);padding:15px 16px;display:grid;gap:12px}
-.loan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.loan-card{border:1px solid var(--line);border-radius:16px;background:var(--surface-2);padding:15px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.loan-card>*{min-width:0}
+.loan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 12px;flex-wrap:wrap;min-width:0}
+.loan-head .cell{flex:1 1 210px;min-width:0}
+.loan-head .cell>div{min-width:0}
+.loan-head .acts{flex-wrap:wrap;max-width:100%;row-gap:6px}
+.mob-hero-accent .cell{flex-wrap:wrap;max-width:100%}
+@media (max-width:640px){.loan-card{padding:13px}.loan-head .acts{justify-content:flex-start}}
 .loan-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .loan-kpi{background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:11px;padding:9px 11px;min-width:0}
 .loan-kpi span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);font-weight:600}
 .loan-kpi b{display:block;font-size:15px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
 .loan-kpi small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:1px}
-.emi-sch{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-top:8px}
+.emi-sch{max-width:100%;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-top:8px;-webkit-overflow-scrolling:touch}
 .emi-sch .tbl{min-width:540px}
 .emi-sch .tbl th,.emi-sch .tbl td{padding:7px 9px;font-size:12px}
 .stmt-drop{border:1.5px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:14px;background:var(--surface-2);padding:16px;text-align:center;display:grid;gap:8px;justify-items:center}
@@ -781,6 +788,19 @@ button,a{-webkit-tap-highlight-color:transparent}
 .mkt-opt .mkt-l b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mkt-opt .mkt-l span{display:block;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mkt-opt .mkt-r{flex:0 0 auto;text-align:right;font-size:12px;font-weight:600}
+.toast-wrap{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:70;pointer-events:none;max-width:min(94vw,500px);width:max-content}
+.toast-wrap[hidden]{display:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;box-shadow:0 12px 32px rgba(0,0,0,.24);font-size:13px;line-height:1.35}
+.toast-msg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.toast-undo{border:0;background:var(--accent);color:#fff;border-radius:9px;padding:5px 12px;font:600 12.5px var(--font);cursor:pointer;white-space:nowrap}
+:root[data-theme="dark"] .toast-undo{color:#0f161d}
+.toast-undo:hover{filter:brightness(1.08)}
+.toast-link{border:0;background:transparent;color:color-mix(in srgb,var(--bg) 78%,transparent);font:500 12px var(--font);cursor:pointer;padding:4px 6px;white-space:nowrap;text-decoration:underline}
+.toast-x{border:0;background:transparent;color:color-mix(in srgb,var(--bg) 70%,transparent);cursor:pointer;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;padding:0}
+.toast-x svg{width:14px;height:14px}
+.trash-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.trash-row:last-child{border-bottom:0}
+@media (max-width:1023px),(max-width:1200px) and (orientation:portrait){.desk-only,.cf-toolbar.desk-only{display:none}.toast-wrap{bottom:calc(82px + env(safe-area-inset-bottom,0px))}.toast-msg{max-width:165px}}
 </style>
 </head>
 <body>
@@ -788,6 +808,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 
 <div class="wrap" id="app"></div>
 <div id="sheet"></div>
+<div id="toast" class="toast-wrap" hidden role="status" aria-live="polite"></div>
 <div id="ctip" class="ctip" hidden></div>
 <input type="file" id="imp-file" accept=".json,application/json" hidden>
 <input type="file" id="stmt-file" accept=".csv,.txt,.tsv,.xlsx,.pdf,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
@@ -865,6 +886,7 @@ var CLS=[
   {k:'mf',n:'Mutual funds',c:'--c2',i:'bars',d:'MF, ETF, index funds'},
   {k:'gl',n:'International',c:'--c3',i:'globe',d:'US stocks, global ETFs'},
   {k:'debt',n:'FD & RD',c:'--c4',i:'bank',d:'Fixed and recurring deposits'},
+  {k:'chit',n:'Chit funds',c:'--c12',i:'coin',d:'Monthly & quarterly chit pots'},
   {k:'ret',n:'EPF / PPF / NPS',c:'--c9',i:'lock',d:'Provident and pension'},
   {k:'gold',n:'Gold & silver',c:'--c5',i:'gem',d:'Physical, SGB, digital'},
   {k:'re',n:'Real estate',c:'--c6',i:'home',d:'Property, REITs'},
@@ -873,17 +895,18 @@ var CLS=[
   {k:'cash',n:'Cash & bank',c:'--c7',i:'wallet',d:'From your accounts'},
   {k:'oth',n:'Other',c:'--c8',i:'box',d:'Everything else'}
 ];
-var ADDABLE=['eq','mf','gold','gl','debt','ret','re','crypto','oth'];
+var ADDABLE=['eq','mf','gold','debt','chit','ret','gl','re','crypto','oth'];
 var NAMECHIPS={
   eq:['Direct stocks','Large-cap basket','Small-cap stocks'],
   mf:['Index fund','Flexi-cap fund','ELSS fund','Debt fund','ETF'],
   gold:['Physical gold','Sovereign gold bond','Gold ETF','Digital gold','Silver'],
   gl:['US stocks','US index ETF','Global ETF'],
   debt:['Fixed deposit','Recurring deposit','Bonds','Post office scheme'],
+  chit:['Chit fund','Village quarterly chit','Registered chit fund'],
   ret:['EPF','PPF','NPS','Gratuity','Sukanya Samriddhi'],
   re:['Flat','Plot of land','Rental property','REIT'],
   crypto:['Bitcoin','Ethereum','Other coins'],
-  oth:['Vehicle','Chit fund','Money lent']
+  oth:['Vehicle','Collectibles','Other asset']
 };
 var LCOLOR={home:'--c6',car:'--c3',personal:'--c8',edu:'--c2',gold:'--c5',biz:'--c1',card:'--c11',oth:'--c4'};
 var LTYPES=[
@@ -894,8 +917,8 @@ var LTYPES=[
 var EXPCATS=[['Food','food'],['Groceries','basket'],['Travel','car'],['Shopping','bag'],['Bills','bolt'],['Rent','home'],['EMI','cal'],['Health','heart'],['Insurance','shield'],['Fun','tv'],['Learn','book'],['Personal','spark'],['Other','box']];
 var INCCATS=[['Salary','wallet'],['Business','briefcase'],['Freelance','laptop'],['Interest','percent'],['Dividends','trend'],['Rent received','home'],['Refund','undo'],['Gift','gift'],['Other','box']];
 var INVCATS=[['Mutual funds','bars'],['Stocks / Equity','trend'],['EPF / PPF / NPS','lock'],['Gold / Silver','gem'],['FD / RD','bank'],['Chit fund','coin'],['International','globe'],['Other asset','box']];
-function clsToInvCat(cls){return {eq:'Stocks / Equity',mf:'Mutual funds',ret:'EPF / PPF / NPS',gold:'Gold / Silver',debt:'FD / RD',gl:'International'}[cls]||'Other asset'}
-function invCatToCls(cat){return {'Stocks / Equity':'eq','Mutual funds':'mf','EPF / PPF / NPS':'ret','Gold / Silver':'gold','FD / RD':'debt','International':'gl'}[cat]||'oth'}
+function clsToInvCat(cls){return {eq:'Stocks / Equity',mf:'Mutual funds',ret:'EPF / PPF / NPS',gold:'Gold / Silver',debt:'FD / RD',chit:'Chit fund',gl:'International'}[cls]||'Other asset'}
+function invCatToCls(cat){return {'Stocks / Equity':'eq','Mutual funds':'mf','EPF / PPF / NPS':'ret','Gold / Silver':'gold','FD / RD':'debt','Chit fund':'chit','International':'gl'}[cat]||'oth'}
 var ATYPES=[
   {k:'savings',n:'Savings account',i:'bank',p:'bank'},{k:'salary',n:'Salary account',i:'wallet',p:'bank'},
   {k:'current',n:'Current account',i:'briefcase',p:'bank'},{k:'nre',n:'NRE / NRO',i:'globe',p:'bank'},
@@ -915,13 +938,13 @@ var BANKS=[
 var BROKERS=['Zerodha','Groww','Upstox','Angel One','ICICI Direct','HDFC Securities','Kotak Securities','Axis Direct','5paisa','Dhan','Sharekhan','Motilal Oswal','Other broker'];
 var WALLETS=['Paytm','PhonePe','Google Pay','Amazon Pay','MobiKwik','FreeCharge','Other wallet'];
 var CUR={INR:'₹',USD:'$',EUR:'€',GBP:'£'};
-var APP_VER='v61';
+var APP_VER='v63';
 var VIEWS=['overview','analytics','cashflow','budgets','assets','maturity','liabilities','accounts','lent','health','goals','tax','allocation','settings','news'];
 var MAINNAV=['overview','analytics','cashflow','assets','maturity','liabilities','accounts','lent'], PLANNAV=['health','goals','tax'], FOOTNAV=['settings'];
 var VIEWNAMES={overview:'Overview',analytics:'Analytics',accounts:'Accounts',assets:'Assets',maturity:'FD & Chit tracker',liabilities:'Liabilities',budgets:'Budgets (in Cashflow)',settings:'Settings',news:"What's new",cashflow:'Cashflow',lent:'Money lent',goals:'Goals',health:'Financial health',tax:'Tax & LTCG',allocation:'Allocation & Rebalance'};
 
-var app=document.getElementById('app'), host=document.getElementById('sheet'), ctip=document.getElementById('ctip');
-var S, ui={view:'overview',month:'',sheet:null,collapsed:false,note:'',cfTab:'all',txnF:'all',txnCat:'',txnQ:'',txnLim:10,assetTab:'holdings',assetCls:'all',assetQ:'',clsView:'',clsRange:'1y',matTab:'all',matSchAll:{},navSync:{busy:false,msg:'',at:''},lentF:'open',liabF:'active',schAll:{},nwMode:'nw',nwRange:'all',anRange:'6m',anTab:'spending',anAcc:'',anCat:'',prepay:0,prepayLump:0,prepayShock:0,taxRegime:'new',taxGross:0,priv:false},
+var app=document.getElementById('app'), host=document.getElementById('sheet'), ctip=document.getElementById('ctip'), toastEl=document.getElementById('toast'), toastTimer=null, activeToast=null;
+var S, ui={view:'overview',month:'',sheet:null,collapsed:false,note:'',cfTab:'all',txnF:'all',txnCat:'',txnQ:'',txnLim:10,assetTab:'classes',assetCls:'all',assetQ:'',clsView:'',clsRange:'1y',matTab:'all',matSchAll:{},navSync:{busy:false,msg:'',at:''},lentF:'open',liabF:'active',schAll:{},nwMode:'nw',nwRange:'all',anRange:'6m',anTab:'spending',anAcc:'',anCat:'',prepay:0,prepayLump:0,prepayShock:0,taxRegime:'new',taxGross:0,priv:false},
   isAppMode=function(){return window.innerWidth<=1023||(window.innerWidth<=1200&&window.innerHeight>window.innerWidth)}, remoteDoc=null, saveT=null, flushing=false, statusTxt='Connecting…', loadedLocal=false, installPrompt=null;
 
 /* ---------- helpers ---------- */
@@ -956,7 +979,7 @@ function iconBtns(kind,id){
   return '<button type="button" class="iconbtn" data-act="edit" data-k="'+kind+'" data-id="'+esc(id)+'" aria-label="Edit" title="Edit">'+ic('pencil')+'</button><button type="button" class="iconbtn del" data-act="ask-del" data-k="'+kind+'" data-id="'+esc(id)+'" aria-label="Delete" title="Delete">'+ic('trash')+'</button>';
 }
 function rowActs(kind,id,extra){return '<td class="r"><div class="acts">'+(extra||'')+iconBtns(kind,id)+'</div></td>'}
-var LISTOF={asset:'assets',liab:'liabs',acct:'accounts',lent:'lent',txn:'flows',goal:'goals',budget:'budgets'};
+var LISTOF={asset:'assets',liab:'liabs',acct:'accounts',lent:'lent',txn:'flows',goal:'goals',budget:'budgets',recur:'recur',snap:'snaps'};
 function accOf(id){return S.accounts.filter(function(a){return a.id===id})[0]}
 function defaultAccId(){return (S.accounts.filter(function(a){return a.type!=='card'})[0]||S.accounts[0]||{}).id||''}
 function accName(a){
@@ -968,8 +991,8 @@ function accSub(a){var t=atypeOf(a.type);return t.n+(a.last4?' · ••'+a.last
 /* ---------- state ---------- */
 function defaults(){
   return {fx:{USD:88,EUR:95,GBP:112},
-    target:{eq:15,mf:30,gl:10,debt:10,ret:10,gold:10,re:0,crypto:0,cash:10,oth:5,lent:0},
-    accounts:[],lent:[],budgets:[],assets:[],liabs:[],snaps:[],flows:[],goals:[],recur:[],
+    target:{eq:15,mf:30,gl:10,debt:10,chit:0,ret:10,gold:10,re:0,crypto:0,cash:10,oth:5,lent:0},
+    accounts:[],lent:[],budgets:[],assets:[],liabs:[],snaps:[],flows:[],goals:[],recur:[],trash:[],
     safety:{term:0,health:0,mult:15,months:6,hbench:1000000},
     prefs:{autoSnap:true},examples:false};
 }
@@ -980,18 +1003,70 @@ function normalize(o){
   s.target=Object.assign({},d.target,s.target);
   s.safety=Object.assign({},d.safety,s.safety);
   s.prefs=Object.assign({},d.prefs,s.prefs);
-  ['accounts','lent','budgets','assets','liabs','snaps','flows','goals','recur'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[]});
+  ['accounts','lent','budgets','assets','liabs','snaps','flows','goals','recur','trash'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[]});
+  if(s.trash.length>50)s.trash=s.trash.slice(0,50);
   s.goals.forEach(function(g){if(!Array.isArray(g.links))g.links=[]});
   s.assets.forEach(function(a){
     if(a.lots&&!Array.isArray(a.lots))a.lots=[];
     if(a.hist&&!Array.isArray(a.hist))a.hist=[];
     if(a.chitMeta&&a.chitMeta.entries&&!Array.isArray(a.chitMeta.entries))a.chitMeta.entries=[];
+    if(a.cls==='oth'&&isChitAsset(a))a.cls='chit';
   });
   return s;
 }
 function loadLocal(){
   try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.assets))return o}}catch(e){}
   return null;
+}
+function sampleLoansTemplate(){
+  var cur=monthKey(today()), yAgo=function(y){var d=new Date();d.setMonth(d.getMonth()-Math.round(y*12));return isoDate(d)};
+  var goldStart=shiftMonth(cur,-4)+'-15';
+  return {
+    liabs:[
+      {id:'exb1',name:'Car loan (HDFC)',type:'car',orig:450000,val:320000,emi:14500,rate:9.5,start:shiftMonth(cur,-11)+'-05',tenure:36,paid:11,acc:'ex1'},
+      {id:'exb2',name:'Education loan',type:'edu',orig:240000,val:180000,emi:6000,rate:8.5,start:shiftMonth(cur,-14)+'-10',tenure:48,paid:14,acc:'ex1'},
+      {id:'exb3',name:'Gold loan (Muthoot)',type:'gold',orig:120000,val:120000,emi:0,rate:9.5,start:goldStart,tenure:12,paid:0,acc:'ex1',goldG:25,accFrom:goldStart,carry:0}
+    ],
+    lent:[
+      {id:'exl1',name:'Ramesh Kumar',princ:200000,rate:18,d:yAgo(0.5),recv:20000},
+      {id:'exl2',name:'Ramesh Kumar',princ:100000,rate:24,d:yAgo(0.25),recv:0},
+      {id:'exl3',name:'Anita S',princ:150000,rate:12,d:yAgo(1),dueDate:addDaysISO(today(),18),recv:30000},
+      {id:'exl4',name:'Vikram R',princ:50000,rate:24,d:yAgo(0.34),recv:0}
+    ]
+  };
+}
+function missingSampleLoans(scope){
+  var tpl=sampleLoansTemplate(), out={liabs:[],lent:[]};
+  if(scope!=='lent'){
+    out.liabs=tpl.liabs.filter(function(sl){
+      return !(S.liabs||[]).some(function(x){return x.id===sl.id||(String(x.name||'').trim().toLowerCase()===sl.name.toLowerCase()&&x.type===sl.type)});
+    });
+  }
+  if(scope!=='liabs'){
+    out.lent=tpl.lent.filter(function(sn){
+      return !(S.lent||[]).some(function(x){return x.id===sn.id||(String(x.name||'').trim().toLowerCase()===sn.name.toLowerCase()&&Math.round(x.princ||0)===Math.round(sn.princ||0))});
+    });
+  }
+  return out;
+}
+function restoreSampleLoans(scope){
+  var miss=missingSampleLoans(scope||'all'), n=0;
+  var accOk=accOf('ex1');
+  miss.liabs.forEach(function(sl){
+    var item=JSON.parse(JSON.stringify(sl));
+    if(!accOk)item.acc=defaultAccId();
+    S.liabs.push(item);
+    S.trash=(S.trash||[]).filter(function(t){return !(t.item&&t.item.id===item.id)});
+    n++;
+  });
+  miss.lent.forEach(function(sn){
+    var item=JSON.parse(JSON.stringify(sn));
+    S.lent.push(item);
+    S.trash=(S.trash||[]).filter(function(t){return !(t.item&&t.item.id===item.id)});
+    n++;
+  });
+  if(n>0){ui.note='Restored '+n+' sample loan'+(n===1?'':'s')+'.';update()}
+  return n;
 }
 function examples(){
   var s=defaults(), cur=monthKey(today()), dayNow=new Date().getDate(), exN=0, euid=function(){return 'ex_'+(++exN)};
@@ -1006,11 +1081,12 @@ function examples(){
   var fdStart=addMonthsISO(today(),-11);
   if(daysBetweenISO(today(),addMonthsISO(fdStart,12))<10)fdStart=addMonthsISO(today(),-10);
   var chitStart=shiftMonth(cur,-7)+'-05';
-  var chitEntries=[], chitPaidSum=0;
+  var chitEntries=[], chitLots=[], chitPaidSum=0;
   for(var ci=1;ci<=8;ci++){
-    var cDiv=2800+((ci*450)%1700), cPaid=25000-cDiv;
+    var cDiv=2800+((ci*450)%1700), cPaid=25000-cDiv, cDt=addMonthsISO(chitStart,ci-1), cLotId='ex_cl'+ci;
     chitPaidSum+=cPaid;
-    chitEntries.push({m:ci,d:addMonthsISO(chitStart,ci-1),paid:cPaid,div:cDiv,prized:false,prizeAmt:0,acc:'ex1',note:'Auction #'+ci});
+    chitEntries.push({m:ci,d:cDt,paid:cPaid,div:cDiv,prized:false,prizeAmt:0,acc:'ex1',note:'Auction #'+ci,lotId:cLotId});
+    chitLots.push({id:cLotId,d:cDt,kind:'buy',amt:cPaid,acc:'ex1',note:'Auction #'+ci});
   }
   s.assets=[
     {id:'exa1',name:'Direct stocks',cls:'eq',cur:'INR',val:420000,inv:350000,bd:yAgo(2)},
@@ -1022,19 +1098,12 @@ function examples(){
     {id:'exa7',name:'Fixed deposit',cls:'debt',cur:'INR',val:299500,inv:280000,bd:fdStart,fdMeta:{kind:'fd',rate:7.5,tenure:12,comp:4,payout:'cum',autoAccrue:true}},
     {id:'exa8',name:'Sovereign gold bond',cls:'gold',cur:'INR',val:180000,inv:130000,bd:yAgo(3)},
     {id:'exa9',name:'Plot of land',cls:'re',cur:'INR',val:1200000,inv:900000,bd:yAgo(6)},
-    {id:'exa10',name:'Chit fund (₹5L)',cls:'oth',cur:'INR',val:200000,inv:chitPaidSum,bd:chitStart,chitMeta:{chitVal:500000,months:20,baseInst:25000,paidM:8,prized:false,entries:chitEntries}}
+    {id:'exa10',name:'Chit fund (₹5L)',cls:'chit',cur:'INR',val:200000,inv:chitPaidSum,bd:chitStart,lots:chitLots,chitMeta:{chitVal:500000,months:20,baseInst:25000,paidM:8,prized:false,entriesTouched:true,entries:chitEntries}}
   ];
-  s.lent=[
-    {id:euid(),name:'Ramesh Kumar',princ:200000,rate:18,d:yAgo(0.5),recv:20000},
-    {id:euid(),name:'Ramesh Kumar',princ:100000,rate:24,d:yAgo(0.25),recv:0},
-    {id:euid(),name:'Anita S',princ:150000,rate:12,d:yAgo(1),recv:30000},
-    {id:euid(),name:'Vikram R',princ:50000,rate:24,d:yAgo(0.34),recv:0}
-  ];
-  s.liabs=[
-    {id:euid(),name:'Car loan (HDFC)',type:'car',orig:450000,val:320000,emi:14500,rate:9.5,start:shiftMonth(cur,-11)+'-05',tenure:36,paid:11,acc:'ex1'},
-    {id:euid(),name:'Education loan',type:'edu',orig:240000,val:180000,emi:6000,rate:8.5,start:shiftMonth(cur,-14)+'-10',tenure:48,paid:14,acc:'ex1'}
-  ];
-  var A=[3880000,3960000,4035000,4050000,4210000], L=[570000,560000,545000,530000,515000];
+  var tplL=sampleLoansTemplate();
+  s.lent=tplL.lent;
+  s.liabs=tplL.liabs;
+  var A=[3880000,3960000,4035000,4050000,4210000], L=[570000,680000,665000,650000,635000];
   for(var i=0;i<5;i++){
     var mk=shiftMonth(cur,-(5-i)), p=mk.split('-').map(Number);
     s.snaps.push({id:euid(),d:mk+'-'+pad(new Date(p[0],p[1],0).getDate()),a:A[i],l:L[i]});
@@ -1071,7 +1140,7 @@ function examples(){
   s.safety.term=15000000; s.safety.health=1000000;
   return s;
 }
-function isSampleId(id){return /^ex(_|\d+$|a\d+$)/.test(String(id||''))}
+function isSampleId(id){return /^ex(_|\d+$|[ablm]\d+$)/.test(String(id||''))}
 function hasCustomData(){
   var chk=function(arr){return (arr||[]).some(function(x){return x&&x.id&&!isSampleId(x.id)})};
   return chk(S.assets)||chk(S.accounts)||chk(S.liabs)||chk(S.lent)||chk(S.flows)||chk(S.goals)||chk(S.budgets)||chk(S.recur);
@@ -1349,14 +1418,23 @@ function revertFlowLinks(f){
     var lp=S.liabs.filter(function(x){return x.id===f.liabId})[0];
     if(lp){
       lp.val=Math.max(0,Math.round((lp.val||0)+(f.prin||0)));
-      if((f.prin||0)>0||f.cat==='EMI')lp.paid=Math.max(0,(lp.paid||0)-1);
+      if(lp.type==='gold'){
+        if(f.prevAccFrom!==undefined)lp.accFrom=f.prevAccFrom;
+        if(f.prevCarry!==undefined)lp.carry=f.prevCarry;
+      }else if(!f.noCountEmi&&((f.prin||0)>0||f.cat==='EMI')){
+        lp.paid=Math.max(0,(lp.paid||0)-1);
+      }
     }
+  }
+  if(f.lentId){
+    var ln=S.lent.filter(function(x){return x.id===f.lentId})[0];
+    if(ln)ln.recv=Math.max(0,Math.round((ln.recv||0)-(f.amt||0)));
   }
   if(f.type==='inv'&&f.assetId){
     var as=S.assets.filter(function(x){return x.id===f.assetId})[0];
     if(as&&Array.isArray(as.lots)){
       var li=f.lotId?as.lots.findIndex(function(l){return l.id===f.lotId}):-1;
-      if(li<0)for(var i=as.lots.length-1;i>=0;i--){if(as.lots[i].d===f.d&&Math.round(as.lots[i].amt)===Math.round(f.amt)&&as.lots[i].kind==='buy'){li=i;break}}
+      if(li<0&&!f.lotId)for(var i=as.lots.length-1;i>=0;i--){if(as.lots[i].d===f.d&&Math.round(as.lots[i].amt)===Math.round(f.amt)&&as.lots[i].kind==='buy'){li=i;break}}
       if(li>=0){
         var rmL=as.lots[li], dl=rmL.amt/(as.cur==='INR'?1:(S.fx[as.cur]||1));
         as.lots.splice(li,1);
@@ -1366,6 +1444,107 @@ function revertFlowLinks(f){
       }
     }
   }
+}
+function cloneObj(o){try{return JSON.parse(JSON.stringify(o))}catch(e){return o}}
+function hideUndoToast(){
+  if(toastTimer){clearTimeout(toastTimer);toastTimer=null}
+  activeToast=null;
+  if(toastEl){toastEl.hidden=true;toastEl.innerHTML=''}
+}
+function showUndoToast(entry){
+  if(!toastEl||!entry)return;
+  if(toastTimer)clearTimeout(toastTimer);
+  activeToast=entry.id;
+  toastEl.innerHTML='<div class="toast"><span class="toast-msg">Deleted <b>'+esc(entry.label)+'</b></span><button type="button" class="toast-undo" data-toast="undo" data-id="'+esc(entry.id)+'">'+ic('undo')+' Undo</button><button type="button" class="toast-link" data-toast="trash">Trash ('+(S.trash||[]).length+')</button><button type="button" class="toast-x" data-toast="close" aria-label="Dismiss">'+ic('x')+'</button></div>';
+  toastEl.hidden=false;
+  toastTimer=setTimeout(hideUndoToast,14000);
+}
+function trashPush(spec){
+  if(!spec||!spec.item)return null;
+  if(!Array.isArray(S.trash))S.trash=[];
+  var entry={id:uid(),k:spec.k,list:spec.list,label:String(spec.label||'Entry'),sub:String(spec.sub||''),deletedAt:today(),deletedTs:Date.now(),item:cloneObj(spec.item),meta:cloneObj(spec.meta||{})};
+  S.trash.unshift(entry);
+  if(S.trash.length>50)S.trash=S.trash.slice(0,50);
+  showUndoToast(entry);
+  return entry;
+}
+function restoreTrash(tid){
+  if(!Array.isArray(S.trash))return false;
+  var idx=S.trash.findIndex(function(t){return t.id===tid});
+  if(idx<0)return false;
+  var ent=S.trash[idx], m=ent.meta||{}, it=cloneObj(ent.item);
+  S.trash.splice(idx,1);
+  if(ent.k==='lot'){
+    var asR=S.assets.filter(function(a){return a.id===m.assetId})[0];
+    if(!asR){ui.note='Restore the parent holding first before restoring this entry.';update();return false}
+    if(!Array.isArray(asR.lots))asR.lots=[];
+    if(!asR.lots.some(function(l){return l.id===it.id})){
+      asR.lots.push(it);
+      asR.lots.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0});
+      if(typeof m.prevInv==='number')asR.inv=m.prevInv;
+      if(typeof m.prevVal==='number')asR.val=m.prevVal;
+      if(m.prevBd!==undefined)asR.bd=m.prevBd;
+      if(m.prevHist){if(!Array.isArray(asR.hist))asR.hist=[];asR.hist=asR.hist.filter(function(h){return h.d!==it.d});asR.hist.push(m.prevHist)}
+    }
+    syncMaturityAssets();
+  }else if(ent.k==='chit'){
+    var caC=S.assets.filter(function(a){return a.id===m.assetId})[0];
+    if(!caC){ui.note='Restore the parent Chit fund first before restoring this installment.';update();return false}
+    if(!caC.chitMeta)caC.chitMeta={chitVal:0,months:20,baseInst:0,paidM:0,prized:false,entries:[]};
+    if(!Array.isArray(caC.chitMeta.entries))caC.chitMeta.entries=[];
+    caC.chitMeta.entries=caC.chitMeta.entries.filter(function(e){return e.m!==it.m});
+    caC.chitMeta.entries.push(it);
+    caC.chitMeta.entries.sort(function(x,y){return x.m-y.m});
+    caC.chitMeta.entriesTouched=true;
+    caC.chitMeta.paidM=caC.chitMeta.entries.length;
+    if(it.prized){
+      caC.chitMeta.prized=true; caC.chitMeta.prizeMonth=it.m;
+      caC.chitMeta.prizeAmt=it.prizeAmt||m.prevPrizeAmt||0;
+      caC.chitMeta.prizeDate=it.d||m.prevPrizeDate||'';
+    }
+    if(!Array.isArray(caC.lots))caC.lots=[];
+    if(m.lot&&!caC.lots.some(function(l){return l.id===m.lot.id}))caC.lots.push(cloneObj(m.lot));
+    if(m.prizeLot&&!caC.lots.some(function(l){return l.id===m.prizeLot.id}))caC.lots.push(cloneObj(m.prizeLot));
+    if(m.flow&&!S.flows.some(function(f){return f.id===m.flow.id}))S.flows.push(cloneObj(m.flow));
+    if(m.prizeFlow&&!S.flows.some(function(f){return f.id===m.prizeFlow.id}))S.flows.push(cloneObj(m.prizeFlow));
+    syncMaturityAssets();
+  }else if(ent.list&&Array.isArray(S[ent.list])){
+    if(!S[ent.list].some(function(x){return x.id===it.id}))S[ent.list].push(it);
+    if(ent.k==='acct'){
+      (m.goalLinks||[]).forEach(function(gl){var g=S.goals.filter(function(x){return x.id===gl.gid})[0];if(g&&!g.links.some(function(l){return l.k===gl.l.k}))g.links.push(gl.l)});
+      (m.liabIds||[]).forEach(function(lid){var lp=S.liabs.filter(function(x){return x.id===lid})[0];if(lp&&!lp.acc)lp.acc=it.id});
+      (m.recurIds||[]).forEach(function(rid){var rc=S.recur.filter(function(x){return x.id===rid})[0];if(rc)rc.active=true});
+    }else if(ent.k==='asset'){
+      (m.goalLinks||[]).forEach(function(gl){var g=S.goals.filter(function(x){return x.id===gl.gid})[0];if(g&&!g.links.some(function(l){return l.k===gl.l.k}))g.links.push(gl.l)});
+      (m.recurIds||[]).forEach(function(rid){var rc=S.recur.filter(function(x){return x.id===rid})[0];if(rc){rc.assetId=it.id;if(rc.type==='inv')rc.active=true}});
+      syncMaturityAssets();
+    }else if(ent.k==='liab'){
+      (m.recurIds||[]).forEach(function(rid){var rc=S.recur.filter(function(x){return x.id===rid})[0];if(rc){rc.liabId=it.id;rc.active=true}});
+      (m.flowIds||[]).forEach(function(fid){var fl=S.flows.filter(function(x){return x.id===fid})[0];if(fl&&!fl.liabId)fl.liabId=it.id});
+    }else if(ent.k==='txn'){
+      if(it.liabId){
+        var lpT=S.liabs.filter(function(x){return x.id===it.liabId})[0];
+        if(lpT){
+          lpT.val=Math.max(0,Math.round((lpT.val||0)-(it.prin||0)));
+          if(lpT.type==='gold'){lpT.accFrom=it.d;lpT.carry=m.postCarry!=null?m.postCarry:0}
+          else if(!it.noCountEmi&&((it.prin||0)>0||it.cat==='EMI'))lpT.paid=(lpT.paid||0)+1;
+        }
+      }
+      if(it.lentId){
+        var lnT=S.lent.filter(function(x){return x.id===it.lentId})[0];
+        if(lnT)lnT.recv=(lnT.recv||0)+(it.amt||0);
+      }
+      if(it.type==='inv'&&it.assetId){
+        var newLid=creditAssetLot(it.assetId,it.amt,it.d,it.acc,it.note||it.cat);
+        if(newLid)it.lotId=newLid;
+        syncMaturityAssets();
+      }
+    }
+  }
+  hideUndoToast();
+  ui.note='Restored '+ent.label+'.';
+  update();
+  return true;
 }
 function processRecurring(){
   if(S.examples||!S.recur||!S.recur.length)return 0;
@@ -1617,7 +1796,21 @@ function isFDAsset(a){
   return !!(a&&(a.fdMeta||(a.cls==='debt'&&/\b(fd|rd)\b|fixed\s*deposit|recurring\s*deposit|post\s*office/i.test(a.name||''))));
 }
 function isChitAsset(a){
-  return !!(a&&(a.chitMeta||(a.cls==='oth'&&/\bchit\b/i.test(a.name||''))));
+  return !!(a&&(a.cls==='chit'||a.chitMeta||(a.cls==='oth'&&/\bchit\b/i.test(a.name||''))));
+}
+function materializeChitEntries(a){
+  if(!a||!a.chitMeta)return;
+  var cm=a.chitMeta, cnt=chitCalc(a).count||20, sd=normISODate(a.bd||'')||today();
+  var freq=Math.max(1,Math.round(Number(cm.freq)||1)), baseInst=Number(cm.baseInst)||Math.round((Number(cm.chitVal)||0)/cnt);
+  if(!Array.isArray(cm.entries))cm.entries=[];
+  if(!cm.entriesTouched&&cm.entries.length===0&&(cm.paidM||0)>0){
+    var pm=Math.min(cnt,Math.round(Number(cm.paidM)||0)), avgP=a.inv>0?Math.round(inr(a.inv,a.cur)/pm):baseInst;
+    for(var i=1;i<=pm;i++){
+      var isPr=!!(cm.prized&&cm.prizeMonth===i);
+      cm.entries.push({m:i,d:addMonthsISO(sd,(i-1)*freq),paid:avgP,div:Math.max(0,baseInst-avgP),prized:isPr,prizeAmt:isPr?(cm.prizeAmt||0):0,acc:'',note:'Auction #'+i});
+    }
+    cm.entriesTouched=true;
+  }
 }
 function fdCalc(a,asOf){
   var fm=(a&&a.fdMeta)||{}, kind=fm.kind||(/recurring|\brd\b/i.test((a&&a.name)||'')?'rd':'fd');
@@ -1722,9 +1915,9 @@ function chitCalc(a){
   var byM={};
   rawE.forEach(function(e){if(e&&e.m>=1&&e.m<=count)byM[e.m]=e});
   var sd=normISODate((a&&a.bd)||'')||today();
+  var hasExp=rawE.length>0||!!cm.entriesTouched;
   var manPaidM=Math.max(0,Math.min(count,Math.round(Number(cm.paidM)||0)));
-  var paidCount=Math.max(manPaidM,Object.keys(byM).length);
-  paidCount=Math.min(count,paidCount);
+  var paidCount=hasExp?Math.min(count,Object.keys(byM).length):manPaidM;
   var fallbackAvgPaid=paidCount>0&&a&&a.inv>0&&Object.keys(byM).length<paidCount?Math.round(inr(a.inv,a.cur)/paidCount):baseInst;
   var isPrized=!!(cm.prized||cm.prizeMonth>0||rawE.some(function(e){return e.prized}));
   var prizeMonth=cm.prizeMonth?Math.round(cm.prizeMonth):(rawE.filter(function(e){return e.prized})[0]||{}).m||null;
@@ -1732,7 +1925,7 @@ function chitCalc(a){
   var totalPaid=0, totalDiv=0, cumPaid=0, cumDiv=0, schedule=[], xf=[];
   for(var m=1;m<=count;m++){
     var ent=byM[m]||null, dDate=ent&&ent.d?normISODate(ent.d):addMonthsISO(sd,(m-1)*freq);
-    var isPaid=!!ent||m<=paidCount;
+    var isPaid=!!ent||(!hasExp&&m<=paidCount);
     var isPrRow=!!((ent&&ent.prized)||(isPrized&&prizeMonth===m));
     var expDue=(prizedInst>0&&isPrized&&(!prizeMonth||m>prizeMonth))?prizedInst:baseInst;
     var pAmtRow=isPaid?(ent?Math.max(0,Number(ent.paid)||0):fallbackAvgPaid):expDue;
@@ -1742,9 +1935,12 @@ function chitCalc(a){
       if(pAmtRow>0)xf.push({d:dDate,v:-pAmtRow});
       if(isPrRow&&(prizeAmt>0||(ent&&ent.prizeAmt>0)))xf.push({d:cm.prizeDate||dDate,v:(ent&&ent.prizeAmt>0?ent.prizeAmt:prizeAmt)});
     }
-    var st=isPrRow?'prized':isPaid?'paid':(m===paidCount+1?'due':'upcoming');
-    schedule.push({m:m,d:dDate,baseInst:(prizedInst>0&&isPrized&&(!prizeMonth||m>prizeMonth)?prizedInst:baseInst),paid:pAmtRow,div:divRow,cumPaid:cumPaid,cumDiv:cumDiv,prized:isPrRow,prizeAmt:isPrRow?(ent&&ent.prizeAmt>0?ent.prizeAmt:prizeAmt):0,status:st,note:(ent&&ent.note)||''});
+    var st=isPrRow?'prized':isPaid?'paid':'upcoming';
+    schedule.push({m:m,d:dDate,baseInst:(prizedInst>0&&isPrized&&(!prizeMonth||m>prizeMonth)?prizedInst:baseInst),paid:pAmtRow,div:divRow,cumPaid:cumPaid,cumDiv:cumDiv,prized:isPrRow,prizeAmt:isPrRow?(ent&&ent.prizeAmt>0?ent.prizeAmt:prizeAmt):0,status:st,note:(ent&&ent.note)||'',hasEnt:!!ent});
   }
+  var nextMonth=null;
+  for(var nm=1;nm<=count;nm++){if(!byM[nm]&&(hasExp||nm>paidCount)){nextMonth=nm;break}}
+  if(nextMonth){schedule.forEach(function(r){if(r.m===nextMonth&&r.status==='upcoming')r.status='due'})}
   if(!isPrized&&paidCount*baseInst>0&&xf.length>=2){
     xf.push({d:today(),v:(a&&a.val>0)?inr(a.val,a.cur):(paidCount*baseInst)});
   }else if(isPrized&&!prizeAmt&&cm.prizeDate&&paidCount<count){
@@ -1757,7 +1953,6 @@ function chitCalc(a){
   var avgDiv=paidCount>0?totalDiv/paidCount:0, avgPaid=paidCount>0?totalPaid/paidCount:baseInst;
   var remPer=(prizedInst>0&&isPrized)?prizedInst:(avgPaid>0?avgPaid:baseInst);
   var estRemOutflow=remainingCount*remPer;
-  var nextMonth=paidCount<count?paidCount+1:null;
   var nextDueDate=nextMonth?addMonthsISO(sd,(nextMonth-1)*freq):'';
   var matDate=addMonthsISO(sd,(count-1)*freq);
   var daysToNext=nextDueDate?daysBetweenISO(today(),nextDueDate):null;
@@ -1770,7 +1965,7 @@ function chitCalc(a){
 function syncMaturityAssets(){
   var changed=false, dt=today();
   (S&&S.assets||[]).forEach(function(a){
-    if(a&&isChitAsset(a)&&a.chitMeta&&Array.isArray(a.chitMeta.entries)&&a.chitMeta.entries.length){
+    if(a&&isChitAsset(a)&&a.chitMeta&&Array.isArray(a.chitMeta.entries)&&(a.chitMeta.entries.length||a.chitMeta.entriesTouched)){
       var ccM=chitCalc(a), ciN=Math.round(ccM.totalPaid), cvN=ccM.isPrized?0:Math.round(ccM.grossCredit);
       if(ciN!==Math.round(a.inv||0)||cvN!==Math.round(a.val||0)){
         a.inv=ciN; a.val=cvN;
@@ -2119,7 +2314,7 @@ function liveSnaps(t){
 function monthsWithData(){var set={};S.flows.forEach(function(f){set[monthKey(f.d)]=1});return Object.keys(set).sort()}
 function focusMonth(){var cur=monthKey(today()), ms=monthsWithData();return ms.indexOf(cur)>=0?cur:(ms[ms.length-1]||cur)}
 function sortedSnaps(){return S.snaps.slice().sort(function(a,b){return a.d<b.d?-1:1})}
-var CLSRET={eq:12,mf:11,gl:11,debt:7,ret:8,gold:8,re:7,crypto:10,lent:12,cash:3.5,oth:6};
+var CLSRET={eq:12,mf:11,gl:11,debt:7,chit:9,ret:8,gold:8,re:7,crypto:10,lent:12,cash:3.5,oth:6};
 function linkables(){
   var out=[];
   S.assets.forEach(function(a){var c=clsOf(a.cls);out.push({key:'a:'+a.id,name:a.name,sub:c.n,val:inr(a.val,a.cur),icon:c.i,color:c.c,cls:a.cls,acct:false})});
@@ -2496,7 +2691,7 @@ function banner(){
   }
   var seen='';try{seen=localStorage.getItem('kb-seen-ver')||''}catch(e){}
   if(seen!==APP_VER&&!ui.hideUpdBanner){
-    return '<div class="banner" style="background:var(--surface-2);color:var(--ink);border-bottom:1px solid var(--line)"><span><span class="pill good" style="margin-right:8px;display:inline-flex;align-items:center;gap:4px">'+ic('spark')+' '+APP_VER+'</span>RupeeMate updated — Card utilization &amp; due alerts, Refund offsets, Step-up Goals, Old/New Tax comparator &amp; Live FX/Gold sync.</span><div class="row" style="gap:6px"><button type="button" class="btn ghost sm" style="color:var(--ink);border-color:var(--line-2)" data-act="open-ver-news">What’s new</button><button type="button" class="iconbtn" data-act="dismiss-ver" aria-label="Dismiss update banner" title="Dismiss">'+ic('x')+'</button></div></div>';
+    return '<div class="banner" style="background:var(--surface-2);color:var(--ink);border-bottom:1px solid var(--line)"><span><span class="pill good" style="margin-right:8px;display:inline-flex;align-items:center;gap:4px">'+ic('spark')+' '+APP_VER+'</span>RupeeMate updated — Assets class-first view, Chit funds as main asset class, multi-installment Chit editing &amp; delete confirmations.</span><div class="row" style="gap:6px"><button type="button" class="btn ghost sm" style="color:var(--ink);border-color:var(--line-2)" data-act="open-ver-news">What’s new</button><button type="button" class="iconbtn" data-act="dismiss-ver" aria-label="Dismiss update banner" title="Dismiss">'+ic('x')+'</button></div></div>';
   }
   return '';
 }
@@ -2625,7 +2820,7 @@ function assetRowsHtml(list,showClass){
       if(fc.hasTerms&&fc.alert)subTag='<span class="muted" style="display:block;font-size:11px;font-family:var(--font)">'+(fc.rate>0?fc.rate+'% · ':'')+'<a href="#maturity" class="'+(fc.alert.level==='bad'?'bad':fc.alert.level==='warn'?'warn':'muted')+'" style="text-decoration:none;font-weight:600">'+esc(fc.alert.text)+'</a></span>';
     }else if(isChitAsset(a)){
       var cc=chitCalc(a);
-      if(cc.hasTerms)subTag='<span class="muted" style="display:block;font-size:11px;font-family:var(--font)"><a href="#maturity" style="color:inherit;text-decoration:none">'+cc.paidCount+'/'+cc.months+' paid · '+(cc.isPrized?'<span class="good" style="font-weight:600">Prized #'+cc.prizeMonth+'</span>':'+'+fmtC(cc.totalDiv)+' div')+'</a></span>';
+      if(cc.hasTerms)subTag='<span class="muted" style="display:block;font-size:11px;font-family:var(--font)"><a href="#maturity" style="color:inherit;text-decoration:none">'+cc.paidCount+'/'+cc.count+' paid · '+(cc.isPrized?'<span class="good" style="font-weight:600">Prized #'+cc.prizeMonth+'</span>':'+'+fmtC(cc.totalDiv)+' div')+'</a></span>';
     }else if(a.cls==='mf'&&a.mfMeta&&(a.mfMeta.units>0||a.mfMeta.nav>0)){
       var mm=a.mfMeta;
       subTag='<span class="muted" style="display:block;font-size:11px;font-family:var(--font)">'+(mm.units>0?nf2.format(Math.round(mm.units*1000)/1000)+' u':'')+(mm.nav>0?(mm.units>0?' · ':'')+'NAV ₹'+nf2.format(mm.nav)+(mm.navDate?' ('+esc(dayLabel(mm.navDate))+')':''):'')+'</span>';
@@ -2647,7 +2842,7 @@ function assetMobHtml(list,totalAmt){
     var lotsN=Array.isArray(a.lots)?a.lots.length:0;
     var extraMeta='';
     if(isFDAsset(a)){var fcM=fdCalc(a);if(fcM.hasTerms&&fcM.alert)extraMeta+='<span class="'+fcM.alert.level+'">'+esc(fcM.alert.text)+'</span>'}
-    else if(isChitAsset(a)){var ccM=chitCalc(a);if(ccM.hasTerms)extraMeta+='<span>'+ccM.paidCount+'/'+ccM.months+' paid'+(ccM.isPrized?' · Prized #'+ccM.prizeMonth:'')+'</span>'}
+    else if(isChitAsset(a)){var ccM=chitCalc(a);if(ccM.hasTerms)extraMeta+='<span>'+ccM.paidCount+'/'+ccM.count+' paid'+(ccM.isPrized?' · Prized #'+ccM.prizeMonth:'')+'</span>'}
     else if(a.cls==='mf'&&a.mfMeta&&a.mfMeta.units>0){extraMeta+='<span>'+nf2.format(Math.round(a.mfMeta.units*100)/100)+' u'+(a.mfMeta.nav>0?' · NAV ₹'+nf2.format(a.mfMeta.nav):'')+'</span>'}
     else if(MKT_CLS.indexOf(a.cls)>=0&&a.mktMeta&&a.mktMeta.units>0){extraMeta+='<span>'+nf2.format(Math.round(a.mktMeta.units*1000)/1000)+' u'+(a.mktMeta.price>0?' · '+fmtVal(a.mktMeta.price,a.cur):'')+(a.mktMeta.priceDate?' ('+fmtDate(a.mktMeta.priceDate)+')':'')+'</span>'}
     var mobXirr=(r&&r.cagr!=null)?'<span>'+sp(r.cagr)+' / yr</span>':(r&&!a.bd?'<span><button type="button" class="chip" style="padding:1px 7px;font-size:10.5px" data-act="edit" data-k="asset" data-id="'+esc(a.id)+'">Add buy date</button></span>':(r?'<span>&lt;3m held</span>':''));
@@ -2691,22 +2886,21 @@ function fdCardHtml(a){
     '<div class="loan-kpi"><span>'+(fc.tds>0?'Maturity (net of TDS)':'Projected maturity')+'</span><b>'+(fc.hasTerms?fmtVal(Math.round(fc.netMaturityVal),a.cur):fmtVal(a.val,a.cur))+'</b><small>'+(fc.hasTerms?('Total int +'+fmtVal(Math.round(fc.projectedTotalInt),a.cur)+(fc.tds>0?' · −'+fmtVal(fc.tds,a.cur)+' TDS':'')):'Set ROI & tenure')+'</small></div>'+
     '<div class="loan-kpi"><span>Maturity timeline</span><b class="'+(fc.alert?fc.alert.level:'')+'">'+(fc.matDate?esc(fmtDate(fc.matDate)):'Not set')+'</b><small>'+(fc.alert?esc(fc.alert.text):'Open Edit to set maturity date')+'</small></div></div>'+schHtml+'</div>';
 }
-function chitCardHtml(a){
+function chitCardHtml(a,forceOpen){
   var cc=chitCalc(a), perLbl=cc.freq===1?'/mo':('/'+cc.freq+'m');
   var stBadge=cc.isPrized?('<span class="pill good">Prized · #'+(cc.prizeMonth||'–')+'</span>'):'<span class="pill warn">Running · Unprized</span>';
   var dueBadge=(cc.alert&&cc.alert.code!=='done')?('<span class="pill '+cc.alert.level+'">'+esc(cc.alert.text)+'</span>'):(cc.alert&&cc.alert.code==='done'?'<span class="pill good">Completed</span>':'');
-  var acts=(cc.nextMonth?'<button type="button" class="btn sm" data-act="open-chitpay" data-id="'+esc(a.id)+'|'+cc.nextMonth+'">+ Log #'+cc.nextMonth+'</button>':'<button type="button" class="btn ghost sm" data-act="open-chitpay" data-id="'+esc(a.id)+'|'+cc.count+'">Edit entries</button>')+
+  var acts=(cc.nextMonth?'<button type="button" class="btn sm" data-act="open-chitpay" data-id="'+esc(a.id)+'|'+cc.nextMonth+'">+ Log / Edit #'+cc.nextMonth+'</button>':'<button type="button" class="btn ghost sm" data-act="open-chitpay" data-id="'+esc(a.id)+'|'+cc.count+'">Edit installments</button>')+
     (!cc.isPrized&&cc.nextMonth?'<button type="button" class="btn ghost sm" data-act="open-chitpay" data-id="'+esc(a.id)+'|'+cc.nextMonth+'|prize">Mark Prized</button>':'')+iconBtns('asset',a.id);
   var sch=cc.schedule||[], showAll=!!(ui.matSchAll&&ui.matSchAll[a.id]), schVis=showAll?sch:sch.slice(0,25);
-  var schHtml=sch.length?('<details><summary>Chit installment schedule ('+cc.paidCount+'/'+cc.count+' paid · '+esc(cc.freqLabel)+' · Dividends '+fmtC(cc.totalDiv)+')</summary><div class="emi-sch"><table class="tbl"><thead><tr><th>Inst #</th><th>Due date</th><th class="r">Base inst.</th><th class="r">Dividend</th><th class="r">Net paid</th><th class="r">Cum. paid</th><th>Status</th></tr></thead><tbody>'+
+  var schHtml=sch.length?('<details'+(forceOpen?' open':'')+'><summary>Chit installment schedule ('+cc.paidCount+'/'+cc.count+' paid · '+esc(cc.freqLabel)+' · Dividends '+fmtC(cc.totalDiv)+')</summary><div class="emi-sch"><table class="tbl" style="min-width:640px"><thead><tr><th>Inst #</th><th>Due date</th><th class="r">Base inst.</th><th class="r">Dividend</th><th class="r">Net paid</th><th class="r">Cum. paid</th><th>Status / Actions</th></tr></thead><tbody>'+
     schVis.map(function(r){
-      var stH=r.prized?'<span class="pill good">Prized'+(r.prizeAmt>0?' · '+fmtC(r.prizeAmt):'')+'</span>':
-        r.status==='paid'?'<span class="pill good">Paid</span>':
+      var stH=(r.prized||r.status==='paid')?('<div class="acts" style="justify-content:flex-start"><span class="pill good">'+(r.prized?('Prized'+(r.prizeAmt>0?' · '+fmtC(r.prizeAmt):'')):'Paid')+'</span><button type="button" class="iconbtn" data-act="open-chitpay" data-id="'+esc(a.id)+'|'+r.m+'" aria-label="Edit installment #'+r.m+'" title="Edit installment #'+r.m+'">'+ic('pencil')+'</button><button type="button" class="iconbtn del" data-act="ask-del-chit" data-id="'+esc(a.id)+'|'+r.m+'" aria-label="Delete installment #'+r.m+'" title="Delete installment #'+r.m+'">'+ic('trash')+'</button></div>'):
         r.status==='due'?'<button type="button" class="btn sm" style="padding:3px 9px;font-size:11.5px" data-act="open-chitpay" data-id="'+esc(a.id)+'|'+r.m+'">Log #'+r.m+'</button>':
-        '<span class="pill mute">Upcoming</span>';
+        '<button type="button" class="btn ghost sm" style="padding:3px 9px;font-size:11.5px" data-act="open-chitpay" data-id="'+esc(a.id)+'|'+r.m+'">Log #'+r.m+'</button>';
       return '<tr'+(r.prized?' style="background:color-mix(in srgb,var(--good-soft) 55%,transparent)"':'')+'><td class="mono">#'+r.m+'</td><td>'+esc(fmtDate(r.d))+'</td><td class="r mono">'+fmtINR(r.baseInst)+'</td><td class="r mono good">'+(r.div>0?'+'+fmtINR(r.div):'–')+'</td><td class="r mono">'+(r.status==='upcoming'||r.status==='due'?'~':'')+fmtINR(r.paid)+'</td><td class="r mono">'+(r.status==='paid'||r.prized?fmtC(r.cumPaid):'–')+'</td><td>'+stH+'</td></tr>';
     }).join('')+'</tbody></table></div>'+(sch.length>25?'<div style="margin-top:8px"><button type="button" class="btn ghost sm" data-act="mat-schall" data-id="'+esc(a.id)+'">'+(showAll?'Show first 25 installments':'Show all '+sch.length+' installments')+'</button></div>':'')+'</details>'):'';
-  return '<div class="loan-card"><div class="loan-head"><div class="cell"><span class="ico" style="color:var(--c5)">'+ic('coin')+'</span><div><b>'+esc(a.name)+'</b><span class="muted sm" style="display:block">'+(cc.hasTerms?'Pot '+fmtC(cc.chitVal)+' · '+cc.count+' inst ('+esc(cc.freqLabel)+', '+cc.months+'m) · Base '+fmtINR(cc.baseInst)+perLbl+(cc.prizedInst>0?' · Prized '+fmtINR(cc.prizedInst):'')+(a.bd?' · Started '+esc(fmtDate(a.bd)):''):'Tap Edit to set Chit pot &amp; schedule')+'</span></div></div><div class="acts">'+stBadge+dueBadge+acts+'</div></div>'+
+  return '<div class="loan-card"><div class="loan-head"><div class="cell"><span class="ico" style="color:var(--c12)">'+ic('coin')+'</span><div><b>'+esc(a.name)+'</b><span class="muted sm" style="display:block">'+(cc.hasTerms?'Pot '+fmtC(cc.chitVal)+' · '+cc.count+' inst ('+esc(cc.freqLabel)+', '+cc.months+'m) · Base '+fmtINR(cc.baseInst)+perLbl+(cc.prizedInst>0?' · Prized '+fmtINR(cc.prizedInst):'')+(a.bd?' · Started '+esc(fmtDate(a.bd)):''):'Tap Edit to set Chit pot &amp; schedule')+'</span></div></div><div class="acts">'+stBadge+dueBadge+acts+'</div></div>'+
     (cc.hasTerms?'<div><div class="row sm" style="margin-bottom:4px"><span class="good" style="font-weight:700">'+cc.paidCount+' of '+cc.count+' installments paid ('+cc.progress.toFixed(0)+'%)</span><span class="mono muted">'+fmtC(cc.totalPaid)+' cash paid · '+fmtC(cc.chitVal)+' pot</span></div><div class="bar good"><i style="width:'+cc.progress.toFixed(1)+'%"></i></div></div>':'')+
     '<div class="loan-kpis"><div class="loan-kpi"><span>Cash paid (Outflow)</span><b>'+fmtINR(cc.totalPaid)+'</b><small>Avg '+fmtINR(cc.avgPaid)+perLbl+' vs '+fmtINR(cc.baseInst)+' base</small></div>'+
     '<div class="loan-kpi"><span>Dividends earned</span><b class="good">+'+fmtINR(cc.totalDiv)+'</b><small>Avg '+fmtINR(cc.avgDiv)+'/inst discount</small></div>'+
@@ -2776,16 +2970,16 @@ function vAssetClass(clsK){
   if(clsK==='debt'){
     var debtFds=cAssets.filter(isFDAsset);
     if(debtFds.length)schSection='<div class="card"><div class="row"><h2>FD &amp; RD Auto-Accrual &amp; Maturity Schedules ('+debtFds.length+')</h2><a class="btn ghost sm" href="#maturity">Full Maturity Tracker ›</a></div><div class="stack-v">'+debtFds.map(fdCardHtml).join('')+'</div></div>';
-  }else if(clsK==='oth'){
-    var othChits=cAssets.filter(isChitAsset);
-    if(othChits.length)schSection='<div class="card"><div class="row"><h2>Chit Fund Schedules &amp; Dividends ('+othChits.length+')</h2><a class="btn ghost sm" href="#maturity">Full Chit Tracker ›</a></div><div class="stack-v">'+othChits.map(chitCardHtml).join('')+'</div></div>';
+  }else if(clsK==='chit'||(clsK==='oth'&&cAssets.some(isChitAsset))){
+    var clsChits=cAssets.filter(isChitAsset);
+    if(clsChits.length)schSection='<div class="card"><div class="row"><h2>Chit Fund Installments &amp; Schedules ('+clsChits.length+')</h2><a class="btn ghost sm" href="#maturity">Full Chit Tracker ›</a></div><div class="stack-v">'+clsChits.map(function(cx){return chitCardHtml(cx,true)}).join('')+'</div></div>';
   }
   var hasMfSync=(MKT_CLS.indexOf(clsK)>=0&&cAssets.some(function(a){return (a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&a.mfMeta.units>0)||(a.mktMeta&&(a.mktMeta.symbol||a.mktMeta.coinId)&&a.mktMeta.units>0)}));
   var clsMktDt='';try{clsMktDt=localStorage.getItem('kb-mkt-date')||''}catch(e){}
   var clsMktNote=(ui.navSync&&ui.navSync.msg)?esc(ui.navSync.msg):(hasMfSync?('Auto-updates daily on first open'+(clsMktDt?' · Last synced '+esc(fmtDate(clsMktDt)):'')):'');
   return '<div class="stack-v">'+
-  '<div class="card mob-hero-accent"><div class="row"><div class="cell"><a class="btn ghost sm" href="#assets">‹ All assets</a><span class="ico" style="color:var('+c.c+')">'+ic(c.i)+'</span><div><h2>Asset category</h2><h3 style="margin-top:2px">'+esc(c.n)+'</h3></div></div>'+
-  '<div class="row" style="gap:8px">'+(clsK==='ret'?'<button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'Import EPF passbook</button>':'')+(clsK==='mf'?'<button type="button" class="btn ghost sm" data-act="open-cas">'+ic('upload')+'Import CAS PDF</button>':'')+(hasMfSync?'<button type="button" class="btn ghost sm" data-act="refresh-navs"'+(ui.navSync&&ui.navSync.busy?' disabled':'')+'>'+ic('repeat')+(ui.navSync&&ui.navSync.busy?'Syncing…':(clsK==='mf'?'Refresh NAVs':'Refresh prices'))+'</button>':'')+(clsK==='debt'||clsK==='oth'?'<a class="btn ghost sm" href="#maturity">'+ic('cal')+'Schedule tracker</a>':'')+(cAssets.length?'<button type="button" class="btn ghost sm" data-act="open-topup" data-id="'+esc(cAssets[0].id)+'">'+ic('plus')+'Add contribution</button>':'')+'<button type="button" class="btn sm" data-act="open-asset-cls" data-v="'+esc(clsK)+'">'+ic('plus')+'New '+esc(c.n.toLowerCase())+'</button></div></div>'+
+  '<div class="card mob-hero-accent"><div class="row"><div class="cell"><a class="btn ghost sm" href="#assets">‹ By class</a><a class="btn ghost sm" href="#assets/holdings">All holdings</a><span class="ico" style="color:var('+c.c+')">'+ic(c.i)+'</span><div><h2>Asset category</h2><h3 style="margin-top:2px">'+esc(c.n)+'</h3></div></div>'+
+  '<div class="row" style="gap:8px">'+(clsK==='ret'?'<button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'Import EPF passbook</button>':'')+(clsK==='mf'?'<button type="button" class="btn ghost sm" data-act="open-cas">'+ic('upload')+'Import CAS PDF</button>':'')+(hasMfSync?'<button type="button" class="btn ghost sm" data-act="refresh-navs"'+(ui.navSync&&ui.navSync.busy?' disabled':'')+'>'+ic('repeat')+(ui.navSync&&ui.navSync.busy?'Syncing…':(clsK==='mf'?'Refresh NAVs':'Refresh prices'))+'</button>':'')+(clsK==='debt'||clsK==='chit'?'<a class="btn ghost sm" href="#maturity">'+ic('cal')+'Schedule tracker</a>':'')+(cAssets.length?'<button type="button" class="btn ghost sm" data-act="open-topup" data-id="'+esc(cAssets[0].id)+'">'+ic('plus')+'Add contribution</button>':'')+'<button type="button" class="btn sm" data-act="open-asset-cls" data-v="'+esc(clsK)+'">'+ic('plus')+'New '+esc(c.n.toLowerCase())+'</button></div></div>'+
   (MKT_CLS.indexOf(clsK)>=0&&clsMktNote?'<p class="sm muted" style="margin-top:8px" role="status">'+clsMktNote+'</p>':'')+
   '<div class="an-kpis" style="margin-top:12px">'+
     '<div class="card an-kpi" style="padding:12px 14px"><h2>Invested</h2><div class="mid">'+(pf.n?fmtINR(pf.inv):'–')+'</div><p class="muted sm">'+cAssets.length+' holding'+(cAssets.length===1?'':'s')+'</p></div>'+
@@ -2822,7 +3016,7 @@ function vAssets(){
   if(ui.clsView&&ADDABLE.indexOf(ui.clsView)>=0)return vAssetClass(ui.clsView);
   var pf=portfolio(), t=totals(), cl=byClass(), ta=S.assets.reduce(function(s,x){return s+inr(x.val,x.cur)},0);
   var parts=CLS.map(function(c){return {k:c.k,n:c.n,v:cl[c.k],c:c.c}}).filter(function(p){return p.v>0}).sort(function(a,b){return b.v-a.v});
-  var acls=ui.assetCls||'all', fAssets=filteredAssets(), aTab=ui.assetTab||'holdings';
+  var acls=ui.assetCls||'all', fAssets=filteredAssets(), aTab=ui.assetTab||'classes';
   var usedCls=[]; ADDABLE.forEach(function(k){if(S.assets.some(function(a){return a.cls===k}))usedCls.push(k)});
   var ar=assetRowsHtml(fAssets,true), mar=assetMobHtml(fAssets,ta);
   var cls=ADDABLE.map(function(k){var list=S.assets.filter(function(a){return a.cls===k});var pfC=portfolio(list), all=list.reduce(function(s,x){return s+inr(x.val,x.cur)},0);return {k:k,cnt:list.length,all:all,inv:pfC.inv,cur:pfC.cur,n:pfC.n,pct:pfC.pct,amt:pfC.ret,cagr:pfC.cagr}}).filter(function(x){return x.cnt>0});
@@ -2833,22 +3027,33 @@ function vAssets(){
   var spParts=parts.map(function(p){return {n:p.n,c:p.c,pct:t.a>0?p.v/t.a*100:0}});
   var invShare=pf.cur>0&&pf.ret>0?Math.min(95,Math.max(5,pf.inv/pf.cur*100)):100;
   var filterBar=S.assets.length>1?'<div class="cf-toolbar"><div class="txn-search">'+ic('search')+'<input class="in" type="search" id="asset-q" data-act="asset-q" placeholder="Search holdings…" value="'+esc(ui.assetQ||'')+'" aria-label="Search holdings"></div><div class="chips"><button type="button" class="chip" data-act="asset-cls" data-v="all" aria-pressed="'+(acls==='all')+'">All</button>'+usedCls.map(function(k){return '<button type="button" class="chip" data-act="asset-cls" data-v="'+k+'" aria-pressed="'+(acls===k)+'">'+esc(clsOf(k).n)+'</button>'}).join('')+'</div></div>':'';
-  var hero='<div class="card mob-hero-good"><div class="row" style="margin-bottom:8px"><h2>Total assets</h2><div class="seg-sm" role="tablist" aria-label="Assets sections"><button type="button" role="tab" data-act="asset-tab" data-v="holdings" aria-pressed="'+(aTab!=='allocation')+'">Holdings ('+S.assets.length+')</button><button type="button" role="tab" data-act="asset-tab" data-v="allocation" aria-pressed="'+(aTab==='allocation')+'">Allocation &amp; Rebalance</button></div></div><div class="hero2 hero-3"><div><div class="big">'+fmtINR(t.a)+'</div><p class="muted sm" style="margin-top:6px">'+fmtC(t.a)+' across '+parts.length+' asset class'+(parts.length===1?'':'es')+'</p>'+(pf.pct==null?'':'<p class="mono sm '+(pf.ret>=0?'good':'bad')+'" style="margin-top:8px">'+sp(pf.pct)+' return ('+(pf.ret>=0?'+':'−')+fmtC(Math.abs(pf.ret))+')</p>')+(pf.n>0&&pf.ret>0?'<div class="stack" style="margin-top:10px;height:7px" title="Invested vs Profit"><span style="width:'+invShare.toFixed(1)+'%;background:var(--c4)"></span><span style="width:'+(100-invShare).toFixed(1)+'%;background:var(--good)"></span></div><p class="muted sm" style="margin-top:4px">Principal '+pc(invShare/100,0)+' · Gains '+pc((100-invShare)/100,0)+'</p>':'')+'</div><div>'+donut(parts,fmtC(t.a),'Total assets')+'</div><div class="phone-only" style="margin:2px 0 4px">'+(parts.length?stackBar(spParts):'')+'</div><ul class="dlist">'+(parts.length?parts.map(function(p,idx){var hr=p.k==='cash'?'#accounts':p.k==='lent'?'#lent':'#assets/'+p.k;return '<li data-idx="'+idx+'"><span class="cell"><i class="dot" style="background:var('+p.c+')"></i><a href="'+hr+'" style="color:inherit;text-decoration:none">'+esc(p.n)+'</a></span><span class="mono">'+fmtC(p.v)+'</span><span class="mono muted">'+pc(p.v/t.a,0)+'</span></li>'}).join(''):'<li><span class="muted">Nothing added yet. Add an account or holding.</span></li>')+'</ul></div></div>';
+  var isHoldTab=(aTab==='holdings'), isAllocTab=(aTab==='allocation'), isClsTab=(!isHoldTab&&!isAllocTab);
+  var hero='<div class="card mob-hero-good"><div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:8px"><h2>Total assets</h2><div class="seg-sm" role="tablist" aria-label="Assets sections"><button type="button" role="tab" data-act="asset-tab" data-v="classes" aria-pressed="'+isClsTab+'">By class'+(cls.length?' ('+cls.length+')':'')+'</button><button type="button" role="tab" data-act="asset-tab" data-v="holdings" aria-pressed="'+isHoldTab+'">Holdings ('+S.assets.length+')</button><button type="button" role="tab" data-act="asset-tab" data-v="allocation" aria-pressed="'+isAllocTab+'">Allocation &amp; Rebalance</button></div></div><div class="hero2 hero-3"><div><div class="big">'+fmtINR(t.a)+'</div><p class="muted sm" style="margin-top:6px">'+fmtC(t.a)+' across '+parts.length+' asset class'+(parts.length===1?'':'es')+'</p>'+(pf.pct==null?'':'<p class="mono sm '+(pf.ret>=0?'good':'bad')+'" style="margin-top:8px">'+sp(pf.pct)+' return ('+(pf.ret>=0?'+':'−')+fmtC(Math.abs(pf.ret))+')</p>')+(pf.n>0&&pf.ret>0?'<div class="stack" style="margin-top:10px;height:7px" title="Invested vs Profit"><span style="width:'+invShare.toFixed(1)+'%;background:var(--c4)"></span><span style="width:'+(100-invShare).toFixed(1)+'%;background:var(--good)"></span></div><p class="muted sm" style="margin-top:4px">Principal '+pc(invShare/100,0)+' · Gains '+pc((100-invShare)/100,0)+'</p>':'')+'</div><div>'+donut(parts,fmtC(t.a),'Total assets')+'</div><div class="phone-only" style="margin:2px 0 4px">'+(parts.length?stackBar(spParts):'')+'</div><ul class="dlist">'+(parts.length?parts.map(function(p,idx){var hr=p.k==='cash'?'#accounts':p.k==='lent'?'#lent':'#assets/'+p.k;return '<li data-idx="'+idx+'"><span class="cell"><i class="dot" style="background:var('+p.c+')"></i><a href="'+hr+'" style="color:inherit;text-decoration:none">'+esc(p.n)+'</a></span><span class="mono">'+fmtC(p.v)+'</span><span class="mono muted">'+pc(p.v/t.a,0)+'</span></li>'}).join(''):'<li><span class="muted">Nothing added yet. Add an account or holding.</span></li>')+'</ul></div></div>';
   var hasMktTracked=S.assets.some(function(a){return (a.cls==='mf'&&a.mfMeta&&(a.mfMeta.isin||a.mfMeta.schemeCode)&&a.mfMeta.units>0)||(MKT_CLS.indexOf(a.cls)>=0&&a.mktMeta&&(a.mktMeta.symbol||a.mktMeta.coinId)&&a.mktMeta.units>0)});
   var lastMktDt='';try{lastMktDt=localStorage.getItem('kb-mkt-date')||''}catch(e){}
   var mktNoteH=ui.navSync&&ui.navSync.msg?esc(ui.navSync.msg):(hasMktTracked?('Auto-updates daily on first open'+(lastMktDt?' · Last synced '+esc(fmtDate(lastMktDt)):'')):'');
-  if(aTab==='allocation')return '<div class="stack-v">'+hero+vAllocation()+'</div>';
-  return '<div class="stack-v">'+hero+
-  '<div class="g3 mob-2col"><div class="card"><h2>Invested</h2><div class="mid" style="margin-top:12px">'+(pf.n?fmtINR(pf.inv):'–')+'</div><p class="muted sm">'+fmtC(pf.inv)+'</p></div>'+
-  '<div class="card"><h2>Current value</h2><div class="mid" style="margin-top:12px">'+fmtINR(ta)+'</div><p class="muted sm">'+S.assets.length+' holdings, '+fmtC(ta)+'</p></div>'+
-  '<div class="card mob-span-hl '+tone+'"><h2>Returns (XIRR)</h2><div class="mid '+tone+'" style="margin-top:12px">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</div><p class="sm mono '+tone+'">'+(pf.pct==null?'Add invested amounts':sp(pf.pct)+(pf.cagr!=null?(' · '+sp(pf.cagr)+'/yr'+(pf.undatedN?' (excl. '+pf.undatedN+' undated)':'')):' · Add buy date'))+'</p></div></div>'+
-  (S.assets.length?'<div class="card"><h2>Portfolio performance over time</h2>'+periodTilesHtml(S.assets)+'</div>':'')+
-  '<div class="card"><div class="row"><h2>Holdings</h2><div class="row" style="gap:8px"><a class="btn ghost sm" href="#maturity">'+ic('cal')+'FD &amp; Chits'+(function(){var maA=maturityAlerts();return maA.urgentCount?' <span class="pill '+(maA.matured.length?'bad':'warn')+'" style="padding:1px 6px;font-size:10.5px">'+maA.urgentCount+'</span>':''})()+'</a>'+(hasMktTracked?'<button type="button" class="btn ghost sm" data-act="refresh-navs"'+(ui.navSync&&ui.navSync.busy?' disabled':'')+'>'+ic('repeat')+(ui.navSync&&ui.navSync.busy?'Syncing prices…':'Refresh prices &amp; NAVs')+'</button>':'')+'<button type="button" class="btn ghost sm" data-act="open-cas">'+ic('upload')+'CAS PDF</button><button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'EPF passbook</button>'+(S.assets.length?'<button class="btn ghost sm" data-act="open-reconcile">'+ic('editAll')+'Update values</button>':'')+plusBtn('open-asset','Add asset')+'</div></div>'+(mktNoteH?'<p class="sm muted" style="margin:-4px 0 8px" role="status">'+mktNoteH+'</p>':'')+filterBar+
+  if(isAllocTab)return '<div class="stack-v">'+hero+vAllocation()+'</div>';
+  var kpiRow='<div class="g3 mob-2col"><div class="card"><h2>Invested</h2><div class="mid" style="margin-top:12px">'+(pf.n?fmtINR(pf.inv):'–')+'</div><p class="muted sm">'+fmtC(pf.inv)+'</p></div>'+
+    '<div class="card"><h2>Current value</h2><div class="mid" style="margin-top:12px">'+fmtINR(ta)+'</div><p class="muted sm">'+S.assets.length+' holdings, '+fmtC(ta)+'</p></div>'+
+    '<div class="card mob-span-hl '+tone+'"><h2>Returns (XIRR)</h2><div class="mid '+tone+'" style="margin-top:12px">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</div><p class="sm mono '+tone+'">'+(pf.pct==null?'Add invested amounts':sp(pf.pct)+(pf.cagr!=null?(' · '+sp(pf.cagr)+'/yr'+(pf.undatedN?' (excl. '+pf.undatedN+' undated)':'')):' · Add buy date'))+'</p></div></div>';
+  var assetActs='<div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost sm" href="#maturity">'+ic('cal')+'FD &amp; Chits'+(function(){var maA=maturityAlerts();return maA.urgentCount?' <span class="pill '+(maA.matured.length?'bad':'warn')+'" style="padding:1px 6px;font-size:10.5px">'+maA.urgentCount+'</span>':''})()+'</a>'+(hasMktTracked?'<button type="button" class="btn ghost sm" data-act="refresh-navs"'+(ui.navSync&&ui.navSync.busy?' disabled':'')+'>'+ic('repeat')+(ui.navSync&&ui.navSync.busy?'Syncing prices…':'Refresh prices &amp; NAVs')+'</button>':'')+'<button type="button" class="btn ghost sm" data-act="open-cas">'+ic('upload')+'CAS PDF</button><button type="button" class="btn ghost sm" data-act="open-epf">'+ic('upload')+'EPF passbook</button>'+(S.assets.length?'<button type="button" class="btn ghost sm" data-act="open-reconcile">'+ic('editAll')+'Update values</button>':'')+plusBtn('open-asset','Add asset')+'</div>';
+  if(isClsTab){
+    var clsTiles=cls.map(function(x){
+      var c=clsOf(x.k), t2=x.pct==null?'':x.amt>=0?'good':'bad', shareA=ta>0?x.all/ta*100:0;
+      return '<a class="cls-card-link" style="margin-bottom:0" href="#assets/'+x.k+'"><div class="row"><span class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><span><b>'+esc(c.n)+'</b><span class="muted sm" style="display:block">'+x.cnt+' holding'+(x.cnt>1?'s':'')+(shareA>0?' · '+shareA.toFixed(0)+'% of portfolio':'')+'</span></span></span><span style="text-align:right"><b class="mono" style="display:block">'+fmtC(x.all)+'</b><span class="mono sm '+t2+'">'+(x.pct==null?'No cost basis':(x.amt>=0?'+':'−')+fmtC(Math.abs(x.amt))+' · '+sp(x.pct))+(x.cagr!=null?' ('+sp(x.cagr)+'/yr)':'')+'</span></span></div><div class="bar '+(x.pct==null?'':x.amt>=0?'good':'bad')+'" style="margin-top:8px"><i style="width:'+(x.pct==null?0:Math.abs(x.amt)/maxg*100).toFixed(1)+'%"></i></div><p class="muted sm" style="margin-top:6px;display:flex;justify-content:space-between"><span>'+(x.inv>0?'Invested '+fmtC(x.inv):esc(c.d))+'</span><span>View '+esc(c.n)+' details ›</span></p></a>';
+    }).join('');
+    return '<div class="stack-v">'+hero+kpiRow+
+    (S.assets.length?'<div class="card"><h2>Portfolio performance over time</h2>'+periodTilesHtml(S.assets)+'</div>':'')+
+    '<div class="card"><div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><div><h2>Wealth gained by class · tap a tile for details</h2><p class="muted sm">Pick any asset class to inspect its holdings, monthly growth chart &amp; dated entries</p></div>'+assetActs+'</div>'+(mktNoteH?'<p class="sm muted" style="margin:-2px 0 10px" role="status">'+mktNoteH+'</p>':'')+
+    (cls.length?'<div class="g2">'+clsTiles+'</div>':'<p class="muted">No holdings yet. Tap the plus button to add Mutual funds, Equity, Chit funds, FD/RD, Gold, or Property.</p>')+'</div>'+
+    (ranked.length?'<div class="card"><h2>Top wealth contributors</h2><div class="g2"><div><p class="muted sm" style="margin-bottom:8px">Highest profit (₹)</p><ul style="list-style:none;margin:0;padding:0">'+ranked.slice(0,4).map(lrow).join('')+'</ul></div>'+(ranked.length>4?'<div><p class="muted sm" style="margin:0 0 8px">Trailing</p><ul style="list-style:none;margin:0;padding:0">'+ranked.slice(-Math.min(3,ranked.length-4)).reverse().map(lrow).join('')+'</ul></div>':'')+'</div></div>':'')+
+    '</div>';
+  }
+  return '<div class="stack-v">'+hero+kpiRow+
+  '<div class="card"><div class="row" style="flex-wrap:wrap;gap:8px"><h2>Holdings ('+S.assets.length+')</h2>'+assetActs+'</div>'+(mktNoteH?'<p class="sm muted" style="margin:4px 0 8px" role="status">'+mktNoteH+'</p>':'')+filterBar+
   '<div class="scroll desk-only"><table class="tbl" style="min-width:860px"><thead><tr><th style="width:18%">Name</th><th style="width:11%">Class</th><th class="r" style="width:10%">Invested</th><th class="r" style="width:10%">Current</th><th class="r" style="width:10%">Return (₹)</th><th class="r" style="width:8%">Return %</th><th class="r" style="width:10%">Bought on</th><th class="r" style="width:10%">Per year</th><th style="width:13%"></th></tr></thead><tbody id="assets-desk-body">'+(ar||'<tr><td colspan="9" class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</td></tr>')+'</tbody>'+(ar?'<tfoot><tr><td colspan="2">Total (tracked holdings)</td><td class="r mono">'+fmtINR(pf.inv)+'</td><td class="r mono">'+fmtINR(pf.cur)+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':(pf.ret>=0?'+':'−')+fmtINR(Math.abs(pf.ret)))+'</td><td class="r mono '+tone+'">'+(pf.pct==null?'–':sp(pf.pct))+'</td><td></td><td class="r mono">'+(pf.cagr==null?(pf.n?'<span class="muted sm">Add buy date</span>':'–'):sp(pf.cagr))+'</td><td></td></tr></tfoot>':'')+'</table></div>'+
   '<div class="mob-block mob-list" id="assets-mob-body">'+(mar||'<p class="muted">'+(S.assets.length?'No matching holdings.':'Nothing here yet. Tap the plus button to add a holding.')+'</p>')+'</div>'+
-  '<p class="muted sm" style="margin-top:10px">Tap any holding name or category tile below to view monthly growth &amp; dated contributions. Foreign holdings convert at your <a href="#settings">exchange rates</a>. Bank cash lives in <a href="#accounts">Accounts</a>.</p></div>'+
-  (cls.length?'<div class="g2"><div class="card"><h2>Wealth gained by class · tap a tile for details</h2>'+cls.map(function(x){var c=clsOf(x.k),t2=x.pct==null?'':x.amt>=0?'good':'bad';return '<a class="cls-card-link" href="#assets/'+x.k+'"><div class="row"><span class="cell"><span class="ico sm" style="color:var('+c.c+')">'+ic(c.i)+'</span><b>'+esc(c.n)+'</b></span><span class="mono sm '+t2+'">'+(x.pct==null?'No invested amount':(x.amt>=0?'+':'−')+fmtC(Math.abs(x.amt))+' · '+sp(x.pct))+(x.cagr!=null?' ('+sp(x.cagr)+'/yr)':'')+'</span></div><div class="bar '+(x.pct==null?'':x.amt>=0?'good':'bad')+'" style="margin-top:6px"><i style="width:'+(x.pct==null?0:Math.abs(x.amt)/maxg*100).toFixed(1)+'%"></i></div><p class="muted sm" style="margin-top:5px;display:flex;justify-content:space-between"><span>'+x.cnt+' holding'+(x.cnt>1?'s':'')+', value '+fmtC(x.all)+'</span><span>View growth &amp; entries ›</span></p></a>'}).join('')+'</div>'+
-  '<div class="card"><h2>Top wealth contributors</h2>'+(ranked.length?'<p class="muted sm" style="margin-bottom:8px">Highest profit (₹)</p><ul style="list-style:none;margin:0;padding:0">'+ranked.slice(0,4).map(lrow).join('')+'</ul>'+(ranked.length>4?'<p class="muted sm" style="margin:14px 0 8px">Trailing</p><ul style="list-style:none;margin:0;padding:0">'+ranked.slice(-Math.min(3,ranked.length-4)).reverse().map(lrow).join('')+'</ul>':''):'<p class="muted">Add invested amounts to rank your holdings.</p>')+'</div></div>':'')+
+  '<p class="muted sm" style="margin-top:10px">Tap any holding name to open its asset class view &amp; dated entries. Foreign holdings convert at your <a href="#settings">exchange rates</a>. Bank cash lives in <a href="#accounts">Accounts</a>.</p></div>'+
   '</div>';
 }
 
@@ -2911,6 +3116,9 @@ function vLiab(){
   var simOut=prepayHtml(ui.prepay||0,ui.prepayLump||0,ui.prepayShock||0);
   var shockChips=[-1,-0.5,0,0.5,1].map(function(sv){return '<button type="button" class="chip" data-act="prepay-shock" data-v="'+sv+'" aria-pressed="'+((ui.prepayShock||0)===sv)+'">'+(sv===0?'Current ROI':(sv>0?'+'+sv+'%':sv+'%'))+'</button>'}).join('');
   var hero='<div class="card mob-hero-bad"><h2>Total liabilities</h2><div class="hero2 hero-3"><div><div class="big">'+fmtINR(t.l)+'</div><p class="muted sm" style="margin-top:6px">'+fmtC(t.l)+' remaining'+(totInt>0?' · ~'+fmtC(totInt)+' future interest':'')+'</p><p class="mono sm" style="margin-top:8px">'+fmtINR(emi)+' in EMIs/mo'+(totPending?' · '+totPending+' EMIs pending':'')+'</p></div><div>'+donut(parts,fmtC(t.l),'Total owed')+'</div><ul class="dlist">'+(parts.length?parts.map(function(p,idx){return '<li data-idx="'+idx+'"><span class="cell"><i class="dot" style="background:var('+p.c+')"></i>'+esc(p.n)+'</span><span class="mono">'+fmtC(p.v)+'</span><span class="mono muted">'+pc(p.v/t.l,0)+'</span></li>'}).join(''):'<li><span class="good">You are debt free.</span></li>')+'</ul></div></div>';
+  var missLiabs=missingSampleLoans('liabs').liabs;
+  var showMissLiab=missLiabs.length>0&&(S.examples||!S.liabs.length||!hasCustomData());
+  var missLiabHtml=showMissLiab?('<div class="anx-note" style="margin-bottom:12px;justify-content:space-between;flex-wrap:wrap"><span class="cell">'+ic('undo')+'<span>Missing '+missLiabs.length+' sample loan'+(missLiabs.length===1?'':'s')+' ('+missLiabs.map(function(x){return esc(x.name)}).join(', ')+')</span></span><button type="button" class="btn ghost sm" data-act="restore-loans" data-v="liabs">Restore sample loans</button></div>'):'';
   return '<div class="stack-v">'+hero+
   '<div class="g3 mob-2col"><div class="card gcard"><h2>Debt load</h2>'+gauge(burden==null?null:Math.min(1,burden/0.6),burden==null?'–':pc(burden,0),'of monthly income',bt)+'<p class="muted sm">'+(burden==null?'Log income to measure it.':(h.cardDues+h.goldDebt>0?'Includes EMIs + non-EMI card/gold load. ':'')+(burden<=.3?'Comfortable. Under 30% is healthy.':burden<=.4?'Getting heavy. Aim for under 30%.':'High. Over 40% squeezes savings.'))+'</p></div>'+
   '<div class="card gcard"><h2>Debt to assets</h2>'+gauge(dta==null?null:Math.min(1,dta),dta==null?'–':pc(dta,0),'of what you own',dt)+'<p class="muted sm">'+(dta==null?'Add assets to compare.':dta<=.3?'Low. Your assets cover debt many times over.':dta<=.5?'Moderate. Keep paying it down.':'High. Debt is a large share of assets.')+'</p></div>'+
@@ -2918,7 +3126,7 @@ function vLiab(){
   (cardDueTot>0?'<div class="anx-note" style="justify-content:space-between;flex-wrap:wrap"><span class="cell">'+ic('card')+'<span><b>'+fmtINR(cardDueTot)+'</b> across '+cardDuesL.length+' credit card'+(cardDuesL.length>1?'s':'')+' counts toward your total debt above.</span></span><button type="button" class="btn ghost sm" data-act="open-trf" data-id="'+esc(cardDuesL[0].id)+'">Pay card bill ›</button></div>':'')+
   (simOut?'<div class="card"><h2>Prepayment &amp; Rate Shock Simulator</h2><div class="sim-box"><div class="row"><span>Extra monthly payment (avalanche: highest rate first)</span><b class="mono" id="prepay-val">+'+fmtINR(ui.prepay||0)+'/mo</b></div><input type="range" class="range" min="0" max="100000" step="1000" value="'+(ui.prepay||0)+'" data-act="prepay" aria-label="Extra monthly payment"><div class="two" style="margin:8px 0"><label>One-time lump sum (₹)<input class="in num" data-act="prepay-lump" inputmode="decimal" placeholder="0" value="'+(ui.prepayLump||'')+'"></label><div><span class="lab" style="margin:0 0 4px;display:block">Floating rate shock</span><div class="chips">'+shockChips+'</div></div></div><div id="prepay-out">'+simOut+'</div></div></div>':'')+
   (progBars?'<div class="card"><h2>Principal progress comparison</h2><p class="muted sm" style="margin-bottom:10px">Principal repaid vs. remaining balance per loan</p>'+progBars+'</div>':'')+
-  '<div class="card"><div class="row"><h2>Loans &amp; EMI schedules</h2><div class="row"><span class="mono">'+fmtINR(loans)+'</span>'+plusBtn('open-liab','Add liability')+'</div></div>'+liabTabs+'<div class="stack-v">'+(loanCards||'<p class="muted">No loans in this view. Tap the plus button to add a loan with its EMI start date, ROI &amp; tenure.</p>')+'</div>'+
+  '<div class="card"><div class="row"><h2>Loans &amp; EMI schedules</h2><div class="row"><span class="mono">'+fmtINR(loans)+'</span>'+plusBtn('open-liab','Add liability')+'</div></div>'+liabTabs+missLiabHtml+'<div class="stack-v">'+(loanCards||'<p class="muted">No loans in this view. Tap the plus button to add a loan with its EMI start date, ROI &amp; tenure.</p>')+'</div>'+
   '<p class="muted sm" style="margin-top:10px">Paying an EMI debits the full EMI from your selected bank account and reduces your loan balance only by the principal component (interest is absorbed as finance cost).</p></div></div>';
 }
 
@@ -2946,6 +3154,12 @@ function vSettings(){
   var json=JSON.stringify(S,null,1);
   var cur=document.documentElement.getAttribute('data-theme')||'system';
   var autoOn=!S.prefs||S.prefs.autoSnap!==false;
+  var trashList=S.trash||[];
+  var trashHtml='<div class="card" id="trash-card"><div class="row"><h2>Recently deleted ('+trashList.length+')</h2>'+(trashList.length?'<button type="button" class="btn ghost sm" data-act="empty-trash">Empty trash</button>':'')+'</div>'+
+    (trashList.length?('<p class="muted sm" style="margin:4px 0 10px">Deleted accounts, loans, transactions, assets, rules &amp; snapshots stay here so you can restore them anytime with all links intact.</p>'+trashList.map(function(t){
+      return '<div class="trash-row"><span class="min0"><b>'+esc(t.label)+'</b><span class="muted sm" style="display:block">'+(t.sub?esc(t.sub)+' · ':'')+'Deleted '+esc(dayLabel(t.deletedAt||today()))+'</span></span><div class="acts"><button type="button" class="btn ghost sm" data-act="restore-trash" data-id="'+esc(t.id)+'">'+ic('undo')+'Restore</button><button type="button" class="iconbtn del" data-act="purge-trash" data-id="'+esc(t.id)+'" aria-label="Remove permanently" title="Remove permanently">'+ic('x')+'</button></div></div>';
+    }).join('')):'<p class="muted sm" style="margin-top:4px">Nothing in trash right now. Anything you delete can be undone immediately or restored here.</p>')+'</div>';
+  var missAll=missingSampleLoans('all'), missAllN=missAll.liabs.length+missAll.lent.length;
   return '<div class="stack-v set">'+driveCard()+
   '<div class="card"><h2>Preferences &amp; automation</h2>'+
   '<div class="row" style="margin-bottom:12px"><div><b>Automatic monthly snapshots</b><p class="muted sm">Saves and updates your net worth history every month automatically without manual clicks.</p></div><div class="chips"><button type="button" class="chip" data-act="pref-autosnap" data-v="1" aria-pressed="'+autoOn+'">On</button><button type="button" class="chip" data-act="pref-autosnap" data-v="0" aria-pressed="'+(!autoOn)+'">Manual</button></div></div>'+
@@ -2956,13 +3170,25 @@ function vSettings(){
   ['USD','EUR','GBP'].map(function(c){return '<label>1 '+c+' in ₹'+inp('fx|'+c+'|x',fmtV(S.fx[c]),'num','1 '+c+' in rupees')+'</label>'}).join('')+'</div></div>'+
   '<div class="card"><div class="row"><h2>Export &amp; backups</h2><div class="qa"><button class="btn ghost sm" data-act="exp-csv-flows">'+ic('download')+'Transactions CSV</button><button class="btn ghost sm" data-act="exp-csv-nw">'+ic('download')+'Holdings CSV</button><button class="btn ghost sm" data-act="exp-json">'+ic('download')+'Download JSON</button><button class="btn ghost sm" data-act="copy-exp">'+ic('copy')+'Copy</button></div></div><p class="muted sm" style="margin:8px 0">Download spreadsheets for tax &amp; Excel, or keep a full JSON backup file.</p><textarea id="exp" readonly aria-label="Your data as text">'+esc(json)+'</textarea></div>'+
   '<div class="card"><h2>Restore from backup &amp; import statements</h2><div class="qa" style="margin-bottom:10px"><button class="btn ghost sm" data-act="imp-file-btn">'+ic('download')+'Restore .json backup</button><button class="btn ghost sm" data-act="open-stmt">'+ic('upload')+'Import bank / card statement (CSV, XLSX, PDF, SMS)</button></div><textarea id="imp" placeholder="Or paste JSON backup text here" aria-label="Paste backup"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="import">Restore</button><span class="sm '+(ui.note.indexOf('Could')===0?'bad':'good')+'" role="status">'+esc(ui.note)+'</span></div><p class="muted sm" style="margin-top:8px">Restoring JSON replaces everything currently in the app. Statement import adds selected transactions to Cashflow.</p></div>'+
-  '<div class="card"><h2>Start over</h2><p class="muted sm" style="margin-bottom:10px">Load the example figures to explore, or clear everything and begin with your own.</p><div class="qa"><button class="btn ghost" data-act="load-ex">Load example data</button><button class="btn danger" data-act="ask-reset">Delete all my data</button></div></div>'+
+  trashHtml+
+  '<div class="card"><h2>Start over</h2><p class="muted sm" style="margin-bottom:10px">Load the example figures to explore, restore deleted sample loans without losing your data, or clear everything.</p><div class="qa"><button class="btn ghost" data-act="load-ex">Load example data</button>'+(missAllN?'<button class="btn ghost" data-act="restore-loans" data-v="all">Restore sample loans ('+missAllN+')</button>':'')+'<button class="btn danger" data-act="ask-reset">Delete all my data</button></div></div>'+
   '<div class="card"><div class="row"><h2>About your data</h2><a href="#news" class="pill good" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px">'+ic('spark')+' '+APP_VER+' · What’s new ›</a></div><p class="sm" style="color:var(--ink-2);margin-top:8px">A ledger-first personal finance app with auto net worth snapshots, live MF/Stock/ETF valuation sync, CAS &amp; EPF passbook importers, loan EMI &amp; Chit schedules, financial health analytics, and Indian FY tax planning. Your figures stay in this browser'+(g.state!=='off'?' and back up to your Google Drive app folder when signed in.':' until you export or clear them.')+'</p></div></div>';
 }
 
 function vNews(){
   var items=[
-    ['9 Dec 2026 ('+APP_VER+')','Credit Cards, Tax Comparator, Step-Up Goals & Overview Upgrade',[
+    ['12 Dec 2026 ('+APP_VER+')','Class-First Assets, First-Class Chit Funds & Safe Installment Editing',[
+      'Assets now opens on the visual By class view (Wealth gained by class) with Holdings right next to it and Allocation & Rebalance as the third tab.',
+      'Chit funds promoted to a primary asset class with dedicated color, allocation row, and #assets/chit category page.',
+      'Full multi-installment Chit editing: pick or edit any installment #1–#N in-place without duplicating transactions/lots, plus confirmation modals before deleting installments, holding lots, recurring rules, or snapshots.'
+    ]],
+    ['12 Dec 2026 (v62)','Undo & Trash Recovery, Sample Loan Restore & Audit Fixes',[
+      'Instant bottom Undo toast after any delete (loans, lent records, transactions, assets, accounts, lots, recurring rules, and snapshots).',
+      'Persistent Recently deleted (Trash) in Settings to restore deleted items with linked goals, EMIs, and accounts re-attached.',
+      '1-click Restore sample loans in Liabilities, Money lent, and Settings (includes Car loan, Education loan, and Muthoot Gold loan) without overwriting your own data.',
+      'Fixed Gold loan flow deletion, Money lent repayment revert links, Analytics negative refund clamping, mobile Cashflow duplicate filter bar, and leading CR/DR statement parsing.'
+    ]],
+    ['9 Dec 2026 (v61)','Credit Cards, Tax Comparator, Step-Up Goals & Overview Upgrade',[
       'Credit Card Limit, Utilization % & Bill Due Dates (integrated into Upcoming 30 days & Debt Health score).',
       'Overview cleanup: trimmed quick actions, replaced duplicate Protection card with FY Tax & LTCG Snapshot, consolidated urgent maturity alerts, and replaced synthetic sparklines.',
       'Cashflow Split / Refund Offsets deduct shared expenses cleanly without inflating income; Analytics adds Debt-to-Assets & Benchmark comparisons.',
@@ -3016,13 +3242,16 @@ function vLent(){
     return mobCard({ico:'user',col:'--c11',title:g.name,sub:g.n+' loan'+(g.n>1?'s':''),val:fmtINR(g.due),rsub:g.due>0?fmtINR(g.pm)+'/mo':'',bar:g.due/maxd*100,meta:'<span>Principal '+fmtINR(g.P)+'</span><span>Recv '+fmtINR(g.R)+'</span>'});
   }).join('');
   var fChips=S.lent.length?'<div class="chips" style="margin-bottom:10px"><button type="button" class="chip" data-act="lent-f" data-v="open" aria-pressed="'+(lf==='open')+'">Open ('+openCnt+')</button><button type="button" class="chip" data-act="lent-f" data-v="all" aria-pressed="'+(lf==='all')+'">All ('+S.lent.length+')</button></div>':'';
+  var missLent=missingSampleLoans('lent').lent;
+  var showMissLent=missLent.length>0&&(S.examples||!S.lent.length||!hasCustomData());
+  var missLentHtml=showMissLent?('<div class="anx-note" style="margin-bottom:10px;justify-content:space-between;flex-wrap:wrap"><span class="cell">'+ic('undo')+'<span>Missing '+missLent.length+' sample lent loan'+(missLent.length===1?'':'s')+'.</span></span><button type="button" class="btn ghost sm" data-act="restore-loans" data-v="lent">Restore sample loans</button></div>'):'';
   return '<div class="stack-v">'+
   '<div class="g3 mob-2col mob-hero-first"><div class="card mob-hero-warn"><h2>Still due</h2><div class="big" style="margin-top:12px;font-size:clamp(26px,5vw,36px)">'+fmtINR(ls.due)+'</div><p class="muted sm">'+fmtC(ls.due)+' counted in your net worth</p></div>'+
   '<div class="card"><h2>Total lent</h2><div class="mid" style="margin-top:12px">'+fmtINR(ls.P)+'</div><p class="muted sm">'+ls.count+' loans, average rate '+ls.avg.toFixed(1)+'% a year</p></div>'+
   '<div class="card"><h2>Interest a month</h2><div class="mid good" style="margin-top:12px">'+fmtINR(ls.perMonth)+'</div><p class="muted sm">On loans still open</p></div>'+
   '<div class="card"><h2>Interest accrued</h2><div class="mid" style="margin-top:12px">'+fmtINR(ls.I)+'</div><p class="muted sm">Since each lent date</p></div>'+
   '<div class="card"><h2>Received so far</h2><div class="mid" style="margin-top:12px">'+fmtINR(ls.R)+'</div><p class="muted sm">Principal and interest together</p></div></div>'+
-  '<div class="card"><div class="row"><h2>Money lent</h2>'+plusBtn('open-lent','Lend money')+'</div>'+fChips+'<div class="scroll desk-only"><table class="tbl" style="min-width:780px"><thead><tr><th style="width:16%">Borrower</th><th class="r" style="width:11%">Principal</th><th class="r" style="width:7%">Rate</th><th class="r" style="width:10%">Lent on</th><th class="r" style="width:11%">Interest</th><th class="r" style="width:10%">Received</th><th class="r" style="width:11%">Still due</th><th class="r" style="width:9%">Per mo</th><th style="width:15%"></th></tr></thead><tbody>'+(rows||'<tr><td colspan="9" class="muted">No open loans. Tap the plus button to record money you lent.</td></tr>')+'</tbody>'+(rows?'<tfoot><tr><td>Total</td><td class="r mono">'+fmtINR(ls.P)+'</td><td></td><td></td><td class="r mono">'+fmtINR(ls.I)+'</td><td class="r mono">'+fmtINR(ls.R)+'</td><td class="r mono">'+fmtINR(ls.due)+'</td><td class="r mono">'+fmtINR(ls.perMonth)+'</td><td></td></tr></tfoot>':'')+'</table></div>'+
+  '<div class="card"><div class="row"><h2>Money lent</h2>'+plusBtn('open-lent','Lend money')+'</div>'+fChips+missLentHtml+'<div class="scroll desk-only"><table class="tbl" style="min-width:780px"><thead><tr><th style="width:16%">Borrower</th><th class="r" style="width:11%">Principal</th><th class="r" style="width:7%">Rate</th><th class="r" style="width:10%">Lent on</th><th class="r" style="width:11%">Interest</th><th class="r" style="width:10%">Received</th><th class="r" style="width:11%">Still due</th><th class="r" style="width:9%">Per mo</th><th style="width:15%"></th></tr></thead><tbody>'+(rows||'<tr><td colspan="9" class="muted">No open loans. Tap the plus button to record money you lent.</td></tr>')+'</tbody>'+(rows?'<tfoot><tr><td>Total</td><td class="r mono">'+fmtINR(ls.P)+'</td><td></td><td></td><td class="r mono">'+fmtINR(ls.I)+'</td><td class="r mono">'+fmtINR(ls.R)+'</td><td class="r mono">'+fmtINR(ls.due)+'</td><td class="r mono">'+fmtINR(ls.perMonth)+'</td><td></td></tr></tfoot>':'')+'</table></div>'+
   '<div class="mob-block mob-list">'+(mrows||'<p class="muted">No open loans. Tap the plus button to record money you lent.</p>')+'</div>'+
   '<p class="muted sm" style="margin-top:10px">Interest is simple, worked out daily from the lent date at the yearly rate. Use the coin icon to record repayments.</p></div>'+
   (gl.length?'<div class="card"><h2>By borrower</h2><div class="scroll desk-only"><table class="tbl" style="min-width:600px"><thead><tr><th style="width:32%">Borrower</th><th class="r" style="width:9%">Loans</th><th class="r" style="width:18%">Principal</th><th class="r" style="width:16%">Received</th><th class="r" style="width:15%">Still due</th><th class="r" style="width:10%">Per month</th></tr></thead><tbody>'+gl.map(function(g){return '<tr><td><div class="cell"><span class="ico sm">'+ic('user')+'</span><div style="min-width:0;flex:1"><div>'+esc(g.name)+'</div><div class="bar" style="margin-top:4px;height:5px"><i style="width:'+(g.due/maxd*100).toFixed(1)+'%;background:var(--c11)"></i></div></div></div></td><td class="r mono">'+g.n+'</td><td class="r mono">'+fmtINR(g.P)+'</td><td class="r mono">'+fmtINR(g.R)+'</td><td class="r mono"><b>'+fmtINR(g.due)+'</b></td><td class="r mono">'+fmtINR(g.pm)+'</td></tr>'}).join('')+'</tbody></table></div><div class="mob-block mob-list">'+mgl+'</div></div>':'')+
@@ -3216,7 +3445,9 @@ function anFilteredStats(months,accF,catF){
     var p=f.d.split('-').map(Number), dow=new Date(p[0],p[1]-1,p[2]).getDay();
     wk[(dow+6)%7]+=f.amt;
   });
-  var mData=months.map(function(k){var m=byM[k];return {k:k,inc:m.inc,exp:m.exp,inv:m.inv,net:m.inc-m.exp,rate:m.inc>0?(m.inc-m.exp)/m.inc:null}});
+  totExp=Math.max(0,totExp);
+  Object.keys(cats).forEach(function(c){if(cats[c]<=0)delete cats[c]});
+  var mData=months.map(function(k){var m=byM[k], me=Math.max(0,m.exp);return {k:k,inc:m.inc,exp:me,inv:m.inv,net:m.inc-me,rate:m.inc>0?(m.inc-me)/m.inc:null}});
   var activeM=mData.filter(function(m){return m.inc>0||m.exp>0||m.inv>0}).length||1;
   var surplusM=mData.filter(function(m){return m.inc>0&&m.inc>=m.exp}).length;
   var net=totInc-totExp, sr=totInc>0?net/totInc:null;
@@ -3226,15 +3457,21 @@ function anCreeping(fm,accF){
   var ms=[shiftMonth(fm,-3),shiftMonth(fm,-2),shiftMonth(fm,-1),fm], byCat={};
   ms.forEach(function(k,idx){
     S.flows.forEach(function(f){
-      if(f.excl||f.type!=='exp'||monthKey(f.d)!==k)return;
+      if(f.excl||monthKey(f.d)!==k)return;
       if(accF&&f.acc!==accF)return;
+      if(f.type==='inc'&&f.refundCat){
+        if(!byCat[f.refundCat])byCat[f.refundCat]=[0,0,0,0];
+        byCat[f.refundCat][idx]-=f.amt;
+        return;
+      }
+      if(f.type!=='exp')return;
       if(!byCat[f.cat])byCat[f.cat]=[0,0,0,0];
       byCat[f.cat][idx]+=f.amt;
     });
   });
   var out=[];
   Object.keys(byCat).forEach(function(c){
-    var v=byCat[c];
+    var v=byCat[c].map(function(x){return Math.max(0,x)});
     if(v[3]>=500&&v[2]>0&&v[1]>0&&v[3]>v[2]&&v[2]>v[1]){
       var r1=(v[2]-v[1])/v[1], r2=(v[3]-v[2])/v[2];
       out.push({cat:c,cur:v[3],prev:v[1],rate:(r1+r2)/2});
@@ -3369,6 +3606,7 @@ function vAnalyticsNetWorth(ctx){
   var idle=cl.cash||0, growing=Math.max(0,t.a-idle), idlePct=t.a>0?idle/t.a*100:0, growPct=t.a>0?growing/t.a*100:0;
   var comp=[
     ['Cash & bank',cl.cash||0,'--c7','#accounts'],['Fixed income (FD/RD)',cl.debt||0,'--c4','#assets/debt'],
+    ['Chit funds',cl.chit||0,'--c12','#assets/chit'],
     ['Market investments',(cl.eq||0)+(cl.mf||0)+(cl.gl||0)+(cl.gold||0)+(cl.crypto||0),'--c1','#assets'],
     ['EPF / PPF / NPS',cl.ret||0,'--c9','#assets/ret'],['Real estate & other',(cl.re||0)+(cl.oth||0),'--c6','#assets'],
     ['Money lent',cl.lent||0,'--c5','#lent']
@@ -3616,12 +3854,12 @@ function render(){
 function setStatus(t){statusTxt=t;var el=document.getElementById('status');if(el)el.textContent=t}
 function route(){
   var h=location.hash.slice(1);
-  if(h==='holdings')h='assets';
+  if(h==='holdings'||h==='assets/holdings'){ui.view='assets';ui.clsView='';ui.assetTab='holdings';return}
   if(h==='safety')h='health';
   if(h==='allocation'){ui.view='assets';ui.clsView='';ui.assetTab='allocation';return}
   if(h==='budgets'||h==='cashflow/budgets'){ui.view='cashflow';ui.clsView='';ui.cfTab='budgets';return}
   if(h==='upcoming'||h==='cashflow/upcoming'){ui.view='cashflow';ui.clsView='';ui.cfTab='upcoming';return}
-  if(h==='assets')ui.assetTab='holdings';
+  if(h==='assets')ui.assetTab='classes';
   if(h==='cashflow'&&(ui.cfTab==='budgets'||ui.cfTab==='upcoming'))ui.cfTab='all';
   if(h.indexOf('assets/')===0){
     var ck=h.slice(7);
@@ -3632,6 +3870,18 @@ function route(){
 }
 
 /* ---------- entry sheets ---------- */
+function loadChitPayFields(ca,tgtM,forcePrize){
+  var cm=ca.chitMeta||{}, ccP=chitCalc(ca);
+  var m=Math.max(1,Math.min(ccP.count||20,Math.round(Number(tgtM)||ccP.nextMonth||1)));
+  var exE=(cm.entries||[]).filter(function(e){return e.m===m})[0]||null;
+  var schR=(ccP.schedule||[]).filter(function(r){return r.m===m})[0]||null;
+  var hasEntry=!!(exE||(schR&&(schR.status==='paid'||schR.prized)));
+  var defPaid=exE?exE.paid:(schR&&schR.status==='paid'?schR.paid:(cm.prized&&cm.prizedInst>0&&(!cm.prizeMonth||m>cm.prizeMonth)?cm.prizedInst:Math.round(ccP.avgPaid||ccP.baseInst||0)));
+  var defDiv=(exE&&exE.div!=null)?exE.div:(schR&&schR.status==='paid'?schR.div:Math.max(0,Math.round((ccP.baseInst||0)-defPaid)));
+  var isPr=!!(forcePrize||(exE&&exE.prized)||(cm.prized&&cm.prizeMonth===m));
+  var pzA=(exE&&exE.prizeAmt>0)?String(exE.prizeAmt):(cm.prizeMonth===m&&cm.prizeAmt>0?String(cm.prizeAmt):'');
+  return {id:ca.id,m:String(m),d:(exE&&exE.d)||(schR&&schR.d)||ccP.nextDueDate||today(),paid:defPaid>0?String(defPaid):'',div:String(defDiv),prized:isPr,prizeAmt:pzA,acc:(exE&&exE.acc)||defaultAccId(),prizeAcc:(exE&&exE.prizeAcc)||defaultAccId(),note:(exE&&exE.note)||('Auction #'+m),hasEntry:hasEntry};
+}
 function openSheet(kind,preset,edit){
   var d={}, step=1;
   if(kind==='trf'){
@@ -3660,10 +3910,10 @@ function openSheet(kind,preset,edit){
       d=Object.assign(aBase,{cls:'debt',name:preset==='rd'?'Recurring deposit':preset==='fd'?'Fixed deposit':'',fdOn:true,fdKind:preset==='rd'?'rd':'fd'});
       step=2;
     }else if(preset==='chit'){
-      d=Object.assign(aBase,{cls:'oth',name:'Chit fund',chitOn:true});
+      d=Object.assign(aBase,{cls:'chit',name:'Chit fund',chitOn:true});
       step=2;
     }else if(preset&&ADDABLE.indexOf(preset)>=0){
-      d=Object.assign(aBase,{cls:preset,cur:preset==='gl'?'USD':'INR'});
+      d=Object.assign(aBase,{cls:preset,cur:preset==='gl'?'USD':'INR',chitOn:(preset==='chit')});
       step=2;
     }else d=aBase;
   }
@@ -3675,10 +3925,7 @@ function openSheet(kind,preset,edit){
     var ca=S.assets.filter(function(x){return x.id===caId})[0];
     if(!ca)return;
     var ccP=chitCalc(ca), tgtM=caReqM||(ccP.nextMonth||ccP.paidCount||1);
-    var exE=((ca.chitMeta&&ca.chitMeta.entries)||[]).filter(function(e){return e.m===tgtM})[0];
-    var defPaid=exE?exE.paid:(ca.chitMeta&&ca.chitMeta.prized&&ca.chitMeta.prizedInst>0&&(!ca.chitMeta.prizeMonth||tgtM>ca.chitMeta.prizeMonth)?ca.chitMeta.prizedInst:Math.round(ccP.avgPaid||ccP.baseInst||0));
-    var defDiv=exE&&exE.div!=null?exE.div:Math.max(0,Math.round((ccP.baseInst||0)-defPaid));
-    d={id:ca.id,m:String(tgtM),d:(exE&&exE.d)||ccP.nextDueDate||today(),paid:defPaid>0?String(defPaid):'',div:String(defDiv),prized:!!(caForcePrize||(exE&&exE.prized)||(ca.chitMeta&&ca.chitMeta.prizeMonth===tgtM)),prizeAmt:(exE&&exE.prizeAmt>0)?String(exE.prizeAmt):(ca.chitMeta&&ca.chitMeta.prizeMonth===tgtM&&ca.chitMeta.prizeAmt>0?String(ca.chitMeta.prizeAmt):''),acc:(exE&&exE.acc)||defaultAccId(),prizeAcc:defaultAccId(),note:(exE&&exE.note)||('Auction #'+tgtM)};
+    d=loadChitPayFields(ca,tgtM,caForcePrize);
   }
   if(kind==='fdsettle'){
     var faPs=String(preset||'').split('|'), faId=faPs[0], faMode=faPs[1]==='renew'?'renew':'redeem';
@@ -3712,7 +3959,19 @@ function openSheet(kind,preset,edit){
   if(kind==='acct')d={type:'',provider:'',nick:'',last4:'',bal:'',limit:'',dueDay:''};
   if(kind==='goal')d={name:'',today:'',years:'10',infl:'6',ret:'11',stepUp:'0',saved:'0',links:{}};
   if(kind==='cmd')d={q:'',idx:0};
-  if(kind==='del'){var lst=LISTOF[preset], rec=S[lst].filter(function(x){return x.id===edit})[0];d={k:preset,list:lst,id:edit,label:rec?(rec.name||rec.cat||accName(rec)||'this entry'):'this entry'}}
+  if(kind==='del'){
+    if(preset==='lot'){
+      var lps=String(edit||'').split('|'), asL=S.assets.filter(function(x){return x.id===lps[0]})[0], lotL=(asL&&asL.lots||[]).filter(function(l){return l.id===lps[1]})[0];
+      d={k:'lot',list:'assets',id:edit,label:asL&&lotL?(asL.name+' · '+(lotL.note||dayLabel(lotL.d))+' ('+fmtINR(lotL.amt)+')'):'this entry'};
+    }else if(preset==='chit'){
+      var cps=String(edit||'').split('|'), caL=S.assets.filter(function(x){return x.id===cps[0]})[0];
+      d={k:'chit',list:'assets',id:edit,label:(caL?caL.name+' · ':'')+'Installment #'+cps[1]};
+    }else{
+      var lst=LISTOF[preset], rec=S[lst]&&S[lst].filter(function(x){return x.id===edit})[0];
+      var lbl=rec?(preset==='snap'?('Snapshot · '+dayLabel(rec.d)):(rec.name||rec.cat||rec.note||accName(rec)||'this entry')):'this entry';
+      d={k:preset,list:lst,id:edit,label:lbl};
+    }
+  }
   else if(edit){
     var r0=S[LISTOF[kind]].filter(function(x){return x.id===edit})[0];
     if(!r0)return;
@@ -3720,7 +3979,7 @@ function openSheet(kind,preset,edit){
       var fmE=r0.fdMeta||{}, cmE=r0.chitMeta||{}, mmE=r0.mfMeta||{}, mkE=r0.mktMeta||{};
       d={cls:r0.cls,name:r0.name,cur:r0.cur,inv:r0.inv>0?String(r0.inv):'',val:String(r0.val),bd:r0.bd||'',acc:'',
         fdOn:!!(r0.fdMeta||(r0.cls==='debt'&&isFDAsset(r0))),fdKind:fmE.kind||(/recurring|\brd\b/i.test(r0.name)?'rd':'fd'),fdRate:fmE.rate>0?String(fmE.rate):'',fdTenure:fmE.tenure>0?String(fmE.tenure):'12',fdComp:String(fmE.comp||4),fdMatDate:fmE.matDate||'',fdInst:fmE.inst>0?String(fmE.inst):'',fdPaid:fmE.paid>0?String(fmE.paid):'',fdPayout:fmE.payout||'cum',fdAuto:fmE.autoAccrue!==false,fdTds:fmE.tds>0?String(fmE.tds):'',
-        chitOn:!!(r0.chitMeta||(r0.cls==='oth'&&isChitAsset(r0))),chitVal:cmE.chitVal>0?String(cmE.chitVal):'',chitMonths:String(cmE.months||20),chitFreq:String(cmE.freq||1),chitBase:cmE.baseInst>0?String(cmE.baseInst):'',chitPrizeInst:cmE.prizedInst>0?String(cmE.prizedInst):'',chitPaidM:String(cmE.paidM||0),chitPrized:!!cmE.prized,chitPrizeMonth:cmE.prizeMonth>0?String(cmE.prizeMonth):'',chitPrizeAmt:cmE.prizeAmt>0?String(cmE.prizeAmt):'',chitPrizeDate:cmE.prizeDate||'',
+        chitOn:!!(r0.cls==='chit'||r0.chitMeta||(r0.cls==='oth'&&isChitAsset(r0))),chitVal:cmE.chitVal>0?String(cmE.chitVal):'',chitMonths:String(cmE.months||20),chitFreq:String(cmE.freq||1),chitBase:cmE.baseInst>0?String(cmE.baseInst):'',chitPrizeInst:cmE.prizedInst>0?String(cmE.prizedInst):'',chitPaidM:String(cmE.paidM||0),chitPrized:!!cmE.prized,chitPrizeMonth:cmE.prizeMonth>0?String(cmE.prizeMonth):'',chitPrizeAmt:cmE.prizeAmt>0?String(cmE.prizeAmt):'',chitPrizeDate:cmE.prizeDate||'',
         mfIsin:mmE.isin||'',mfCode:mmE.schemeCode||'',mfFolio:mmE.folio||'',mfUnits:mmE.units>0?String(mmE.units):'',mfNav:mmE.nav>0?String(mmE.nav):'',mfNavDate:mmE.navDate||'',mfAuto:mmE.autoNav!==false,mfTax:mmE.taxType||'',
         mktSym:mkE.symbol||'',mktCoin:mkE.coinId||'',mktExch:mkE.exchange||'',mktUnits:mkE.units>0?String(mkE.units):'',mktPrice:mkE.price>0?String(mkE.price):'',mktDate:mkE.priceDate||'',mktAuto:mkE.autoPrice!==false,mktGrams:mkE.grams>0?String(mkE.grams):'',mktPurity:String(mkE.purity||24),mktQ:'',mktItems:null,mktOpen:false,mktBusy:false,mktValManual:true};
       step=2;
@@ -3898,7 +4157,7 @@ function assetSheetPreviewHtml(d){
     return '<div class="res" style="grid-template-columns:1fr 1fr"><div><span>Accrued today</span><b class="good">+'+fmtVal(fc.accruedInt,d.cur||'INR')+'</b></div><div><span>Accrued value</span><b>'+fmtVal(Math.round(fc.accruedVal),d.cur||'INR')+'</b></div><div><span>Maturity date</span><b>'+(fc.matDate?esc(fmtDate(fc.matDate)):'–')+'</b></div><div><span>At maturity</span><b class="good">'+fmtVal(Math.round(fc.maturityVal),d.cur||'INR')+'</b></div></div>'+
       (fc.accruedVal>0?'<div style="margin-top:8px"><button type="button" class="chip" data-sa="use-fd-accrued" data-v="'+Math.round(fc.accruedVal)+'">Fill accrued value ('+fmtVal(Math.round(fc.accruedVal),d.cur||'INR')+')</button></div>':'');
   }
-  if(d.cls==='oth'&&d.chitOn){
+  if(d.cls==='chit'||(d.cls==='oth'&&d.chitOn)){
     var cFreq=Math.max(1,Math.round(Number(d.chitFreq)||1)), cMos=Math.max(cFreq,Math.round(num(d.chitMonths)||20)), cCnt=Math.max(1,Math.round(cMos/cFreq));
     var cVal=Math.max(0,num(d.chitVal)), cBase=Math.max(0,num(d.chitBase))||(cVal>0?Math.round(cVal/cCnt):0), cPrI=Math.max(0,num(d.chitPrizeInst));
     var cPaidM=Math.max(0,Math.min(cCnt,Math.round(num(d.chitPaidM)))), cInv=Math.max(0,num(d.inv)), cDiv=Math.max(0,cPaidM*cBase-cInv);
@@ -3994,13 +4253,14 @@ function sheetBody(){
           '<div id="asset-mat-prev">'+assetSheetPreviewHtml(d)+'</div>'):'<p class="sm muted">Turn on to auto-calculate accrued interest &amp; show maturity alerts.</p>')+'</div>';
       }
       var chitBox='';
-      if(d.cls==='oth'){
+      if(d.cls==='chit'||d.cls==='oth'){
         var cfSel=Number(d.chitFreq)||1, cmSel=Math.max(cfSel,Math.round(num(d.chitMonths)||20)), ccEst=Math.max(1,Math.round(cmSel/cfSel));
-        chitBox='<div class="sim-box" style="margin-top:12px"><div class="row"><b>Chit Fund Schedule &amp; Dividends</b><button type="button" class="chip" data-sa="chit-on" aria-pressed="'+!!d.chitOn+'">'+(d.chitOn?'Enabled':'Off')+'</button></div>'+
-          (d.chitOn?('<div class="two"><label>Chit value / Total pot (₹)<input class="in num" data-s="chitVal" inputmode="decimal" placeholder="e.g. 1000000" value="'+esc(d.chitVal)+'"></label><label>Auction / Pay frequency<select class="in" data-s="chitFreq"><option value="1"'+(cfSel===1?' selected':'')+'>Monthly (every 1 mo)</option><option value="2"'+(cfSel===2?' selected':'')+'>Bi-monthly (every 2 mos)</option><option value="3"'+(cfSel===3?' selected':'')+'>Quarterly / Village (every 3 mos)</option><option value="6"'+(cfSel===6?' selected':'')+'>Half-yearly (every 6 mos)</option><option value="12"'+(cfSel===12?' selected':'')+'>Yearly (every 12 mos)</option></select></label></div>'+
+        var isChOn=(d.cls==='chit'||!!d.chitOn);
+        chitBox='<div class="sim-box" style="margin-top:12px"><div class="row"><b>Chit Fund Schedule &amp; Dividends</b>'+(d.cls==='chit'?'<span class="pill good">Active schedule</span>':'<button type="button" class="chip" data-sa="chit-on" aria-pressed="'+isChOn+'">'+(isChOn?'Enabled':'Off')+'</button>')+'</div>'+
+          (isChOn?('<div class="two"><label>Chit value / Total pot (₹)<input class="in num" data-s="chitVal" inputmode="decimal" placeholder="e.g. 1000000" value="'+esc(d.chitVal)+'"></label><label>Auction / Pay frequency<select class="in" data-s="chitFreq"><option value="1"'+(cfSel===1?' selected':'')+'>Monthly (every 1 mo)</option><option value="2"'+(cfSel===2?' selected':'')+'>Bi-monthly (every 2 mos)</option><option value="3"'+(cfSel===3?' selected':'')+'>Quarterly / Village (every 3 mos)</option><option value="6"'+(cfSel===6?' selected':'')+'>Half-yearly (every 6 mos)</option><option value="12"'+(cfSel===12?' selected':'')+'>Yearly (every 12 mos)</option></select></label></div>'+
           '<div class="two"><label>Total duration (months · <span id="chit-mos-cnt">'+ccEst+'</span> inst.)<input class="in num" data-s="chitMonths" inputmode="numeric" placeholder="36" value="'+esc(d.chitMonths)+'"></label><label>Installments paid (0–<span id="chit-paid-max">'+ccEst+'</span>)<input class="in num" data-s="chitPaidM" inputmode="numeric" placeholder="0" value="'+esc(d.chitPaidM)+'"></label></div>'+
           '<div class="two"><label>Base inst. before prize (₹)<input class="in num" data-s="chitBase" inputmode="decimal" placeholder="Auto: Pot ÷ '+ccEst+'" value="'+esc(d.chitBase)+'"></label><label>Prized installment (₹, optional)<input class="in num" data-s="chitPrizeInst" inputmode="decimal" placeholder="Fixed post-prize slab (if any)" value="'+esc(d.chitPrizeInst)+'"></label></div>'+
-          '<div class="row" style="padding-top:4px"><button type="button" class="chip" data-sa="chit-prized" aria-pressed="'+!!d.chitPrized+'">Already prized (won auction)?</button></div>'+
+          '<div class="row" style="padding-top:4px;flex-wrap:wrap;gap:8px"><button type="button" class="chip" data-sa="chit-prized" aria-pressed="'+!!d.chitPrized+'">Already prized (won auction)?</button>'+(s.edit?'<button type="button" class="btn ghost sm" data-sa="asset-open-chitpay">Edit individual installments ›</button>':'')+'</div>'+
           (d.chitPrized?'<div class="two"><label>Prized installment (#)<input class="in num" data-s="chitPrizeMonth" inputmode="numeric" placeholder="e.g. 8" value="'+esc(d.chitPrizeMonth)+'"></label><label>Prize payout received (₹)<input class="in num" data-s="chitPrizeAmt" inputmode="decimal" placeholder="0" value="'+esc(d.chitPrizeAmt)+'"></label></div>':'')+
           '<div id="asset-mat-prev">'+assetSheetPreviewHtml(d)+'</div>'):'<p class="sm muted">Turn on if this holding is a Chit Fund to track monthly or quarterly (every 3 mos) village chits, dividends &amp; prized status.</p>')+'</div>';
       }
@@ -4048,14 +4308,18 @@ function sheetBody(){
     }
   }else if(k==='chitpay'){
     var caS=S.assets.filter(function(x){return x.id===d.id})[0];
-    title='Log chit installment';
+    title=d.hasEntry?'Edit chit installment':'Log chit installment';
     if(!caS){body='<p class="muted">That chit fund was removed.</p>'}
     else{
       var ccS=chitCalc(caS), mNum=Math.max(1,Math.min(ccS.count,Math.round(num(d.m)||1))), pLbl=ccS.freq===1?'/mo':('/'+ccS.freq+'m');
+      var mOpts=(ccS.schedule||[]).map(function(r){
+        var stLbl=r.prized?'Prized':r.status==='paid'?('Paid '+fmtINR(r.paid)):r.status==='due'?'Due':'Upcoming';
+        return '<option value="'+r.m+'"'+(r.m===mNum?' selected':'')+'>#'+r.m+' · '+esc(fmtDate(r.d))+' ('+esc(stLbl)+')</option>';
+      }).join('');
       var pAccOpts='<option value="">Outside account / Cash (keep balance unchanged)</option>'+S.accounts.filter(function(a){return a.type!=='card'}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.acc?' selected':'')+'>'+esc(accName(a))+' ('+fmtC(accBal(a))+')</option>'}).join('');
       var pzAccOpts='<option value="">Do not credit bank account</option>'+S.accounts.filter(function(a){return a.type!=='card'}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===d.prizeAcc?' selected':'')+'>'+esc(accName(a))+' ('+fmtC(accBal(a))+')</option>'}).join('');
-      body='<div class="sel"><span class="ico" style="color:var(--c5)">'+ic('coin')+'</span><div><b>'+esc(caS.name)+'</b><div class="muted sm">Pot '+fmtINR(ccS.chitVal)+' · '+esc(ccS.freqLabel)+' · Base '+fmtINR(ccS.baseInst)+pLbl+(ccS.prizedInst>0?' · Prized '+fmtINR(ccS.prizedInst):'')+' · Paid '+ccS.paidCount+'/'+ccS.count+'</div></div></div>'+
-        '<div class="two" style="margin-top:12px"><label>Installment # (1–'+ccS.count+')<input class="in num" data-s="m" inputmode="numeric" value="'+esc(d.m)+'"></label><label>Payment date<input class="in" type="date" data-s="d" value="'+esc(d.d)+'"></label></div>'+
+      body='<div class="sel"><span class="ico" style="color:var(--c12)">'+ic('coin')+'</span><div><b>'+esc(caS.name)+'</b><div class="muted sm">Pot '+fmtINR(ccS.chitVal)+' · '+esc(ccS.freqLabel)+' · Base '+fmtINR(ccS.baseInst)+pLbl+(ccS.prizedInst>0?' · Prized '+fmtINR(ccS.prizedInst):'')+' · Paid '+ccS.paidCount+'/'+ccS.count+'</div></div></div>'+
+        '<div class="two" style="margin-top:12px"><label>Installment # (1–'+ccS.count+')<select class="in" data-s="m" aria-label="Installment number">'+mOpts+'</select></label><label>Payment date<input class="in" type="date" data-s="d" value="'+esc(d.d)+'"></label></div>'+
         '<div class="two" style="margin-top:10px"><label>Net amount paid (₹)<input class="in num" id="s-amt" data-s="paid" inputmode="decimal" placeholder="0" value="'+esc(d.paid)+'"></label><label>Dividend earned (₹)<input class="in num" data-s="div" inputmode="decimal" placeholder="0" value="'+esc(d.div)+'"></label></div>'+
         '<div class="fields" style="margin-top:10px"><label>Deduct payment from account<select class="in" data-s="acc">'+pAccOpts+'</select></label>'+
         '<div class="row" style="padding-top:4px"><button type="button" class="chip" data-sa="chitpay-prized" aria-pressed="'+!!d.prized+'">Won / Prized on Installment #'+mNum+'?</button></div>'+
@@ -4273,13 +4537,14 @@ function sheetBody(){
     return {title:'Delete all data',html:'<p style="margin:10px 0 16px">This clears every account, holding, loan, transaction and goal from this app. It cannot be undone. Back up first from Settings if you want a copy.</p><div class="two"><button type="button" class="btn ghost big" data-sa="close">Cancel</button><button type="button" class="btn danger big" data-sa="save">Delete everything</button></div>'};
   }
   if(k==='del'){
-    return {title:'Delete entry',html:'<p style="margin:10px 0 16px">Delete <b>'+esc(d.label)+'</b>? This cannot be undone.</p><div class="two"><button type="button" class="btn ghost big" data-sa="close">Cancel</button><button type="button" class="btn danger big" data-sa="save">Delete</button></div>'};
+    return {title:'Delete entry',html:'<p style="margin:10px 0 16px">Delete <b>'+esc(d.label)+'</b>? You can undo right away or restore it later from <a href="#settings" data-sa="close">Settings › Recently deleted</a>.</p><div class="two"><button type="button" class="btn ghost big" data-sa="close">Cancel</button><button type="button" class="btn danger big" data-sa="save">Delete</button></div>'};
   }
   var pickedCnt=k==='stmt'?(d.rows||[]).filter(function(r){return r.ok}).length:0;
   var casCnt=k==='cas'&&d.parsed&&d.parsed.folios?d.parsed.folios.filter(function(f){return f.ok}).length:0;
   var needsSave=(['txn','goal','lent','pay','payemi','budget','recur','reconcile','topup','chitpay','fdsettle'].indexOf(k)>=0||s.step===2||(k==='stmt'&&(d.rows||[]).length>0)||(k==='epf'&&!!d.parsed)||(k==='cas'&&casCnt>0));
-  var saveLbl=s.edit?'Save changes':k==='epf'?'Import EPF to holding':k==='cas'?('Import '+casCnt+' MF folio'+(casCnt===1?'':'s')):k==='topup'?'Save entry':k==='chitpay'?'Save installment':k==='fdsettle'?(d.mode==='renew'?'Renew deposit':'Confirm settlement'):k==='stmt'?('Import '+pickedCnt+' transaction'+(pickedCnt===1?'':'s')):k==='payemi'?(((S.liabs.filter(function(x){return x.id===d.id})[0]||{}).type==='gold')?'Confirm payment':'Confirm & Pay EMI'):k==='reconcile'?'Save all updates':k==='recur'?'Save recurring rule':k==='txn'?(d.type==='inc'?'Save income':d.type==='inv'?'Save investment':d.type==='trf'?'Save transfer':'Save expense'):'Save';
-  var delBtn=s.edit?'<button type="button" class="iconbtn del" style="width:44px;height:44px;border-radius:12px;flex:none" data-sa="sheet-del" aria-label="Delete" title="Delete">'+ic('trash')+'</button>':'';
+  var saveLbl=s.edit?'Save changes':k==='epf'?'Import EPF to holding':k==='cas'?('Import '+casCnt+' MF folio'+(casCnt===1?'':'s')):k==='topup'?'Save entry':k==='chitpay'?(d.hasEntry?'Update installment':'Save installment'):k==='fdsettle'?(d.mode==='renew'?'Renew deposit':'Confirm settlement'):k==='stmt'?('Import '+pickedCnt+' transaction'+(pickedCnt===1?'':'s')):k==='payemi'?(((S.liabs.filter(function(x){return x.id===d.id})[0]||{}).type==='gold')?'Confirm payment':'Confirm & Pay EMI'):k==='reconcile'?'Save all updates':k==='recur'?'Save recurring rule':k==='txn'?(d.type==='inc'?'Save income':d.type==='inv'?'Save investment':d.type==='trf'?'Save transfer':'Save expense'):'Save';
+  var canDel=(!!s.edit)||(k==='chitpay'&&!!d.hasEntry);
+  var delBtn=canDel?'<button type="button" class="iconbtn del" style="width:44px;height:44px;border-radius:12px;flex:none" data-sa="sheet-del" aria-label="Delete" title="Delete">'+ic('trash')+'</button>':'';
   return {title:title,html:body+(needsSave?'<div class="sfoot">'+(s.err?'<p class="err" role="alert">'+esc(s.err)+'</p>':'')+'<div class="sfoot-row">'+delBtn+'<button type="button" class="btn big" data-sa="save">'+saveLbl+'</button></div></div>':(s.err?'<p class="err" role="alert">'+esc(s.err)+'</p>':''))};
 }
 function renderSheet(focus){
@@ -4300,22 +4565,96 @@ function saveSheet0(){
   syncSheet();
   var s=ui.sheet, d=s.d, k=s.kind, ed=s.edit;
   if(k==='del'){
-    if(d.list==='flows'){revertFlowLinks(S.flows.filter(function(x){return x.id===d.id})[0])}
-    else if(d.list==='accounts'){
-      S.goals.forEach(function(g){g.links=(g.links||[]).filter(function(l){return l.k!=='c:'+d.id})});
-      S.liabs.forEach(function(l){if(l.acc===d.id)l.acc=''});
-      S.recur.forEach(function(r){if(r.acc===d.id||r.toAcc===d.id)r.active=false});
-    }else if(d.list==='assets'){
-      S.goals.forEach(function(g){g.links=(g.links||[]).filter(function(l){return l.k!=='a:'+d.id})});
-      S.recur.forEach(function(r){if(r.assetId===d.id){r.assetId='';if(r.type==='inv')r.active=false}});
-    }else if(d.list==='liabs'){
-      S.recur.forEach(function(r){if(r.liabId===d.id){r.liabId='';r.active=false}});
-      S.flows.forEach(function(f){if(f.liabId===d.id)f.liabId=''});
+    if(d.k==='lot'){
+      var psL=String(d.id||'').split('|'), asD=S.assets.filter(function(x){return x.id===psL[0]})[0];
+      if(asD&&Array.isArray(asD.lots)){
+        var liD=asD.lots.findIndex(function(l){return l.id===psL[1]});
+        if(liD>=0){
+          var rmL=asD.lots[liD], rt=asD.cur==='INR'?1:(S.fx[asD.cur]||1), dl=rmL.amt/rt;
+          var rmHist=Array.isArray(asD.hist)?asD.hist.filter(function(h){return h.d===rmL.d})[0]:null;
+          trashPush({k:'lot',list:'assets',label:d.label,sub:'Holding entry · '+fmtINR(rmL.amt),item:rmL,meta:{assetId:asD.id,prevInv:asD.inv,prevVal:asD.val,prevBd:asD.bd,prevHist:rmHist}});
+          asD.lots.splice(liD,1);
+          if(asD.chitMeta&&Array.isArray(asD.chitMeta.entries))asD.chitMeta.entries.forEach(function(ce){if(ce.lotId===rmL.id)ce.lotId='';if(ce.prizeLotId===rmL.id)ce.prizeLotId=''});
+          if(rmL.kind==='buy'||rmL.kind==='epf'){asD.inv=Math.max(0,Math.round(((asD.inv||0)-dl)*100)/100);asD.val=Math.max(0,Math.round(((asD.val||0)-dl)*100)/100)}
+          else if(rmL.kind==='int'||rmL.kind==='div'){asD.val=Math.max(0,Math.round(((asD.val||0)-dl)*100)/100)}
+          else if(rmL.kind==='sell'){asD.val=Math.max(0,Math.round(((asD.val||0)+dl)*100)/100)}
+          if(Array.isArray(asD.hist))asD.hist=asD.hist.filter(function(h){return h.d!==rmL.d});
+          if(asD.epfMeta)delete asD.epfMeta;
+          syncMaturityAssets();
+        }
+      }
+      closeSheet();update();return;
+    }
+    if(d.k==='chit'){
+      var psC=String(d.id||'').split('|'), caC=S.assets.filter(function(x){return x.id===psC[0]})[0], mC=Math.round(Number(psC[1])||0);
+      if(caC&&mC>0){
+        materializeChitEntries(caC);
+        var cmC=caC.chitMeta||{entries:[]}, remEnt=(cmC.entries||[]).filter(function(e){return e.m===mC})[0]||null;
+        var remLot=remEnt?(caC.lots||[]).filter(function(l){return (remEnt.lotId&&l.id===remEnt.lotId)||(!remEnt.lotId&&l.kind==='buy'&&l.d===remEnt.d&&Math.round(l.amt)===Math.round(remEnt.paid))})[0]:null;
+        var remFlow=remEnt?(S.flows||[]).filter(function(f){return (remEnt.flowId&&f.id===remEnt.flowId)||(remLot&&f.lotId===remLot.id)})[0]:null;
+        var remPLot=(remEnt&&remEnt.prizeLotId)?(caC.lots||[]).filter(function(l){return l.id===remEnt.prizeLotId})[0]:null;
+        var remPFlow=(remEnt&&remEnt.prizeFlowId)?(S.flows||[]).filter(function(f){return f.id===remEnt.prizeFlowId})[0]:null;
+        trashPush({k:'chit',list:'assets',label:d.label,sub:remEnt?('Chit #'+mC+' · '+fmtINR(remEnt.paid)):'Chit installment',item:remEnt||{m:mC,d:today(),paid:0,div:0},meta:{assetId:caC.id,lot:remLot||null,prizeLot:remPLot||null,flow:remFlow||null,prizeFlow:remPFlow||null,prevPrizeAmt:cmC.prizeAmt||0,prevPrizeDate:cmC.prizeDate||''}});
+        cmC.entries=(cmC.entries||[]).filter(function(e){return e.m!==mC});
+        cmC.entriesTouched=true;
+        cmC.paidM=cmC.entries.length;
+        if(remLot)caC.lots=(caC.lots||[]).filter(function(l){return l.id!==remLot.id});
+        if(remPLot)caC.lots=(caC.lots||[]).filter(function(l){return l.id!==remPLot.id});
+        if(remFlow)S.flows=S.flows.filter(function(f){return f.id!==remFlow.id});
+        if(remPFlow)S.flows=S.flows.filter(function(f){return f.id!==remPFlow.id});
+        if(cmC.prizeMonth===mC||(remEnt&&remEnt.prized)){
+          var otherPr=(cmC.entries||[]).filter(function(e){return e.prized})[0]||null;
+          if(otherPr){cmC.prized=true;cmC.prizeMonth=otherPr.m;cmC.prizeAmt=otherPr.prizeAmt||0;cmC.prizeDate=otherPr.d||''}
+          else{cmC.prized=false;cmC.prizeMonth=0;cmC.prizeAmt=0;cmC.prizeDate=''}
+        }
+        syncMaturityAssets();
+      }
+      closeSheet();update();return;
+    }
+    var rmRec=S[d.list]&&S[d.list].filter(function(x){return x.id===d.id})[0];
+    if(rmRec){
+      var tMeta={}, tSub='';
+      if(d.list==='flows'){
+        tSub=(rmRec.type==='inc'?'Income':rmRec.type==='inv'?'Investment':rmRec.type==='trf'?'Transfer':'Expense')+' · '+fmtINR(rmRec.amt)+' ('+dayLabel(rmRec.d)+')';
+        if(rmRec.liabId){
+          var lpSnap=S.liabs.filter(function(x){return x.id===rmRec.liabId})[0];
+          if(lpSnap&&lpSnap.type==='gold')tMeta.postCarry=lpSnap.carry||0;
+        }
+        revertFlowLinks(rmRec);
+      }else if(d.list==='accounts'){
+        tSub=atypeOf(rmRec.type).n+' · '+fmtINR(accBal(rmRec));
+        tMeta.goalLinks=[]; tMeta.liabIds=[]; tMeta.recurIds=[];
+        S.goals.forEach(function(g){(g.links||[]).forEach(function(l){if(l.k==='c:'+d.id)tMeta.goalLinks.push({gid:g.id,l:cloneObj(l)})});g.links=(g.links||[]).filter(function(l){return l.k!=='c:'+d.id})});
+        S.liabs.forEach(function(l){if(l.acc===d.id){tMeta.liabIds.push(l.id);l.acc=''}});
+        S.recur.forEach(function(r){if(r.acc===d.id||r.toAcc===d.id){if(r.active!==false)tMeta.recurIds.push(r.id);r.active=false}});
+      }else if(d.list==='assets'){
+        tSub=clsOf(rmRec.cls).n+' · '+fmtVal(rmRec.val,rmRec.cur);
+        tMeta.goalLinks=[]; tMeta.recurIds=[];
+        S.goals.forEach(function(g){(g.links||[]).forEach(function(l){if(l.k==='a:'+d.id)tMeta.goalLinks.push({gid:g.id,l:cloneObj(l)})});g.links=(g.links||[]).filter(function(l){return l.k!=='a:'+d.id})});
+        S.recur.forEach(function(r){if(r.assetId===d.id){if(r.active!==false)tMeta.recurIds.push(r.id);r.assetId='';if(r.type==='inv')r.active=false}});
+      }else if(d.list==='liabs'){
+        tSub=ltypeOf(rmRec.type).n+' · '+fmtINR(rmRec.val);
+        tMeta.recurIds=[]; tMeta.flowIds=[];
+        S.recur.forEach(function(r){if(r.liabId===d.id){if(r.active!==false)tMeta.recurIds.push(r.id);r.liabId='';r.active=false}});
+        S.flows.forEach(function(f){if(f.liabId===d.id){tMeta.flowIds.push(f.id);f.liabId=''}});
+      }else if(d.list==='lent'){
+        tSub='Money lent · Principal '+fmtINR(rmRec.princ);
+      }else if(d.list==='budgets'){
+        tSub='Monthly budget · '+fmtINR(rmRec.limit)+'/mo';
+      }else if(d.list==='goals'){
+        tSub='Goal · Target '+fmtINR(rmRec.today);
+      }else if(d.list==='recur'){
+        tSub='Recurring · '+fmtINR(rmRec.amt)+'/mo';
+      }else if(d.list==='snaps'){
+        tSub='Net worth '+fmtC((rmRec.a||0)-(rmRec.l||0));
+      }
+      trashPush({k:d.k||'item',list:d.list,label:d.label,sub:tSub,item:rmRec,meta:tMeta});
     }
     S[d.list]=S[d.list].filter(function(x){return x.id!==d.id});
-    closeSheet();update();return;
+    syncMaturityAssets();
+    closeSheet();update(d.list==='snaps');return;
   }
-  if(k==='reset'){S=normalize(null);closeSheet();ui.month=focusMonth();update();return}
+  if(k==='reset'){hideUndoToast();S=normalize(null);closeSheet();ui.month=focusMonth();update();return}
   function put(list,o){
     if(ed){var it=S[list].filter(function(x){return x.id===ed})[0];if(it){Object.assign(it,o);return it}}
     o.id=uid();S[list].push(o);return o;
@@ -4486,15 +4825,26 @@ function saveSheet0(){
       if(!(av>0)&&nextFdMeta.autoAccrue&&fRate>0&&(fTen>0||fMatD)){
         av=Math.round(fdCalc({cls:'debt',name:n,cur:acur,inv:ai,val:av,bd:d.bd||today(),fdMeta:nextFdMeta}).accruedVal);
       }
-    }else if(d.cls==='oth'&&d.chitOn){
+    }else if(d.cls==='chit'||(d.cls==='oth'&&d.chitOn)){
       var cFreq=Math.max(1,Math.round(Number(d.chitFreq)||1)), cMos=Math.max(cFreq,Math.round(num(d.chitMonths)||20)), cCount=Math.max(1,Math.round(cMos/cFreq));
       var cVal=Math.max(0,num(d.chitVal)), cBase=Math.max(0,num(d.chitBase))||(cVal>0?Math.round(cVal/cCount):0), cPrizeInst=Math.max(0,num(d.chitPrizeInst));
       if(!(cVal>0)&&cBase>0)cVal=cBase*cCount;
       var cPaidM=Math.max(0,Math.min(cCount,Math.round(num(d.chitPaidM))));
       if(!(ai>0)&&cPaidM>0&&cBase>0)ai=cPaidM*cBase;
       if(!String(d.val||'').trim()&&!(av>0))av=d.chitPrized?0:(cPaidM*cBase);
-      var exCh=(ed?S.assets.filter(function(x){return x.id===ed})[0]:null), exEntries=(exCh&&exCh.chitMeta&&Array.isArray(exCh.chitMeta.entries))?exCh.chitMeta.entries:[];
-      nextChitMeta={chitVal:cVal,months:cMos,freq:cFreq,instCount:cCount,baseInst:cBase,prizedInst:cPrizeInst,paidM:cPaidM,prized:!!d.chitPrized,prizeMonth:d.chitPrized?Math.max(0,Math.round(num(d.chitPrizeMonth))):0,prizeAmt:d.chitPrized?Math.max(0,num(d.chitPrizeAmt)):0,prizeDate:d.chitPrized?(d.chitPrizeDate||''):'',entries:exEntries};
+      var exCh=(ed?S.assets.filter(function(x){return x.id===ed})[0]:null), exEntries=(exCh&&exCh.chitMeta&&Array.isArray(exCh.chitMeta.entries))?exCh.chitMeta.entries.slice():[];
+      var exTouched=!!(exCh&&exCh.chitMeta&&exCh.chitMeta.entriesTouched);
+      var initLots=[];
+      if(cPaidM>0&&exEntries.length===0&&!exTouched){
+        var sdInit=normISODate(d.bd||today()), amtEach=cPaidM>0&&ai>0?Math.round(ai/cPaidM):cBase;
+        for(var ci0=1;ci0<=cPaidM;ci0++){
+          var dInit=addMonthsISO(sdInit,(ci0-1)*cFreq), lid0=uid(), isPr0=!!(d.chitPrized&&Math.round(num(d.chitPrizeMonth))===ci0);
+          exEntries.push({m:ci0,d:dInit,paid:amtEach,div:Math.max(0,cBase-amtEach),prized:isPr0,prizeAmt:isPr0?Math.max(0,num(d.chitPrizeAmt)):0,acc:d.acc||'',note:'Auction #'+ci0,lotId:lid0});
+          initLots.push({id:lid0,d:dInit,kind:'buy',amt:amtEach,acc:d.acc||'',note:'Auction #'+ci0});
+        }
+        exTouched=true;
+      }
+      nextChitMeta={chitVal:cVal,months:cMos,freq:cFreq,instCount:cCount,baseInst:cBase,prizedInst:cPrizeInst,paidM:exEntries.length||cPaidM,prized:!!d.chitPrized,prizeMonth:d.chitPrized?Math.max(0,Math.round(num(d.chitPrizeMonth))):0,prizeAmt:d.chitPrized?Math.max(0,num(d.chitPrizeAmt)):0,prizeDate:d.chitPrized?(d.chitPrizeDate||''):'',entriesTouched:exTouched,entries:exEntries,_initLots:initLots};
     }else if(d.cls==='mf'){
       var mIsin=String(d.mfIsin||'').trim().toUpperCase(), mFolRaw=String(d.mfFolio||'').trim();
       var mCode=/^\d{4,7}$/.test(mFolRaw)?mFolRaw:(d.mfCode||'');
@@ -4516,13 +4866,15 @@ function saveSheet0(){
     }
     if(!ed){
       var aid=uid(), aiInr=Math.round(inr(ai,acur)), lidA=uid();
-      var newA={id:aid,name:n,cls:d.cls,cur:acur,val:av,inv:ai,bd:d.bd||'',lots:(ai>0&&(d.bd||d.acc))?[{id:lidA,d:d.bd||today(),kind:'buy',amt:aiInr,acc:d.acc||'',note:'Initial investment'}]:[],hist:av>0?[{d:d.bd||today(),val:av}]:[]};
+      var initLotsA=(nextChitMeta&&nextChitMeta._initLots&&nextChitMeta._initLots.length)?nextChitMeta._initLots:((ai>0&&(d.bd||d.acc))?[{id:lidA,d:d.bd||today(),kind:'buy',amt:aiInr,acc:d.acc||'',note:'Initial investment'}]:[]);
+      if(nextChitMeta)delete nextChitMeta._initLots;
+      var newA={id:aid,name:n,cls:d.cls,cur:acur,val:av,inv:ai,bd:d.bd||'',lots:initLotsA,hist:av>0?[{d:d.bd||today(),val:av}]:[]};
       if(nextFdMeta)newA.fdMeta=nextFdMeta;
       if(nextChitMeta)newA.chitMeta=nextChitMeta;
       if(nextMfMeta)newA.mfMeta=nextMfMeta;
       if(nextMktMeta)newA.mktMeta=nextMktMeta;
       S.assets.push(newA);
-      if(d.acc&&aiInr>0)S.flows.push({id:uid(),d:d.bd||today(),type:'inv',cat:nextChitMeta?'Chit fund':clsToInvCat(d.cls),note:'Invested · '+n,amt:aiInr,acc:d.acc,toAcc:'',assetId:aid,lotId:lidA});
+      if(d.acc&&aiInr>0)S.flows.push({id:uid(),d:d.bd||today(),type:'inv',cat:nextChitMeta?'Chit fund':clsToInvCat(d.cls),note:'Invested · '+n,amt:aiInr,acc:d.acc,toAcc:'',assetId:aid,lotId:(initLotsA[0]?initLotsA[0].id:lidA)});
     }else{
       var exA=S.assets.filter(function(x){return x.id===ed})[0];
       if(exA){
@@ -4533,7 +4885,11 @@ function saveSheet0(){
         }
         Object.assign(exA,{name:n,cls:d.cls,cur:acur,val:av,inv:ai,bd:d.bd||''});
         if(nextFdMeta){nextFdMeta.maturedHandled=prevHandled&&(nextFdMeta.matDate<=(today()));exA.fdMeta=nextFdMeta}else if(exA.fdMeta)delete exA.fdMeta;
-        if(nextChitMeta)exA.chitMeta=nextChitMeta;else if(exA.chitMeta)delete exA.chitMeta;
+        if(nextChitMeta){
+          if(nextChitMeta._initLots&&nextChitMeta._initLots.length){if(!Array.isArray(exA.lots))exA.lots=[];nextChitMeta._initLots.forEach(function(il){exA.lots.push(il)});}
+          delete nextChitMeta._initLots;
+          exA.chitMeta=nextChitMeta;
+        }else if(exA.chitMeta)delete exA.chitMeta;
         if(nextMfMeta)exA.mfMeta=nextMfMeta;else if(exA.mfMeta)delete exA.mfMeta;
         if(nextMktMeta)exA.mktMeta=nextMktMeta;else if(exA.mktMeta)delete exA.mktMeta;
         if(Math.round(av)!==prevAv||!exA.hist){if(!Array.isArray(exA.hist))exA.hist=[];exA.hist=exA.hist.filter(function(h){return h.d!==today()});exA.hist.push({d:today(),val:av})}
@@ -4547,28 +4903,53 @@ function saveSheet0(){
     var caSv=S.assets.filter(function(x){return x.id===d.id})[0];
     if(!caSv){closeSheet();return}
     if(!caSv.chitMeta)caSv.chitMeta={chitVal:0,months:20,baseInst:0,paidM:0,prized:false,entries:[]};
+    materializeChitEntries(caSv);
     var cmSv=caSv.chitMeta, cntSv=chitCalc(caSv).count||Math.max(1,cmSv.months||20), mIdx=Math.max(1,Math.min(cntSv,Math.round(num(d.m)||1)));
     var paidV=Math.max(0,Math.round(num(d.paid))), divV=Math.max(0,Math.round(num(d.div))), pzAmt=Math.max(0,Math.round(num(d.prizeAmt)));
     if(!(paidV>0)&&!(divV>0)&&!d.prized){s.err='Enter net paid amount (or dividend).';return renderSheet()}
     var dtC=d.d||today();
     if(!Array.isArray(cmSv.entries))cmSv.entries=[];
-    cmSv.entries=cmSv.entries.filter(function(e){return e.m!==mIdx});
-    cmSv.entries.push({m:mIdx,d:dtC,paid:paidV,div:divV,prized:!!d.prized,prizeAmt:d.prized?pzAmt:0,acc:d.acc||'',note:String(d.note||('Auction #'+mIdx)).trim()});
-    cmSv.entries.sort(function(x,y){return x.m-y.m});
-    cmSv.paidM=Math.min(cntSv,Math.max(cmSv.paidM||0,mIdx,cmSv.entries.length));
-    if(d.prized){
-      cmSv.prized=true; cmSv.prizeMonth=mIdx; cmSv.prizeAmt=pzAmt; cmSv.prizeDate=dtC;
-    }
     if(!Array.isArray(caSv.lots))caSv.lots=[];
     if(!Array.isArray(caSv.hist))caSv.hist=[];
+    var prevEnt=cmSv.entries.filter(function(e){return e.m===mIdx})[0]||null;
+    var prevLot=prevEnt&&prevEnt.lotId?caSv.lots.filter(function(l){return l.id===prevEnt.lotId})[0]:(prevEnt?caSv.lots.filter(function(l){return l.kind==='buy'&&l.d===prevEnt.d&&Math.round(l.amt)===Math.round(prevEnt.paid)}).slice(-1)[0]:null);
+    var prevFlow=prevEnt&&prevEnt.flowId?S.flows.filter(function(f){return f.id===prevEnt.flowId})[0]:(prevLot?S.flows.filter(function(f){return f.lotId===prevLot.id})[0]:null);
+    var prevPLot=prevEnt&&prevEnt.prizeLotId?caSv.lots.filter(function(l){return l.id===prevEnt.prizeLotId})[0]:null;
+    var prevPFlow=prevEnt&&prevEnt.prizeFlowId?S.flows.filter(function(f){return f.id===prevEnt.prizeFlowId})[0]:null;
+    var noteOut=String(d.note||('Auction #'+mIdx)).trim();
+    var cLid=(prevLot&&prevLot.id)||'';
     if(paidV>0){
-      var cLid=uid();
-      caSv.lots.push({id:cLid,d:dtC,kind:'buy',amt:paidV,acc:d.acc||'',note:(d.note||('Chit #'+mIdx))});
-      if(d.acc)S.flows.push({id:uid(),d:dtC,type:'inv',cat:'Chit fund',note:caSv.name+' #'+mIdx+(divV>0?' (Div '+fmtINR(divV)+')':''),amt:paidV,acc:d.acc,toAcc:'',assetId:caSv.id,lotId:cLid});
-    }
+      if(prevLot){prevLot.d=dtC;prevLot.amt=paidV;prevLot.acc=d.acc||'';prevLot.note=noteOut}
+      else{cLid=uid();caSv.lots.push({id:cLid,d:dtC,kind:'buy',amt:paidV,acc:d.acc||'',note:noteOut})}
+    }else if(prevLot){caSv.lots=caSv.lots.filter(function(l){return l.id!==prevLot.id});cLid=''}
+    var cFid=(prevFlow&&prevFlow.id)||'', flNote=caSv.name+' #'+mIdx+(divV>0?' (Div '+fmtINR(divV)+')':'');
+    if(paidV>0&&d.acc){
+      if(prevFlow){prevFlow.d=dtC;prevFlow.amt=paidV;prevFlow.acc=d.acc;prevFlow.note=flNote;prevFlow.lotId=cLid}
+      else{cFid=uid();S.flows.push({id:cFid,d:dtC,type:'inv',cat:'Chit fund',note:flNote,amt:paidV,acc:d.acc,toAcc:'',assetId:caSv.id,lotId:cLid})}
+    }else if(prevFlow){S.flows=S.flows.filter(function(f){return f.id!==prevFlow.id});cFid=''}
+    var pLid=(prevPLot&&prevPLot.id)||'', pFid=(prevPFlow&&prevPFlow.id)||'';
     if(d.prized&&pzAmt>0){
-      caSv.lots.push({id:uid(),d:dtC,kind:'sell',amt:pzAmt,acc:d.prizeAcc||'',note:'Chit #'+mIdx+' prized payout'});
-      if(d.prizeAcc)S.flows.push({id:uid(),d:dtC,type:'trf',cat:'Chit prized',note:'Prized payout · '+caSv.name+' (Mo #'+mIdx+')',amt:pzAmt,acc:'',toAcc:d.prizeAcc});
+      if(prevPLot){prevPLot.d=dtC;prevPLot.amt=pzAmt;prevPLot.acc=d.prizeAcc||'';prevPLot.note='Chit #'+mIdx+' prized payout'}
+      else{pLid=uid();caSv.lots.push({id:pLid,d:dtC,kind:'sell',amt:pzAmt,acc:d.prizeAcc||'',note:'Chit #'+mIdx+' prized payout'})}
+      if(d.prizeAcc){
+        if(prevPFlow){prevPFlow.d=dtC;prevPFlow.amt=pzAmt;prevPFlow.toAcc=d.prizeAcc;prevPFlow.note='Prized payout · '+caSv.name+' (Mo #'+mIdx+')'}
+        else{pFid=uid();S.flows.push({id:pFid,d:dtC,type:'trf',cat:'Chit prized',note:'Prized payout · '+caSv.name+' (Mo #'+mIdx+')',amt:pzAmt,acc:'',toAcc:d.prizeAcc})}
+      }else if(prevPFlow){S.flows=S.flows.filter(function(f){return f.id!==prevPFlow.id});pFid=''}
+    }else{
+      if(prevPLot){caSv.lots=caSv.lots.filter(function(l){return l.id!==prevPLot.id});pLid=''}
+      if(prevPFlow){S.flows=S.flows.filter(function(f){return f.id!==prevPFlow.id});pFid=''}
+    }
+    cmSv.entries=cmSv.entries.filter(function(e){return e.m!==mIdx});
+    cmSv.entries.push({m:mIdx,d:dtC,paid:paidV,div:divV,prized:!!d.prized,prizeAmt:d.prized?pzAmt:0,acc:d.acc||'',prizeAcc:d.prized?(d.prizeAcc||''):'',note:noteOut,lotId:cLid,flowId:cFid,prizeLotId:pLid,prizeFlowId:pFid});
+    cmSv.entries.sort(function(x,y){return x.m-y.m});
+    cmSv.entriesTouched=true;
+    cmSv.paidM=Math.min(cntSv,cmSv.entries.length);
+    if(d.prized){
+      cmSv.prized=true; cmSv.prizeMonth=mIdx; cmSv.prizeAmt=pzAmt; cmSv.prizeDate=dtC;
+    }else if(cmSv.prizeMonth===mIdx){
+      var othPr=cmSv.entries.filter(function(e){return e.prized})[0]||null;
+      if(othPr){cmSv.prized=true;cmSv.prizeMonth=othPr.m;cmSv.prizeAmt=othPr.prizeAmt||0;cmSv.prizeDate=othPr.d||''}
+      else{cmSv.prized=false;cmSv.prizeMonth=0;cmSv.prizeAmt=0;cmSv.prizeDate=''}
     }
     var ccAfter=chitCalc(caSv);
     caSv.inv=Math.round(ccAfter.totalPaid);
@@ -4577,7 +4958,7 @@ function saveSheet0(){
     caSv.hist=caSv.hist.filter(function(h){return h.d!==dtC});
     caSv.hist.push({d:dtC,val:caSv.val});
     ui.month=monthKey(dtC);
-    ui.note='Logged '+caSv.name+' installment #'+mIdx+(d.prized?' (Prized '+fmtINR(pzAmt)+')':'')+'.';
+    ui.note=(prevEnt?'Updated ':'Logged ')+caSv.name+' installment #'+mIdx+(d.prized?' (Prized '+fmtINR(pzAmt)+')':'')+'.';
   }else if(k==='fdsettle'){
     var faSv=S.assets.filter(function(x){return x.id===d.id})[0];
     if(!faSv){closeSheet();return}
@@ -4629,9 +5010,10 @@ function saveSheet0(){
     if(lp2.type==='gold'){
       var gdte=d.date||today(), gp=goldPayCalc(lp2,gdte,eAmt);
       if(eAmt>lp2.val+gp.due+0.5){s.err='That is more than the closure amount ('+fmtINR(lp2.val+gp.due)+'). Enter a smaller amount.';return renderSheet()}
+      var prevAF=lp2.accFrom||lp2.start||'', prevC=lp2.carry||0;
       lp2.val=gp.newBal;lp2.carry=Math.round(gp.carry);lp2.accFrom=gdte;
       var gnote=String(d.note||'').trim()||((gp.newBal<=0?'Gold loan closed · ':'Gold loan payment · ')+lp2.name);
-      S.flows.push({id:uid(),d:gdte,type:'exp',cat:'EMI',note:gnote+' (Prin '+fmtC(gp.prin)+', Int '+fmtC(gp.intr)+')',amt:Math.round(eAmt),acc:d.acc,toAcc:'',liabId:lp2.id,prin:gp.prin,intr:gp.intr});
+      S.flows.push({id:uid(),d:gdte,type:'exp',cat:'EMI',note:gnote+' (Prin '+fmtC(gp.prin)+', Int '+fmtC(gp.intr)+')',amt:Math.round(eAmt),acc:d.acc,toAcc:'',liabId:lp2.id,prin:gp.prin,intr:gp.intr,prevAccFrom:prevAF,prevCarry:prevC});
       ui.month=monthKey(gdte);
     }else{
     var iCost=Math.round(lp2.val*((lp2.rate||0)/1200)), pRed=Math.max(0,Math.min(lp2.val,eAmt-iCost)), actPay=Math.min(Math.round(eAmt),lp2.val+iCost);
@@ -4639,7 +5021,7 @@ function saveSheet0(){
     lp2.val=Math.max(0,Math.round(lp2.val-pRed));
     if(d.countEmi!=='0')lp2.paid=(lp2.paid||0)+1;
     var dtE=d.date||today(), ntE=(String(d.note||'').trim()||'EMI · '+lp2.name)+' (Prin '+fmtC(pRed)+', Int '+fmtC(iCost)+')';
-    S.flows.push({id:uid(),d:dtE,type:'exp',cat:'EMI',note:ntE,amt:actPay,acc:d.acc,toAcc:'',liabId:lp2.id,prin:pRed,intr:iCost});
+    S.flows.push({id:uid(),d:dtE,type:'exp',cat:'EMI',note:ntE,amt:actPay,acc:d.acc,toAcc:'',liabId:lp2.id,prin:pRed,intr:iCost,noCountEmi:(d.countEmi==='0')});
     if(d.recOn){
       var rdE=Math.max(1,Math.min(28,parseInt(dtE.slice(8,10),10)||1));
       S.recur.push({id:uid(),type:'exp',cat:'EMI',note:'EMI · '+lp2.name,amt:Math.round(eAmt),acc:d.acc,toAcc:'',liabId:lp2.id,day:rdE,lastRun:monthKey(dtE),active:true});
@@ -4679,7 +5061,7 @@ function saveSheet0(){
     if(!ln2){closeSheet();return}
     if(!(pa>0)){s.err='Enter the amount you received.';return renderSheet()}
     ln2.recv=(ln2.recv||0)+pa;
-    if(d.acc)S.flows.push({id:uid(),d:today(),type:'trf',cat:'Loan repaid',note:'Repaid by '+ln2.name,amt:Math.round(pa),acc:'',toAcc:d.acc});
+    if(d.acc)S.flows.push({id:uid(),d:today(),type:'trf',cat:'Loan repaid',note:'Repaid by '+ln2.name,amt:Math.round(pa),acc:'',toAcc:d.acc,lentId:ln2.id});
   }else if(k==='goal'){
     var n3=String(d.name||'').trim();
     if(!n3){s.err='Give the goal a name.';return renderSheet()}
@@ -4698,6 +5080,7 @@ function stripSampleData(){
   ['accounts','lent','budgets','assets','liabs','snaps','flows','goals','recur'].forEach(function(k){
     S[k]=(S[k]||[]).filter(function(x){return x&&!isSampleId(x.id)});
   });
+  S.trash=(S.trash||[]).filter(function(t){return !(t&&t.item&&isSampleId(t.item.id))});
   var ownMap=S.assets.reduce(function(m,a){m['a:'+a.id]=1;return m},{});
   S.accounts.forEach(function(a){ownMap['c:'+a.id]=1});
   S.goals.forEach(function(g){if(Array.isArray(g.links))g.links=g.links.filter(function(l){return ownMap[l.k]})});
@@ -4745,11 +5128,15 @@ host.addEventListener('click',function(e){
   if(a==='menu-theme'){setTheme(v);renderSheet();return}
   if(a==='menu-g-in'){gSignIn('');return}
   if(a==='menu-g-out'){gSignOut();return}
-  if(a==='sheet-del'&&s.edit){openSheet('del',s.kind,s.edit);return}
+  if(a==='sheet-del'){
+    if(s.edit){openSheet('del',s.kind,s.edit);return}
+    if(s.kind==='chitpay'&&d.hasEntry){openSheet('del','chit',d.id+'|'+Math.round(num(d.m)||1));return}
+  }
   syncSheet(); s.err='';
   if(a==='save'){saveSheet();var er=host.querySelector('.err');if(er)er.scrollIntoView({block:'nearest'});return}
   if(a==='back'){d.mktOpen=false;s.step=1}
-  else if(a==='pick-cls'){if(d.cls!==v){d.mktItems=null;d.mktQ='';d.mktOpen=false;d.mktBusy=false;if(!s.edit){d.mktSym='';d.mktCoin='';d.mktExch='';d.mktPrice='';d.mktDate='';d.mfIsin='';d.mfCode='';d.mfNav='';d.mfNavDate=''}}d.cls=v;if(!s.edit){d.cur=v==='gl'?'USD':'INR';d.name='';d.fdOn=(v==='debt');d.chitOn=false}s.step=2}
+  else if(a==='pick-cls'){if(d.cls!==v){d.mktItems=null;d.mktQ='';d.mktOpen=false;d.mktBusy=false;if(!s.edit){d.mktSym='';d.mktCoin='';d.mktExch='';d.mktPrice='';d.mktDate='';d.mfIsin='';d.mfCode='';d.mfNav='';d.mfNavDate=''}}d.cls=v;if(!s.edit){d.cur=v==='gl'?'USD':'INR';d.name=(v==='chit'?'Chit fund':'');d.fdOn=(v==='debt');d.chitOn=(v==='chit')}s.step=2}
+  else if(a==='asset-open-chitpay'&&s.edit){openSheet('chitpay',s.edit);return}
   else if(a==='pick-ltype'){d.type=v;if(!s.edit)d.name=ltypeOf(v).n;if(v==='gold'&&!s.edit&&!d.tenure)d.tenure='12';s.step=2}
   else if(a==='pick-atype'){if(d.type!==v)d.provider='';d.type=v;s.step=2}
   else if(a==='chip'){
@@ -4841,6 +5228,11 @@ host.addEventListener('change',function(e){
     renderSheet();return;
   }
   if(ui.sheet.kind==='topup'&&e.target.dataset.s==='id'){syncSheet();renderSheet();return}
+  if(ui.sheet.kind==='chitpay'&&e.target.dataset.s==='m'){
+    var caCh=S.assets.filter(function(x){return x.id===ui.sheet.d.id})[0];
+    if(caCh){ui.sheet.d=loadChitPayFields(caCh,Number(e.target.value),false);ui.sheet.err='';renderSheet()}
+    return;
+  }
   if(ui.sheet.kind==='asset'&&ui.sheet.step===2&&e.target.dataset.s){
     syncSheet();
     if(e.target.dataset.s==='chitFreq'||e.target.dataset.s==='cur'){renderSheet();return}
@@ -4919,7 +5311,7 @@ host.addEventListener('input',function(e){
     if(ad.cls==='oth'&&!ad.chitOn&&adKey==='name'&&/\bchit\b/i.test(ad.name||'')){
       ad.chitOn=true;renderSheet();return;
     }
-    if(ad.cls==='oth'&&ad.chitOn&&(adKey==='chitMonths'||adKey==='chitFreq')){
+    if((ad.cls==='chit'||ad.cls==='oth')&&ad.chitOn&&(adKey==='chitMonths'||adKey==='chitFreq')){
       var cfL=Math.max(1,Math.round(Number(ad.chitFreq)||1)), cmL=Math.max(cfL,Math.round(num(ad.chitMonths)||20)), ccL=Math.max(1,Math.round(cmL/cfL));
       var e1=document.getElementById('chit-mos-cnt'), e2=document.getElementById('chit-paid-max');
       if(e1)e1.textContent=String(ccL);if(e2)e2.textContent=String(ccL);
@@ -5140,22 +5532,8 @@ app.addEventListener('click',function(e){
   }
   if(act==='asset-cls'){ui.assetCls=b.dataset.v||'all';render();return}
   if(act==='cls-range'){ui.clsRange=b.dataset.v||'1y';render();return}
-  if(act==='del-lot'&&id){
-    var ps=id.split('|'), asD=S.assets.filter(function(x){return x.id===ps[0]})[0];
-    if(asD&&Array.isArray(asD.lots)){
-      var li=asD.lots.findIndex(function(l){return l.id===ps[1]});
-      if(li>=0){
-        var rmL=asD.lots[li], rt=asD.cur==='INR'?1:(S.fx[asD.cur]||1), dl=rmL.amt/rt;
-        asD.lots.splice(li,1);
-        if(rmL.kind==='buy'||rmL.kind==='epf'){asD.inv=Math.max(0,Math.round(((asD.inv||0)-dl)*100)/100);asD.val=Math.max(0,Math.round(((asD.val||0)-dl)*100)/100)}
-        else if(rmL.kind==='int'||rmL.kind==='div'){asD.val=Math.max(0,Math.round(((asD.val||0)-dl)*100)/100)}
-        else if(rmL.kind==='sell'){asD.val=Math.max(0,Math.round(((asD.val||0)+dl)*100)/100)}
-        if(Array.isArray(asD.hist))asD.hist=asD.hist.filter(function(h){return h.d!==rmL.d});
-        if(asD.epfMeta)delete asD.epfMeta;
-      }
-    }
-    update();return;
-  }
+  if(act==='del-lot'&&id){openSheet('del','lot',id);return}
+  if(act==='ask-del-chit'&&id){openSheet('del','chit',id);return}
   if(act==='liab-f'){ui.liabF=b.dataset.v||'active';render();return}
   if(act==='prepay-shock'){ui.prepayShock=Number(b.dataset.v)||0;render();return}
   if(act==='liab-schall'){ui.schAll=ui.schAll||{};ui.schAll[id]=!ui.schAll[id];render();return}
@@ -5217,26 +5595,41 @@ app.addEventListener('click',function(e){
   if(act==='copy-exp'){var ta=document.getElementById('exp');if(ta){ta.select();var okc=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(function(){ui.note='Copied to clipboard.';render()},function(){});okc=true}}catch(er){}if(!okc){try{document.execCommand('copy')}catch(er2){}}}return}
   if(act==='import'){
     var tx=document.getElementById('imp'), raw=tx?tx.value.trim():'';
-    try{var o=JSON.parse(raw);if(!o||!Array.isArray(o.assets))throw new Error('x');S=normalize(o);S.examples=false;try{localStorage.removeItem('kb-mkt-date')}catch(em){}mktBootDay='';ui.month=focusMonth();ui.note='Restored your data.';commit();render();maybeAutoMarketSync()}catch(er3){ui.note='Could not read that backup. Paste the full text you copied.';render()}
+    try{var o=JSON.parse(raw);if(!o||!Array.isArray(o.assets))throw new Error('x');hideUndoToast();S=normalize(o);S.examples=false;try{localStorage.removeItem('kb-mkt-date')}catch(em){}mktBootDay='';ui.month=focusMonth();ui.note='Restored your data.';commit();render();maybeAutoMarketSync()}catch(er3){ui.note='Could not read that backup. Paste the full text you copied.';render()}
     return}
   if(act==='g-in'){gSignIn('');return}
   if(act==='g-out'){gSignOut();return}
-  if(act==='load-ex'){S=normalize(examples());syncMaturityAssets();ui.month=focusMonth();update();return}
+  if(act==='load-ex'){hideUndoToast();S=normalize(examples());syncMaturityAssets();ui.month=focusMonth();update();return}
+  if(act==='restore-loans'){restoreSampleLoans(b.dataset.v||'all');return}
+  if(act==='restore-trash'){restoreTrash(id);return}
+  if(act==='purge-trash'){S.trash=(S.trash||[]).filter(function(t){return t.id!==id});update();return}
+  if(act==='empty-trash'){hideUndoToast();S.trash=[];ui.note='Emptied trash.';update();return}
   if(act==='open-lent'){openSheet('lent');return}
   if(act==='open-pay'){openSheet('pay',id);return}
   if(act==='open-ver-news'){try{localStorage.setItem('kb-seen-ver',APP_VER)}catch(ev){}ui.hideUpdBanner=true;location.hash='#news';return}
   if(act==='dismiss-ver'){try{localStorage.setItem('kb-seen-ver',APP_VER)}catch(ev){}ui.hideUpdBanner=true;render();return}
   if(act==='tog-rec'){var rc=S.recur.filter(function(x){return x.id===id})[0];if(rc)rc.active=(rc.active===false)}
-  else if(act==='del-rec'){rm('recur')}
-  else if(act==='del-snap'){rm('snaps');update(true);return}
+  else if(act==='del-rec'){openSheet('del','recur',id);return}
+  else if(act==='del-snap'){openSheet('del','snap',id);return}
   else if(act==='m-prev'){ui.month=shiftMonth(ui.month,-1);ui.txnLim=10;render();return}
   else if(act==='m-next'){ui.month=shiftMonth(ui.month,1);ui.txnLim=10;render();return}
   else if(act==='m-now'){ui.month=monthKey(today());ui.txnLim=10;render();return}
   else if(act==='snap'){var t=totals(),d=today();S.snaps=S.snaps.filter(function(s){return s.d!==d});S.snaps.push({id:uid(),d:d,a:t.a,l:t.l});update(true);return}
   else if(act==='keep-mine'){stripSampleData()}
-  else if(act==='clear-ex'){var keep=defaults();S.accounts=[];S.lent=[];S.budgets=[];S.assets=[];S.liabs=[];S.snaps=[];S.flows=[];S.goals=[];S.recur=[];S.safety=keep.safety;S.examples=false}
+  else if(act==='clear-ex'){hideUndoToast();var keep=defaults();S.accounts=[];S.lent=[];S.budgets=[];S.assets=[];S.liabs=[];S.snaps=[];S.flows=[];S.goals=[];S.recur=[];S.trash=[];S.safety=keep.safety;S.examples=false}
   else return;
   update();
+});
+if(toastEl)toastEl.addEventListener('click',function(e){
+  var b=e.target.closest('[data-toast]');
+  if(!b)return;
+  var ta=b.dataset.toast;
+  if(ta==='undo')restoreTrash(b.dataset.id||activeToast);
+  else if(ta==='trash'){
+    hideUndoToast();
+    if(ui.view!=='settings')location.hash='#settings';else render();
+    setTimeout(function(){var tc=document.getElementById('trash-card');if(tc)tc.scrollIntoView({behavior:'smooth',block:'start'})},60);
+  }else if(ta==='close')hideUndoToast();
 });
 var impFileEl=document.getElementById('imp-file');
 if(impFileEl)impFileEl.addEventListener('change',function(){
@@ -5333,7 +5726,7 @@ function parseStmtNum(s){
   var low=txt.toLowerCase();
   var cr=/\bcr\b|\+$|^\+/.test(low), dr=/\bdr\b/.test(low), neg=/^\(.*\)$/.test(txt)||/^-/.test(txt);
   var core=txt.replace(/^\((.*)\)$/,'$1')
-    .replace(/^[+\-]?\s*(?:₹|rs\.?|inr|[$€£])\s*/i,'')
+    .replace(/^[+\-]?\s*(?:cr\.?|dr\.?)?\s*(?:₹|rs\.?|inr|[$€£])?\s*/i,'')
     .replace(/\s*(?:₹|rs\.?|inr|[$€£]|cr\.?|dr\.?)$/i,'')
     .replace(/[,+\-\s]/g,'');
   if(!/^\d+(?:\.\d+)?$/.test(core))return {v:0,cr:false,dr:false};
